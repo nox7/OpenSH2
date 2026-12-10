@@ -12,6 +12,9 @@ There have been no reverse engineering or decompilation processes in the making 
 ## Reimplementation Notes
 Studies, such as research on the file formats, will be found in the `Notes` directory.
 
+## Notes on LLM Usage
+Much of the research for this was done by human hand and observations (nox7). Many of the introductory game code structure was done by human hand as well. Intermediate implementation steps are AI-assisted and LLMs are welcome; but fully vibe-coding is not. PRs, PR comments, code, and code comments, should be humanized and reviewed by you/a human. While LLMs can make a lot trivial, their context windows and general instruct set cannot always be accurate to future-proofing code. Generating code is fast and reviewing it is a slog, but it's necessary for a stable and fun end result.
+
 ## Current Status
 The project currently has half the game selection UIs finished, .s2m files decoded and implemented, video players embedded, livery implemented, AI simulation partially implemented, maps fully rendered, animations implemented, some jobs and workers implemented, updated shaders and lighting.
 
