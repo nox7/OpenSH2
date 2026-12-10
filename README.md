@@ -4,7 +4,7 @@ An open-source engine that is capable of playing Stronghold 2 running through Un
 You must own the original game from Firefly Studios. This is simply an engine that runs files. In order to play Stronghold 2, you must legally own the game.
  
 ## Straying from Original Game
-This engine will stray from the original game by fixing quirks, adding new settings for enemies (bigger kingdoms, more units, harder AI), etc. The intent is to stay "true enough" to the original game. Additionally, Lua modding will be supported.
+This engine will stray from the original game by fixing quirks, adding new settings for enemies (bigger kingdoms, more units, harder AI), etc. The intent is to stay "true enough" to the original game. Additionally, Lua modding will be supported (via Luau)
 
 ## Clean-Room Design
 There have been no reverse engineering or decompilation processes in the making of this engine. This project follows a clean-room practice in studying and recreating an interoperable software which is protected under US and EU interoperability clauses in copyright law.
