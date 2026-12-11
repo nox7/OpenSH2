@@ -3,6 +3,9 @@ This project is an open-source implementation of an engine that will play the St
 
 All game source is in C# and will be in the `Assets/Code` directory. We are using Unity 6.4 (6000.4.7f1) for this project.
 
+## Syntax Style and Formatting
+Always follow `./CODESTYLE.md` when writing code for the project.
+
 ## Video Files
 Original Stronghold 2 files are in Bink video format (.bik files) and the runtime/SDK for this is proprietary and requires a license. Reading the files and using FFMPEG to convert them doesn't.
 
