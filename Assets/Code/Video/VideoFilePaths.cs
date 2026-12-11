@@ -5,14 +5,17 @@ namespace Assets.Code.Video
   /// </summary>
   internal static class VideoFilePaths
   {
-    public const string FireflyLogo = Constants.GamePath + "/ui/frontend/firefly_logo.bik";
-    public const string Intro = Constants.GamePath + "/ui/frontend/Stronghold2 FMV.bik";
-    public const string MainMenuCurtainOpen = Constants.GamePath + "/ui/frontend/curtain_animation.bik";
-    public const string MainMenuCurtainIdle = Constants.GamePath + "/ui/frontend/curtain_idle.bik";
-    public const string MainMenuBackground = Constants.GamePath + "/ui/frontend/background.bik";
-    public const string SeaWater = Constants.GamePath + "/terrain/river/sea.bik";
-    public const string RiverWater = Constants.GamePath + "/terrain/river/river_full_.bik";
-    public const string MoatWater = Constants.GamePath + "/terrain/river/moat.bik";
+    /// <summary>
+    /// We will fix this soon.
+    /// </summary>
+    public static string FireflyLogo { get; private set; } = Game.GetInstance().Configs.GamePath + "/ui/frontend/firefly_logo.bik";
+    public static string Intro { get; private set; } = Game.GetInstance().Configs.GamePath + "/ui/frontend/Stronghold2 FMV.bik";
+    public static string MainMenuCurtainOpen { get; private set; } = Game.GetInstance().Configs.GamePath + "/ui/frontend/curtain_animation.bik";
+    public static string MainMenuCurtainIdle { get; private set; } = Game.GetInstance().Configs.GamePath + "/ui/frontend/curtain_idle.bik";
+    public static string MainMenuBackground { get; private set; } = Game.GetInstance().Configs.GamePath + "/ui/frontend/background.bik";
+    public static string SeaWater { get; private set; } = Game.GetInstance().Configs.GamePath + "/terrain/river/sea.bik";
+    public static string RiverWater { get; private set; } = Game.GetInstance().Configs.GamePath + "/terrain/river/river_full_.bik";
+    public static string MoatWater { get; private set; } = Game.GetInstance().Configs.GamePath + "/terrain/river/moat.bik";
 
   }
 }

@@ -9,8 +9,8 @@ namespace Assets.Code.UI.Screens.CampaignSelection
 {
   internal sealed class CampaignSelectionScreen : IFrontendScreen
   {
-    private const string Art = Constants.GamePath + "/ui/campaign_screen/";
-    private const string General = Constants.GamePath + "/ui/general/";
+    private static string Art = Game.GetInstance().Configs.GamePath + "/ui/campaign_screen/";
+    private static string General = Game.GetInstance().Configs.GamePath + "/ui/general/";
     private static readonly string[] Titles =
     {
       "The Search for the King",

@@ -8,8 +8,8 @@ namespace Assets.Code.UI.Screens.PathOfPeaceSelection
 {
   internal sealed class PathOfPeaceSelectionScreen : IFrontendScreen
   {
-    private const string Art = Constants.GamePath + "/ui/war_peace_menu/";
-    private const string General = Constants.GamePath + "/ui/general/";
+    private static string Art = Game.GetInstance().Configs.GamePath + "/ui/war_peace_menu/";
+    private static string General = Game.GetInstance().Configs.GamePath + "/ui/general/";
     private readonly VisualElement root;
     private readonly Action back;
     private readonly RuntimeUiAssets assets = new();
