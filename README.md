@@ -46,3 +46,6 @@ The following bugs are known and will be fixed in OpenSH2.
 - Open Unity, then open the game's main scene found in `Scenes/GameMainScene` and you can run the game
 
 **Note**: First time loading maps may incur a loading time because the .gr2 meshes are being converted for use in Unity when you load a map. These get cached and loads become faster.
+
+### Contributing to UI - Unity UI
+All UI should be made with Unity's UI Toolkit system which uses UXML and USS for styling. The syntax of this toolkit is easier to read and maintain.
