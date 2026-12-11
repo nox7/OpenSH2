@@ -106,3 +106,27 @@ if (...)
   Console.WriteLine();
 }
 ```
+
+### Variable Assignment Blocks
+In the event there are segments of code with more than one variable assignment in a row, a newline should be added at the end of all variable assignment for those lines.
+
+Do not:
+```cs
+var x = 1;
+var y = 2;
+var z = 3;
+var w = 4;
+x = y + z;
+Console.WriteLine("XYZ");
+```
+
+Do:
+```cs
+var x = 1;
+var y = 2;
+var z = 3;
+var w = 4;
+
+x = y + z;
+Console.WriteLine("XYZ");
+```
