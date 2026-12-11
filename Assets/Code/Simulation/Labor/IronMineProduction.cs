@@ -15,11 +15,17 @@ namespace Assets.Code.Simulation.Labor
     public void Validate()
     {
       if (MaximumIron < 1 || MaximumIron > 10 || !(CycleSeconds > 0) || float.IsInfinity(CycleSeconds))
+      {
         throw new ArgumentOutOfRangeException(nameof(IronMineSettings));
+      }
 
       foreach (float f in new[] { PileOffsetX, PileOffsetY, PileOffsetZ })
+      {
         if (float.IsNaN(f) || float.IsInfinity(f))
+        {
           throw new ArgumentOutOfRangeException(nameof(IronMineSettings));
+        }
+      }
     }
   }
 
@@ -60,11 +66,17 @@ namespace Assets.Code.Simulation.Labor
       get
       {
         if (jobs.Count != 2)
+        {
           return false;
+        }
 
         foreach (var job in jobs)
+        {
           if (!job.IsOccupied)
+          {
             return false;
+          }
+        }
 
         return true;
       }
@@ -90,11 +102,17 @@ namespace Assets.Code.Simulation.Labor
     internal void Add(IronMinerJob job)
     {
       if (job.SlotIndex < 0 || job.SlotIndex >= 2)
+      {
         throw new ArgumentOutOfRangeException();
+      }
 
       foreach (var other in jobs)
+      {
         if (other.SlotIndex == job.SlotIndex || other.BuildingId != job.BuildingId || other.EstateId != job.EstateId)
+        {
           throw new ArgumentException("Mine crew must have two distinct slots in one building.");
+        }
+      }
 
       jobs.Add(job);
     }
@@ -102,13 +120,17 @@ namespace Assets.Code.Simulation.Labor
     internal void Stop()
     {
       if (running || WorkSeconds > 0)
+      {
         Revision++;
+      }
 
       running = false;
       progress = 0;
       WorkSeconds = 0;
       foreach (var job in jobs)
+      {
         job.PendingSeconds = 0;
+      }
     }
 
     public void CompleteWorkStep()
@@ -121,13 +143,19 @@ namespace Assets.Code.Simulation.Labor
 
       double seconds = double.PositiveInfinity;
       foreach (var job in jobs)
+      {
         seconds = Math.Min(seconds, job.PendingSeconds);
+      }
 
       foreach (var job in jobs)
+      {
         job.PendingSeconds = 0;
+      }
 
       if (IsFull || seconds <= 0)
+      {
         return;
+      }
 
       if (!running)
       {
@@ -157,7 +185,9 @@ namespace Assets.Code.Simulation.Labor
         WorkSeconds += step;
         seconds -= step;
         if (progress + 1e-7 < boundary)
+        {
           break;
+        }
 
         progress = boundary;
         Revision++;
@@ -175,7 +205,9 @@ namespace Assets.Code.Simulation.Labor
         }
 
         if (beat == NativeCycleSeconds)
+        {
           progress = 0;
+        }
       }
     }
 
@@ -184,7 +216,9 @@ namespace Assets.Code.Simulation.Labor
     public bool TryTakeIron(int count)
     {
       if (count < 1 || count > StoredIron)
+      {
         return false;
+      }
 
       StoredIron -= count;
       Revision++;
@@ -195,7 +229,9 @@ namespace Assets.Code.Simulation.Labor
     public bool TryReserveHauler(int handler)
     {
       if (HaulerId.HasValue && HaulerId != handler)
+      {
         return false;
+      }
 
       HaulerId = handler;
       return true;
@@ -204,7 +240,9 @@ namespace Assets.Code.Simulation.Labor
     public void ReleaseHauler(int? handler)
     {
       if (HaulerId == handler)
+      {
         HaulerId = null;
+      }
     }
   }
 
@@ -244,7 +282,9 @@ namespace Assets.Code.Simulation.Labor
     public override void CompleteWorkStep()
     {
       if (SlotIndex == 0)
+      {
         Production.CompleteWorkStep();
+      }
     }
 
     protected override void OnWorkerRemoved(WorkerComponent worker)

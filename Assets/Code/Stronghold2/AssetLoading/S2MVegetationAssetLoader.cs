@@ -17,7 +17,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
       )
     {
       if (map == null)
+      {
         throw new ArgumentNullException(nameof(map));
+      }
 
       var grouped = new Dictionary<string, List<SceneryInstance>>(StringComparer.OrdinalIgnoreCase);
       var grass = new List<SceneryInstance>();
@@ -33,7 +35,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
       void Add(string path, SceneryInstance instance)
       {
         if (!grouped.TryGetValue(path, out List<SceneryInstance> placements))
+        {
           grouped.Add(path, placements = new List<SceneryInstance>());
+        }
 
         placements.Add(instance);
       }
@@ -52,7 +56,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
           }
 
           if (!InBounds(instance.MapX, instance.MapZ))
+          {
             continue;
+          }
 
           if (!S2MVegetationAssetCatalog.TryGetTreeAsset(instance.Family, instance.Variant, lowDetail, out string path))
           {
@@ -88,20 +94,28 @@ namespace Assets.Code.Stronghold2.AssetLoading
       })
       {
         if (layer == null)
+        {
           continue;
+        }
 
         int sceneryId = 0;
         foreach (SceneryInstance instance in layer.Instances)
         {
           sceneryId++;
           if (layer.Kind == SceneryKind.Shrubs)
+          {
             instance.ResourceId = 1000000 + sceneryId;
+          }
 
           if (!instance.Enabled || !InBounds(instance.MapX, instance.MapZ))
+          {
             continue;
+          }
 
           if (instance.Kind == SceneryKind.Rocks && instance.Family == 8 && instance.Variant < 12)
+          {
             savedIronCells.Add(((int)Math.Floor(instance.MapX), (int)Math.Floor(instance.MapZ)));
+          }
 
           if (instance.Kind == SceneryKind.Grass && instance.Family < 16 && instance.Variant == 0)
           {
@@ -110,7 +124,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
           }
 
           if (S2MVegetationAssetCatalog.TryGetSceneryAsset(instance.Kind, instance.Family, instance.Variant, out string path))
+          {
             Add(path, instance);
+          }
           else
           {
             unsupported++;
@@ -122,14 +138,20 @@ namespace Assets.Code.Stronghold2.AssetLoading
       // Iron deposits are tag-19 terrain cells, not serialized decorative Rocks.
       WaterLayer ground = map.WaterLayer;
       if (ground?.LandscapeFeatureValues != null)
+      {
         for (int z = 0; z < ground.Height; z++)
+        {
           for (int x = 0; x < ground.Width; x++)
           {
             if (ground.LandscapeFeatureValues[z * ground.Width + x] != S2MTerrainSurfaceMaterialGrid.IronOreMaterialId)
+            {
               continue;
+            }
 
             if (savedIronCells.Contains((x, z)))
+            {
               continue;
+            }
             // Stable coordinate variation; never consume the simulation's RNG.
             uint seed = unchecked((uint)x * 73856093u ^ (uint)z * 19349663u);
             seed ^= seed >> 16;
@@ -148,6 +170,8 @@ namespace Assets.Code.Stronghold2.AssetLoading
               SampleTerrainHeight = true
             });
           }
+        }
+      }
 
       foreach (PlantActor plant in map.PlantActors)
       {
@@ -158,7 +182,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
         }
 
         if (!InBounds(plant.RawX / 1024f, plant.RawZ / 1024f))
+        {
           continue;
+        }
 
         if (plant.Kind == SceneryKind.Wheat && plant.Stage < 6)
         {
@@ -181,7 +207,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
           }[stage] + ".gr2";
         }
         else if (plant.Kind == SceneryKind.Hops && plant.Stage < 7)
+        {
           path = "meshes/buildings/hops_stage_" + (plant.Stage + 1) + ".gr2";
+        }
 
         if (path == null)
         {
@@ -205,37 +233,51 @@ namespace Assets.Code.Stronghold2.AssetLoading
       var paths = new List<string>(grouped.Keys);
       bool hasAppleFarms = false;
       foreach (var b in map.BuildingPlacements)
+      {
         if (b.Type == "AppleFarm")
         {
           hasAppleFarms = true;
           break;
         }
+      }
 
       if (hasAppleFarms)
+      {
         foreach (string model in S2MAppleFarmAssets.TreeModels)
+        {
           paths.Add("meshes/buildings/" + model + ".gr2");
+        }
+      }
 
       for (int i = 1; i <= 6; i++)
+      {
         paths.Add($"meshes/landscape/tree_chopped_{i}.GR2");
+      }
 
       var models = Granny2AssetConverter.LoadOrConvertMany(gameInstallPath, paths, converterPath, cacheDirectory);
       var logs = new List<Granny2ModelData>();
       var appleModels = new List<Granny2ModelData>();
       if (hasAppleFarms)
+      {
         foreach (string model in S2MAppleFarmAssets.TreeModels)
         {
           var asset = models["meshes/buildings/" + model + ".gr2"];
           if (asset.Error != null)
+          {
             throw asset.Error;
+          }
 
           appleModels.Add(asset.Model);
         }
+      }
 
       for (int i = 1; i <= 6; i++)
       {
         var log = models[$"meshes/landscape/tree_chopped_{i}.GR2"];
         if (log.Error != null)
+        {
           throw log.Error;
+        }
 
         logs.Add(log.Model);
       }
@@ -245,7 +287,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
       {
         Granny2AssetLoadResult result = models[pair.Key];
         if (result.Error != null)
+        {
           throw result.Error;
+        }
 
         Granny2ModelData model = result.Model;
         batches.Add(new S2MVegetationBatch
@@ -258,7 +302,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
 
       int supported = grass.Count + wheat.Count;
       foreach (S2MVegetationBatch batch in batches)
+      {
         supported += batch.Instances.Count;
+      }
 
       return new S2MVegetationData
       {

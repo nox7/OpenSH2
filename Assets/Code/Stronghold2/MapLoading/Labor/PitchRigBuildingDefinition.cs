@@ -28,7 +28,9 @@ namespace Assets.Code.Stronghold2.MapLoading.Labor
     {
       var entrance = S2MNavigationBuilder.BuildingPoint(building, 1.125f, -.5f);
       if (!navigation.TryNearest(entrance, 8, out var approach))
+      {
         throw new InvalidOperationException($"Pitch rig {building.Id} has no ground approach.");
+      }
 
       return new PitchWorkerJob(building.Id, S2MCampfireLayout.EstateAtBuilding(map, building), equipmentActorId, approach,
               S2MNavigationBuilder.BuildingPoint(building, 1.125f, 0), S2MNavigationBuilder.BuildingPoint(building, 1.125f, 1.125f),

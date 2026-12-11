@@ -37,10 +37,13 @@ public static class CampaignMapLaunchUnityValidation
   static CampaignMapLaunchUnityValidation()
   {
     if (!SessionState.GetBool(Session, false))
+    {
       return;
+    }
 
     started = EditorApplication.timeSinceStartup;
     EditorApplication.update += Tick;
+
     Application.logMessageReceived += Log;
   }
 
@@ -60,7 +63,9 @@ public static class CampaignMapLaunchUnityValidation
   static void Check(bool ok, string text)
   {
     if (!ok)
+    {
       throw new Exception(text);
+    }
   }
 
   static object Field(object o, string name) => o.GetType().GetField(name, Private).GetValue(o);
@@ -79,7 +84,9 @@ public static class CampaignMapLaunchUnityValidation
     )
   {
     if (text.StartsWith("Embedded Bink playback failed:") || text.StartsWith("Unable to load UI artwork") || (!stack.Contains("UnityEditor.Search.") && (type == LogType.Error || type == LogType.Exception || type == LogType.Assert)))
+    {
       Finish(false, text + "\n" + stack);
+    }
   }
 
   static void Submit(Button button)
@@ -109,6 +116,7 @@ public static class CampaignMapLaunchUnityValidation
   {
     var previous = RenderTexture.active;
     RenderTexture.active = target;
+
     var image = new Texture2D(target.width, target.height, TextureFormat.RGBA32, false);
     image.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
     image.Apply();
@@ -121,8 +129,12 @@ public static class CampaignMapLaunchUnityValidation
   {
     var screens = (System.Collections.IDictionary)Field(Field(controller, "screenRouter"), "screens");
     foreach (var page in screens.Values)
+    {
       if (page.GetType().Name == "CampaignSelectionScreen")
+      {
         return page;
+      }
+    }
 
     throw new Exception("Missing campaign page");
   }
@@ -131,7 +143,9 @@ public static class CampaignMapLaunchUnityValidation
   {
     var path = Output + "/profile-" + Guid.NewGuid().ToString("N") + ".json";
     var store = new Assets.Code.UserData.UserProfileStore(path);
+
     Assets.Code.UserData.CampaignProgress.CompleteAllForLocalTesting = false;
+
     var progress = new Assets.Code.UserData.CampaignProgress(store);
     Check(progress.IsVisible(1) && !progress.IsVisible(2), "Fresh profile visibility");
     store.Profile.playerName = "Test Lord";
@@ -154,7 +168,9 @@ public static class CampaignMapLaunchUnityValidation
   static void Tick()
   {
     if (!EditorApplication.isPlaying)
+    {
       return;
+    }
 
     if (EditorApplication.timeSinceStartup - started > 600)
     {
@@ -172,17 +188,25 @@ public static class CampaignMapLaunchUnityValidation
       if (stage == 0 || stage == 1)
       {
         if (controller == null || root == null)
+        {
           return;
+        }
 
         var intro = Field(controller, "introVideo");
         if (intro == null || root.Q<Image>("intro-video").image == null)
+        {
           return;
+        }
 
         if (stage == 1 && intro == firstIntro)
+        {
           return;
+        }
 
         if (stage == 0)
+        {
           firstIntro = intro;
+        }
 
         using var evt = PointerDownEvent.GetPooled(new Event
         {
@@ -240,7 +264,9 @@ public static class CampaignMapLaunchUnityValidation
         if (main.LoadedMapPath == null)
         {
           if (controller != null && !(bool)Field(controller, "mapLoading"))
+          {
             throw new Exception(root.Q<Label>("campaign-title").text);
+          }
 
           return;
         }

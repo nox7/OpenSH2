@@ -45,7 +45,9 @@ namespace Assets.Code.UI.Frontend
       document.panelSettings = panel;
       document.visualTreeAsset = Resources.Load<VisualTreeAsset>("OpenSH2/Frontend/Frontend");
       if (document.visualTreeAsset == null)
+      {
         throw new System.InvalidOperationException("OpenSH2 frontend UXML is missing.");
+      }
 
       var root = document.rootVisualElement;
       root.style.flexGrow = 1;
@@ -72,7 +74,9 @@ namespace Assets.Code.UI.Frontend
         chapter =>
         {
           if (!mapLoading)
+          {
             StartCoroutine(LaunchCampaign(chapter));
+          }
         }));
       StartCoroutine(Startup());
     }
@@ -99,7 +103,9 @@ namespace Assets.Code.UI.Frontend
       }
 
       while (!task.IsCompleted)
+      {
         yield return null;
+      }
 
       if (task.IsFaulted || task.IsCanceled)
       {
@@ -145,7 +151,9 @@ namespace Assets.Code.UI.Frontend
       introVideo = new BinkVideoSurface(intro.Q<Image>("intro-video"), originalPath, false,
         audioParent: transform, withAudio: true);
       while (!introVideo.IsFinished && !skipRequested)
+      {
         yield return null;
+      }
 
       introVideo.Dispose();
       introVideo = null;
@@ -156,7 +164,9 @@ namespace Assets.Code.UI.Frontend
     private void OnIntroPointerDown(PointerDownEvent evt)
     {
       if (evt.button != 0 || introVideo == null)
+      {
         return;
+      }
 
       skipRequested = true;
       evt.StopPropagation();
@@ -165,7 +175,9 @@ namespace Assets.Code.UI.Frontend
     private void Show(VisualElement screen)
     {
       loading.style.display = loading == screen ? DisplayStyle.Flex : DisplayStyle.None;
+
       intro.style.display = intro == screen ? DisplayStyle.Flex : DisplayStyle.None;
+
       screenHost.style.display = screenHost == screen ? DisplayStyle.Flex : DisplayStyle.None;
     }
 
@@ -186,10 +198,14 @@ namespace Assets.Code.UI.Frontend
       viewport?.Dispose();
       intro?.UnregisterCallback<PointerDownEvent>(OnIntroPointerDown);
       if (document != null)
+      {
         Destroy(document);
+      }
 
       if (panel != null)
+      {
         Destroy(panel);
+      }
     }
   }
 }

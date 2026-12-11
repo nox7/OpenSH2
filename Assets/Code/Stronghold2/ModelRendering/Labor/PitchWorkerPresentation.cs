@@ -26,6 +26,7 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
         S2MPitchRigAssets.Carry,
         S2MPitchRigAssets.CarryIdle
       })
+      {
         yield return new ActorPlacement
         {
           Id = actor.Id,
@@ -36,16 +37,19 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
           RawZ = actor.Spawn.Z * 1024,
           AnimationLoops = true
         };
+      }
     }
 
     public override void ConfigureJob(LaborJob job, S2MActorData data)
     {
       foreach (var batch in data.Batches)
+      {
         if (batch.Asset.Variant == S2MPitchRigAssets.Pump)
         {
           ((PitchWorkerJob)job).SetPumpDuration(batch.Motion.Duration);
           return;
         }
+      }
 
       throw new InvalidOperationException("Pitch worker scoop animation is unavailable.");
     }
@@ -61,7 +65,9 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
     public override LaborEquipment GetEquipment(LaborJob job, int index)
     {
       if (index != 0)
+      {
         throw new ArgumentOutOfRangeException(nameof(index));
+      }
 
       var pitch = (PitchWorkerJob)job;
       bool pumping = pitch.IsOccupied && pitch.ExtractionSiteValid && pitch.Phase == PitchWorkerPhase.Pumping;
@@ -72,11 +78,15 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
     public override string Variant(WorkerComponent worker)
     {
       if (worker.State == WorkerState.Traveling)
+      {
         return TravelingVariant;
+      }
 
       var pitch = (PitchWorkerJob)worker.Job;
       if (pitch.Phase == PitchWorkerPhase.Pumping && pitch.ExtractionSiteValid)
+      {
         return WorkingVariant;
+      }
 
       return pitch.Cargo > 0 ? (pitch.Moving ? S2MPitchRigAssets.Carry : S2MPitchRigAssets.CarryIdle) : (pitch.Moving ? TravelingVariant : S2MPitchRigAssets.Idle);
     }
@@ -84,11 +94,15 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
     public override float AnimationRate(WorkerComponent worker, float walkSpeed)
     {
       if (worker.State == WorkerState.Traveling)
+      {
         return worker.WaitingForPath ? 0 : walkSpeed;
+      }
 
       var pitch = (PitchWorkerJob)worker.Job;
       if (pitch.Phase == PitchWorkerPhase.Pumping && pitch.ExtractionSiteValid)
+      {
         return pitch.Settings.PumpAnimationSpeed;
+      }
 
       return pitch.Moving ? pitch.Settings.WalkSpeedCellsPerSecond : 1;
     }
@@ -114,7 +128,9 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
     {
       var pitch = (PitchWorkerJob)worker.Job;
       if (pitch.Phase == PitchWorkerPhase.Pumping)
+      {
         return pitch.RigRawHeight;
+      }
       // Blend the short ramp to the platform without snapping to swamp ground.
       float distance = Assets.Code.Simulation.Navigation.MapPoint.Distance(pitch.Approach, pitch.WorkPosition);
       float t = distance > 0 ? Math.Clamp(1 - Assets.Code.Simulation.Navigation.MapPoint.Distance(worker.Movement.Position, pitch.WorkPosition) / distance, 0, 1) : 1;

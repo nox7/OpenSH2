@@ -124,14 +124,18 @@ namespace Assets.Code.Simulation.Labor
       OxMoving = false;
       HandlerMoving = false;
       if (Network == null)
+      {
         return;
+      }
 
       float remaining = seconds;
 
       if (selectedRoute != null)
       {
         if (joinRequest.Status == PathRequestStatus.Pending)
+        {
           return;
+        }
 
         var request = joinRequest;
         joinRequest = null;
@@ -159,7 +163,9 @@ namespace Assets.Code.Simulation.Labor
           remaining -= wait;
           PhaseTime += wait;
           if (retry > 0 || remaining <= 0)
+          {
             return;
+          }
         }
 
         switch (Phase)
@@ -182,7 +188,9 @@ namespace Assets.Code.Simulation.Labor
                 {
                   pathRequest ??= Network.Navigation.PathRequests.Request(worker.Movement.Position, new[] { new PathTarget(0, meet) });
                   if (pathRequest.Status == PathRequestStatus.Pending)
+                  {
                     return;
+                  }
 
                   var result = pathRequest;
                   pathRequest = null;
@@ -210,7 +218,9 @@ namespace Assets.Code.Simulation.Labor
               PhaseTime += before - remaining;
               HandlerMoving = before > remaining;
               if (MapPoint.Distance(worker.Movement.Position, Ox.Position) > Settings.HandlerPickupRadius)
+              {
                 return;
+              }
             }
 
             routeReady = false;
@@ -224,7 +234,9 @@ namespace Assets.Code.Simulation.Labor
             {
               pathRequest ??= Network.RequestSource(worker.ActorId, EstateId, worker.Movement.Position, CargoCount > 0 ? CargoGoods : (Goods?)null);
               if (pathRequest.Status == PathRequestStatus.Pending)
+              {
                 return;
+              }
 
               var result = pathRequest;
               pathRequest = null;
@@ -254,13 +266,17 @@ namespace Assets.Code.Simulation.Labor
             }
 
             if (selectedRoute != null)
+            {
               return;
+            }
 
             break;
           case OxHaulingPhase.ToQuarry:
           case OxHaulingPhase.ToStockpile:
             if (!Travel(worker, ref remaining))
+            {
               return;
+            }
 
             Change(Phase == OxHaulingPhase.ToQuarry ? OxHaulingPhase.Loading : OxHaulingPhase.Unloading);
             break;
@@ -288,7 +304,9 @@ namespace Assets.Code.Simulation.Labor
             }
 
             if (!Wait(CargoGoods == Goods.Iron ? Settings.LoadSecondsPerIron : Settings.LoadSecondsPerStone, ref remaining))
+            {
               return;
+            }
 
             if (Source.Production.TryTakeGoods(1))
             {
@@ -306,7 +324,9 @@ namespace Assets.Code.Simulation.Labor
             {
               pathRequest ??= Network.RequestDestination(EstateId, worker.Movement.Position, CargoGoods);
               if (pathRequest.Status == PathRequestStatus.Pending)
+              {
                 return;
+              }
 
               var result = pathRequest;
               pathRequest = null;
@@ -336,7 +356,9 @@ namespace Assets.Code.Simulation.Labor
 
             ReleaseSource();
             if (selectedRoute != null)
+            {
               return;
+            }
 
             break;
           case OxHaulingPhase.Unloading:
@@ -355,15 +377,21 @@ namespace Assets.Code.Simulation.Labor
             }
 
             if (!Wait((float)Network.Inventory.DeliverySettings.IntervalSeconds, ref remaining))
+            {
               return;
+            }
 
             if (Network.Inventory.TryDeposit(StockpileId.Value, EstateId, CargoGoods, 1))
             {
               CargoCount--;
               if (CargoGoods == Goods.Iron)
+              {
                 DeliveredIron++;
+              }
               else
+              {
                 DeliveredStone++;
+              }
 
               Revision++;
             }
@@ -381,7 +409,9 @@ namespace Assets.Code.Simulation.Labor
       )
     {
       if (!Network.Navigation.TryNearest(Ox.Position, 2, out var oxStartPoint))
+      {
         return false;
+      }
 
       if (Network.Navigation.PathRequests != null)
       {
@@ -393,7 +423,9 @@ namespace Assets.Code.Simulation.Labor
       }
 
       if (!Network.Navigation.TryFindPath(oxStartPoint, worker.Movement.Position, out var join))
+      {
         return false;
+      }
 
       FollowTogether(worker, path, join, phase);
       return true;
@@ -410,14 +442,20 @@ namespace Assets.Code.Simulation.Labor
       // Reuse the handler's route, including every corner. The model's size adds no clearance.
       var oxPath = new List<MapPoint> { Ox.Position };
       if (MapPoint.Distance(Ox.Position, oxStartPoint) > .001f)
+      {
         oxPath.Add(oxStartPoint);
+      }
 
       for (int i = 1; i < join.Count; i++)
+      {
         oxPath.Add(join[i]);
+      }
 
       joinDistance = OxHaulingNetwork.Length(oxPath);
       for (int i = 1; i < path.Count; i++)
+      {
         oxPath.Add(path[i]);
+      }
 
       handlerStart = worker.Movement.DistanceTravelled;
       oxStart = Ox.DistanceTravelled;
@@ -486,13 +524,17 @@ namespace Assets.Code.Simulation.Labor
       }
 
       if (worker.Movement.IsFollowingPath)
+      {
         return false;
+      }
       // Handler waits for the ox to catch up at collection and delivery points.
       float extra = Math.Max(0, oxBefore - oxTime - used);
       remaining = Math.Max(0, remaining - extra);
       PhaseTime += extra;
       if (MapPoint.Distance(worker.Movement.Position, Ox.Position) > Settings.HandlerPickupRadius)
+      {
         return false;
+      }
 
       routeReady = false;
       return true;

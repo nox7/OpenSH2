@@ -24,16 +24,21 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
       };
       int size = kind == SceneryKind.Rocks ? 31 : kind == SceneryKind.NaturalStone ? 23 : 27;
       if (payload == null || payload.Length < 8)
+      {
         throw new InvalidDataException($"{type} array header is truncated.");
+      }
 
       int count = BitConverter.ToInt32(payload, 4);
       if (BitConverter.ToInt32(payload, 0) != payload.Length - 4 || count < 0
         || (long)count * size != payload.Length - 8)
+      {
         throw new InvalidDataException($"{type} array length/count does not match its {size}-byte records.");
+      }
 
       var instances = new List<SceneryInstance>(count);
       using var stream = new MemoryStream(payload, writable: false);
       using var r = new BinaryReader(stream);
+
       stream.Position = 8;
       for (int i = 0; i < count; i++)
       {
@@ -54,7 +59,9 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
           p.RawZ = BitConverter.ToSingle(record, 8);
           // Grass offset 12 is an auxiliary integer, not a yaw or atlas index.
           if (kind != SceneryKind.Grass)
+          {
             p.RotationDegrees = BitConverter.ToSingle(record, 12);
+          }
 
           p.AppearanceScale = BitConverter.ToSingle(record, 16);
           int selector = kind == SceneryKind.Rocks ? 28 : 24;
@@ -65,7 +72,9 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
         p.Enabled = record[size - 1] != 0;
         if (!Finite(p.RawX) || !Finite(p.RawY) || !Finite(p.RawZ) || !Finite(p.RotationDegrees)
           || !Finite(p.AppearanceScale) || p.AppearanceScale <= 0f)
+        {
           throw new InvalidDataException($"{type} record {i} has an invalid transform.");
+        }
 
         instances.Add(p);
       }

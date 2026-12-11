@@ -32,6 +32,7 @@ namespace Assets.Code.Stronghold2.S2MReader
     public S2MFile ReadS2MFile()
     {
       var keeps = new List<Keep>();
+
       MapFile.SourcePath = Path.GetFullPath(FilePath);
       using var stream = File.OpenRead(FilePath);
       using var reader = new BinaryReader(stream);
@@ -64,22 +65,32 @@ namespace Assets.Code.Stronghold2.S2MReader
         {
           var obj = ReadObjectHeader(chunkReader);
           if (obj == null)
+          {
             break;
+          }
 
           S2Object parsed = ReadObject(chunkReader, obj);
           segmentObjects.Add(parsed);
 
           if (parsed is RadarMap radarMap)
+          {
             MapFile.RadarMap = radarMap;
+          }
 
           if (i == 1 && parsed is EstateLayer radarEstateLayer)
+          {
             MapFile.RadarEstateLayer = radarEstateLayer;
+          }
 
           if (parsed is Landscape landscape)
+          {
             MapFile.Landscape = landscape;
+          }
 
           if (parsed is Forest forest)
+          {
             MapFile.Forest = forest;
+          }
 
           if (i == 2 && parsed is SceneryLayer scenery)
           {
@@ -101,16 +112,24 @@ namespace Assets.Code.Stronghold2.S2MReader
           }
 
           if (parsed is Bridges bridges)
+          {
             MapFile.Bridges = bridges;
+          }
 
           if (i == 2 && parsed is RawS2Object mapObject && parsed.Type == "Map")
+          {
             MapFile.WallLayer = WallLayerReader.Read(mapObject.Payload);
+          }
 
           if (parsed is EstateMarkers markers)
+          {
             MapFile.EstateMarkers = markers.Markers.AsReadOnly();
+          }
 
           if (parsed is Keep keep)
+          {
             keeps.Add(keep);
+          }
 
           if (parsed is HeightLayer heightLayer)
           {
@@ -119,11 +138,17 @@ namespace Assets.Code.Stronghold2.S2MReader
         }
 
         if (i == 0)
+        {
           MapFile.MapHeaderObjects = segmentObjects;
+        }
         else if (i == 1)
+        {
           MapFile.RadarMapObjects = segmentObjects;
+        }
         else
+        {
           MapFile.S2GameObjects = segmentObjects;
+        }
 
         Debug.Log($"Read {segmentObjects.Count} objects from S2M segment {i}.");
       }
@@ -150,7 +175,9 @@ namespace Assets.Code.Stronghold2.S2MReader
     {
       int stringOptionCount = reader.ReadInt32();
       if (stringOptionCount < 0 || stringOptionCount > 10000)
+      {
         throw new InvalidDataException($"Invalid S2M string option count {stringOptionCount}.");
+      }
 
       var stringOptions = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
       for (int i = 0; i < stringOptionCount; i++)
@@ -164,7 +191,9 @@ namespace Assets.Code.Stronghold2.S2MReader
       MapFile.Author = author;
 
       if (!stringOptions.TryGetValue("type", out string mapTypeString))
+      {
         throw new InvalidDataException("S2M header does not contain a 'type' string option.");
+      }
 
       if (mapTypeString == "warcampaign")
       {
@@ -189,7 +218,9 @@ namespace Assets.Code.Stronghold2.S2MReader
 
       int integerOptionCount = reader.ReadInt32();
       if (integerOptionCount < 0 || integerOptionCount > 10000)
+      {
         throw new InvalidDataException($"Invalid S2M integer option count {integerOptionCount}.");
+      }
 
       var integerOptions = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
       for (int i = 0; i < integerOptionCount; i++)
@@ -201,19 +232,29 @@ namespace Assets.Code.Stronghold2.S2MReader
       MapFile.IntegerOptions = integerOptions;
 
       if (integerOptions.TryGetValue("balanced", out int balanced))
+      {
         MapFile.Balanced = balanced == 1;
+      }
 
       if (integerOptions.TryGetValue("lastsave", out int lastSave))
+      {
         MapFile.LastSave = lastSave.ToString();
+      }
 
       if (integerOptions.TryGetValue("mapsize", out int mapSize))
+      {
         MapFile.MapSize = mapSize;
+      }
 
       if (integerOptions.TryGetValue("maxplayers", out int maxPlayers))
+      {
         MapFile.MaxPlayers = maxPlayers;
+      }
 
       if (integerOptions.TryGetValue("version", out int version))
+      {
         MapFile.Version = version;
+      }
     }
 
     /// <summary>
@@ -282,7 +323,9 @@ namespace Assets.Code.Stronghold2.S2MReader
         long optionalFieldPosition = reader.BaseStream.Position;
         int optionalField = reader.ReadInt32();
         if (optionalField == S2MReaderUtils.TrailerMarker)
+        {
           reader.BaseStream.Position = optionalFieldPosition;
+        }
       }
 
 
@@ -451,7 +494,9 @@ namespace Assets.Code.Stronghold2.S2MReader
       parsedObject.TypeIndex = obj.TypeIndex;
       parsedObject.Type = obj.Type;
       if (parsedObject is Scenario scenario)
+      {
         scenario.RawPayload = serializedPayload;
+      }
 
       Objects[obj.Id] = parsedObject;
       return parsedObject;
@@ -468,7 +513,9 @@ namespace Assets.Code.Stronghold2.S2MReader
         bytes.Add(value);
         markerWindow = (markerWindow >> 8) | ((uint)value << 24);
         if (markerWindow == unchecked((uint)S2MReaderUtils.TrailerMarker))
+        {
           return bytes.ToArray();
+        }
       }
 
       throw new EndOfStreamException($"Object '{obj.Type}' with Id {obj.Id} has no AF 1E FF FF trailer.");

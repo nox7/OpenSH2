@@ -31,7 +31,9 @@ public static class WoodcuttingValidation
   static void Check(bool condition, string message)
   {
     if (!condition)
+    {
       throw new Exception(message);
+    }
   }
 
   static bool withStorage;
@@ -48,6 +50,7 @@ public static class WoodcuttingValidation
       Synthetic();
       File.WriteAllText(Output + "/stage.txt", "Synthetic simulation passed");
       Debug.unityLogger.logEnabled = false;
+
       ShaderUtil.allowAsyncCompilation = false;
       QualitySettings.SetQualityLevel(Array.IndexOf(QualitySettings.names, "PC"), true);
       var map = S2MFileLoader.Load("C:/Users/garet/Documents/Stronghold 2/Maps/war_chapter8.s2m");
@@ -62,11 +65,17 @@ public static class WoodcuttingValidation
       {
         bool pit = false;
         for (var t = r.transform; t != null; t = t.parent)
+        {
           if (t.name.StartsWith("SawPit ("))
+          {
             pit = true;
+          }
+        }
 
         if (!pit)
+        {
           r.enabled = false;
+        }
       }
 
       var scenery = S2MVegetationRenderer.Render(vegetation, root.transform, treeModelScale: .5f);
@@ -78,7 +87,9 @@ public static class WoodcuttingValidation
       File.WriteAllLines(Output + "/ownership.txt", S2MLiveryOwnership.Read(map).Estates.Values.Select(e => $"estate {e.Number} lord={e.Lord} player={e.PlayerNumber}"));
       var jobs = labor.Jobs.OfType<WoodcutterJob>().ToArray();
       foreach (var job in jobs)
+      {
         job.ConfigureHarvest(resources, settings);
+      }
 
       EstateInventory inventory = null;
       S2MStockpileRenderer storedView = null;
@@ -87,7 +98,9 @@ public static class WoodcuttingValidation
       {
         inventory = S2MStoragePlan.Create(map);
         foreach (var job in jobs)
+        {
           job.ConfigureStorage(inventory);
+        }
 
         storedView = S2MStockpileRenderer.Create(map, inventory, S2MStockpileAssets.Load(Install, Converter), root.transform);
       }
@@ -129,7 +142,9 @@ public static class WoodcuttingValidation
         "woodcutter_saw_top.GR2",
         "cart_horse_walk.GR2"
       })
+      {
         Check(data.Batches.Any(b => b.Asset.AnimationPath.EndsWith(clip, StringComparison.OrdinalIgnoreCase)), "Missing original clip " + clip);
+      }
 
       Check(data.Batches.Where(b => b.Asset.Variant == S2MWoodcutterAssets.Felling || b.Asset.Variant == S2MWoodcutterAssets.Chopping)
               .All(b => b.Attachments.Any(a => a.model.SourcePath.EndsWith("woodcutter_axe.GR2", StringComparison.OrdinalIgnoreCase))), "Native axe attachment omitted");
@@ -145,7 +160,9 @@ public static class WoodcuttingValidation
       Debug.unityLogger.logEnabled = true;
       File.WriteAllText(Output + "/stage.txt", "Real-map assets and controller ready");
       foreach (var t in root.GetComponentsInChildren<Transform>(true))
+      {
         t.gameObject.layer = 30;
+      }
 
       var camera = new GameObject("Harvest camera").AddComponent<Camera>();
       camera.cullingMask = 1 << 30;
@@ -154,8 +171,10 @@ public static class WoodcuttingValidation
       var sun = new GameObject("Sun").AddComponent<Light>();
       sun.type = LightType.Directional;
       sun.transform.rotation = Quaternion.Euler(45, -25, 0);
+
       RenderSettings.sun = sun;
       RenderSettings.ambientLight = Color.gray;
+
       var target = new RenderTexture(1000, 800, 24);
       var image = new Texture2D(1000, 800, TextureFormat.RGB24, false);
 
@@ -163,21 +182,28 @@ public static class WoodcuttingValidation
       {
         var p = controller.Kingdoms.SelectMany(k => k.Peasants).First(a => a.Job == job);
         foreach (var other in controller.Kingdoms.SelectMany(k => k.Peasants))
+        {
           if (other.Id != p.Id)
+          {
             actors.HideActor(other.Id);
+          }
+        }
 
         foreach (var other in jobs)
+        {
           if (other != job)
           {
             actors.HideActor(other.CartActorId);
             actors.HideActor(other.SawLogActorId);
           }
+        }
         // Each preview gets its own camera so the editor's same-frame DrawMesh queue cannot accumulate motion trails.
         UnityEngine.Object.DestroyImmediate(camera.gameObject);
         camera = new GameObject("Harvest camera").AddComponent<Camera>();
         camera.cullingMask = 1 << 30;
         camera.clearFlags = CameraClearFlags.SolidColor;
         camera.backgroundColor = new Color(.15f, .18f, .2f);
+
         var presentation = new WoodcutterPresentation(new HorseCartAssemblySettings());
         float rate = presentation.AnimationRate(p.Worker, population.WalkSpeedCellsPerSecond);
         actors.SetVariant(p.Id, presentation.Variant(p.Worker), presentation.AnimationTime(p.Worker, rate), presentation.AnimationLoops(p.Worker), rate);
@@ -195,9 +221,12 @@ public static class WoodcuttingValidation
         image.Apply();
         File.WriteAllBytes(Output + "/" + name + ".png", image.EncodeToPNG());
         RenderTexture.active = null;
+
         camera.targetTexture = null;
         foreach (string field in new[] { "shown", "shownWork", "shownEquipment" })
+        {
           ((IDictionary)typeof(S2MPopulationController).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic).GetValue(controller)).Clear();
+        }
       }
 
       var captured = new HashSet<WoodcuttingPhase>();
@@ -209,7 +238,9 @@ public static class WoodcuttingValidation
         clock.Advance(.25f);
         controller.Advance(clock.DeltaTime);
         foreach (var job in jobs)
+        {
           visited.Add(job.Phase);
+        }
 
         var claims = jobs.Where(j => j.Target != null && j.Target.State != FoliageState.Removed).Select(j => j.Target.Id).ToArray();
         Check(claims.Length == claims.Distinct().Count(), "Two woodcutters claimed the same foliage");
@@ -254,10 +285,14 @@ public static class WoodcuttingValidation
         }
 
         if (step % 400 == 0)
+        {
           File.WriteAllLines(Output + "/stage.txt", jobs.Select(j => $"{j.BuildingId}: {j.Phase}; occupied={j.IsOccupied}; target={j.Target?.Id}; waiting={j.WaitingForPath}"));
+        }
 
         if (jobs.All(j => j.Phase == WoodcuttingPhase.AtStockpile || j.Phase == WoodcuttingPhase.WaitingForStockpile || !j.WorkerId.HasValue) && jobs.Any(j => j.CarryingPlanks))
+        {
           break;
+        }
       }
 
       var staffed = jobs.Where(j => j.WorkerId.HasValue).ToArray();
@@ -273,15 +308,21 @@ public static class WoodcuttingValidation
         File.WriteAllText(Output + "/storage.txt", "estate 1: 32 wood; estate 11: 64 wood; estate 3: 0 wood; 3 occupied pallets; 6 unloaded carts");
         var stock = map.BuildingPlacements.First(b => b.Type == "StockPile" && S2MCampfireLayout.EstateAtBuilding(map, b) == 11);
         foreach (var presence in root.GetComponentsInChildren<S2MBuildingPresence>())
+        {
           if (presence.BuildingId == stock.Id)
           {
             var interior = presence.GetComponentInChildren<S2MBuildingInteriorView>(true);
             if (interior != null)
+            {
               typeof(S2MBuildingInteriorView).GetMethod("SetOpen", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(interior, new object[] { true });
+            }
 
             foreach (var r in presence.GetComponentsInChildren<MeshRenderer>(true))
+            {
               r.enabled = r.GetComponent<MeshCollider>() == null;
+            }
           }
+        }
 
         camera.transform.position = new Vector3(stock.MapX + 3.5f, stock.RawY / 1024 + 9, stock.MapZ - 5);
         camera.transform.LookAt(new Vector3(stock.MapX + 3.5f, stock.RawY / 1024, stock.MapZ + 2.5f));
@@ -293,6 +334,7 @@ public static class WoodcuttingValidation
         image.Apply();
         File.WriteAllBytes(Output + "/StoredWood.png", image.EncodeToPNG());
         RenderTexture.active = null;
+
         camera.targetTexture = null;
       }
 
@@ -306,7 +348,9 @@ public static class WoodcuttingValidation
         var points = (IReadOnlyList<WoodDeliveryPoint>)typeof(WoodcutterJob).GetField("stockpiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(job);
         Check(points.All(d => S2MCampfireLayout.EstateAtBuilding(map, map.BuildingPlacements.First(b => b.Id == d.BuildingId)) == job.EstateId), "Cross-estate stockpile authorized");
         if (job.Phase == WoodcuttingPhase.AtStockpile)
+        {
           Check(job.StockpileId.HasValue, "Missing destination identity");
+        }
         else
         {
           resources.Carts.TryNearest(job.CartPosition, 2, out var start);
@@ -334,8 +378,12 @@ public static class WoodcuttingValidation
         var entry = entriesById[pileId];
         var logObjects = (GameObject[])entry.GetType().GetField("Logs").GetValue(entry);
         if (logs > 0)
+        {
           for (int i = 0; i < 6; i++)
+          {
             Check(logObjects[i].activeSelf == (i < logs), "Logs were not removed top to bottom");
+          }
+        }
       }
 
       Check(sample.Target.State == FoliageState.Removed && sample.Target.ReservedBy == null, "Empty pile remained assigned");
@@ -367,8 +415,12 @@ public static class WoodcuttingValidation
     int width = side * 2;
     var open = Enumerable.Repeat(true, width * width).ToArray();
     if (wall)
+    {
       for (int z = 0; z < width; z++)
+      {
         open[z * width + 62] = open[z * width + 63] = false;
+      }
+    }
 
     return new NavigationGrid(width, width, 2, open, new float[open.Length], 1);
   }
@@ -392,15 +444,19 @@ public static class WoodcuttingValidation
       var times = new List<Vector4>();
       var colors = new List<Vector4>();
       for (int i = 0; i < local.Length; i++)
+      {
         if (visible[i])
         {
           matrices.Add(renderer.transform.localToWorldMatrix * local[i]);
           times.Add(playback[i]);
           colors.Add(livery[i]);
         }
+      }
 
       if (matrices.Count == 0)
+      {
         continue;
+      }
 
       var properties = new MaterialPropertyBlock();
       properties.SetVectorArray("_ActorPlayback", times);
@@ -410,8 +466,12 @@ public static class WoodcuttingValidation
       var meshes = (Mesh[])Get("Meshes");
       var materials = (Material[][])Get("Materials");
       for (int m = 0; m < meshes.Length; m++)
+      {
         for (int s = 0; s < meshes[m].subMeshCount; s++)
+        {
           Graphics.DrawMeshInstanced(meshes[m], s, materials[m][s], matrices, properties, UnityEngine.Rendering.ShadowCastingMode.On, true, 30, camera, UnityEngine.Rendering.LightProbeUsage.Off);
+        }
+      }
     }
   }
 
@@ -445,7 +505,9 @@ public static class WoodcuttingValidation
     Check(ReferenceEquals(resources.Carts, resources.Walking), "Carts do not share ordinary ground navigation");
     var worker = Staff(job, 42);
     for (int i = 0; i < 20000 && job.Phase != WoodcuttingPhase.Sawing; i++)
+    {
       worker.Advance(.05f, 1);
+    }
 
     Check(job.Phase == WoodcuttingPhase.Sawing && !job.Loaded && !job.WorkerOnCart, "Log did not enter sawing");
     float left = 18 - job.PhaseTime;
@@ -520,7 +582,9 @@ public static class WoodcuttingValidation
     deathJob.ConfigureHarvest(deathResources, settings);
     var dying = Staff(deathJob, 99);
     for (int i = 0; i < 2000 && deathJob.Phase != WoodcuttingPhase.Falling; i++)
+    {
       dying.Advance(.05f, 1);
+    }
 
     Check(deathJob.Phase == WoodcuttingPhase.Falling, "Death fixture did not reach falling");
     dying.Remove();

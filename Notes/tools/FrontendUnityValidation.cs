@@ -26,6 +26,7 @@ public static class FrontendValidation
     {
       started = EditorApplication.timeSinceStartup;
       EditorApplication.update += Tick;
+
       Application.logMessageReceived += Log;
     }
   }
@@ -50,7 +51,9 @@ public static class FrontendValidation
     )
   {
     if (!stack.Contains("UnityEditor.Search.") && (type == LogType.Error || type == LogType.Exception || type == LogType.Assert))
+    {
       Fail(message + "\n" + stack);
+    }
   }
 
   static void Fail(string message)
@@ -63,7 +66,9 @@ public static class FrontendValidation
   static void Tick()
   {
     if (!EditorApplication.isPlaying)
+    {
       return;
+    }
 
     if (EditorApplication.timeSinceStartup - started > 120)
     {
@@ -75,7 +80,9 @@ public static class FrontendValidation
     {
       var doc = UnityEngine.Object.FindAnyObjectByType<UIDocument>();
       if (doc == null && stage != 6)
+      {
         return;
+      }
 
       var root = doc != null ? doc.rootVisualElement : null;
 
@@ -98,7 +105,9 @@ public static class FrontendValidation
         var controller = UnityEngine.Object.FindAnyObjectByType<Assets.Code.UI.Frontend.FrontendController>();
         var movie = controller.GetType().GetField("introVideo", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(controller);
         if (movie == null || movie == logo || root.Q<Image>("intro-video").image == null)
+        {
           return;
+        }
 
         var input = new Event
         {
@@ -107,31 +116,45 @@ public static class FrontendValidation
           mousePosition = new Vector2(100, 100)
         };
         using (var evt = PointerDownEvent.GetPooled(input))
+        {
           root.Q("intro-screen").SendEvent(evt);
+        }
         Debug.Log("VALIDATION: natural logo completion advanced to intro; sent left click to skip it.");
         stage = 2;
       }
       else if (stage == 2 && root.Q("menu-screen").resolvedStyle.display == DisplayStyle.Flex)
       {
         if (root.Q<Image>("background-video").image == null || root.Q<Image>("curtain-idle").image == null)
+        {
           return;
+        }
 
         if (root.Q<Image>("curtain-opening").image != null)
+        {
           throw new Exception("Opening was not released after idle began.");
+        }
 
         if (root.Q<Image>("logo").image == null)
+        {
           throw new Exception("Original game logo missing.");
+        }
 
         if (!root.Q<Button>("play").enabledSelf || !root.Q<Button>("exit").enabledSelf)
+        {
           throw new Exception("Menu action availability incorrect.");
+        }
 
         var players = UnityEngine.Object.FindObjectsByType<VideoPlayer>(FindObjectsSortMode.None);
         if (players.Length != 0)
+        {
           throw new Exception("Unexpected Unity VideoPlayer in embedded UI.");
+        }
 
         var main = UnityEngine.Object.FindAnyObjectByType<Main>();
         if (main.Labor != null || main.Inventory != null)
+        {
           throw new Exception("Test map was loaded at startup.");
+        }
 
         captured = EditorApplication.timeSinceStartup;
         Debug.Log("VALIDATION: main menu has original artwork and two looping videos; capturing frame.");
@@ -141,6 +164,7 @@ public static class FrontendValidation
       {
         var previous = RenderTexture.active;
         RenderTexture.active = target;
+
         var image = new Texture2D(target.width, target.height, TextureFormat.RGBA32, false);
         image.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
         image.Apply();
@@ -164,16 +188,24 @@ public static class FrontendValidation
         if (Mathf.Abs(frame.width / frame.height - 4f / 3f) > .001f ||
             frame.xMin < bounds.xMin - 1 || frame.yMin < bounds.yMin - 1 ||
             frame.xMax > bounds.xMax + 1 || frame.yMax > bounds.yMax + 1)
+        {
           throw new Exception("Menu frame does not fit viewport " + Sizes[layoutIndex] + ": " + frame + " within " + bounds);
+        }
 
         foreach (var button in root.Q("menu-screen").Query<Button>().ToList())
+        {
           if (!frame.Contains(button.worldBound.min) || !frame.Contains(button.worldBound.max))
+          {
             throw new Exception("Menu button overflows frame: " + button.name);
+          }
+        }
 
         Debug.Log("VALIDATION: reference frame and buttons fit viewport " + Sizes[layoutIndex]);
         layoutIndex++;
         if (layoutIndex < Sizes.Length)
+        {
           stage = 4;
+        }
         else
         {
           UnityEngine.Object.FindAnyObjectByType<Assets.Code.UI.Frontend.FrontendController>().enabled = false;
@@ -184,10 +216,14 @@ public static class FrontendValidation
       else if (stage == 6 && Time.frameCount > layoutFrame + 3)
       {
         if (UnityEngine.Object.FindObjectsByType<VideoPlayer>(FindObjectsSortMode.None).Length != 0)
+        {
           throw new Exception("Video players leaked after disabling frontend.");
+        }
 
         if (UnityEngine.Object.FindAnyObjectByType<UIDocument>() != null)
+        {
           throw new Exception("UIDocument leaked after disabling frontend.");
+        }
 
         File.WriteAllText(Output + "/result.txt", "PASS: natural embedded logo completion, intro click-to-skip, menu artwork, curtain handoff, no test map, 4:3/wide/portrait layouts, frontend cleanup.");
         target.Release();

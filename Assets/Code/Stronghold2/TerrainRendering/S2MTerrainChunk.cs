@@ -33,6 +33,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
       original = triangles;
       this.starts = starts;
       this.counts = counts;
+
       active = new List<int>(triangles.Length);
       collision = GetComponent<MeshCollider>();
     }
@@ -41,22 +42,32 @@ namespace Assets.Code.Stronghold2.TerrainRendering
     {
       active.Clear();
       for (int z = 0; z < height; z++)
+      {
         for (int x = 0; x < width; x++)
         {
           if (holes[(StartZ + z) * mapWidth + StartX + x])
+          {
             continue;
+          }
 
           int cell = z * width + x, end = starts[cell] + counts[cell];
           for (int i = starts[cell]; i < end; i++)
+          {
             active.Add(original[i]);
+          }
         }
+      }
 
       if (collision != null)
+      {
         collision.sharedMesh = null;
+      }
 
       mesh.SetTriangles(active, 0, calculateBounds: false);
       if (collision != null && active.Count > 0)
+      {
         collision.sharedMesh = mesh;
+      }
     }
   }
 }

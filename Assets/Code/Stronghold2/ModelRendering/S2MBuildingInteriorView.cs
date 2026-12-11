@@ -32,7 +32,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
     private void LateUpdate()
     {
       if (settings != null)
+      {
         UpdateView();
+      }
     }
 
     private void UpdateView()
@@ -54,7 +56,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
 
       bool showInterior = ShouldShowInterior(settings, isOpen, distanceSquared);
       if (showInterior != isOpen)
+      {
         SetOpen(showInterior);
+      }
     }
 
     internal static bool ShouldShowInterior(
@@ -64,10 +68,14 @@ namespace Assets.Code.Stronghold2.ModelRendering
       )
     {
       if (settings.ViewMode == BuildingViewMode.Open)
+      {
         return true;
+      }
 
       if (settings.ViewMode == BuildingViewMode.Closed || !distanceSquared.HasValue)
+      {
         return false;
+      }
 
       float distance = System.Math.Max(0f, settings.InteriorOpenDistance)
               + (currentlyOpen ? System.Math.Max(0f, settings.InteriorCloseHysteresis) : 0f);
@@ -80,7 +88,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
       closedView.SetActive(!value);
       openView.SetActive(value);
       if (table != null)
+      {
         table.SetActive(value);
+      }
     }
   }
 }

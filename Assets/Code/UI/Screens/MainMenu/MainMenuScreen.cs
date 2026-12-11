@@ -28,7 +28,9 @@ namespace Assets.Code.UI.Screens.MainMenu
       root.Q<Label>("build-version").text = $"v{Constants.Version} OpenSH2";
       font = Font.CreateDynamicFontFromOSFont(new[] { "Georgia", "Times New Roman" }, 18);
       if (font != null)
+      {
         root.style.unityFontDefinition = FontDefinition.FromFont(font);
+      }
 
       root.Q<Button>("play").clicked += play;
       root.Q<Button>("exit").clicked += Exit;
@@ -37,7 +39,9 @@ namespace Assets.Code.UI.Screens.MainMenu
     public void Show()
     {
       if (shown)
+      {
         return;
+      }
 
       shown = true;
       root.Q<Image>("logo").image = assets.Load(UIAssets.LogoTexture);
@@ -70,13 +74,17 @@ namespace Assets.Code.UI.Screens.MainMenu
     {
       var texture = assets.Load(path);
       if (texture != null)
+      {
         element.style.backgroundImage = new StyleBackground(texture);
+      }
     }
 
     public void Tick()
     {
       if (!shown)
+      {
         return;
+      }
 
       background?.Tick();
       opening?.Tick();
@@ -110,7 +118,9 @@ namespace Assets.Code.UI.Screens.MainMenu
       background?.Dispose();
       opening?.Dispose();
       if (idle != null)
+      {
         idle.FirstFrame -= HideOpening;
+      }
 
       idle?.Dispose();
       background = opening = idle = null;
@@ -125,7 +135,9 @@ namespace Assets.Code.UI.Screens.MainMenu
       root.Q<Button>("exit").clicked -= Exit;
       assets.Dispose();
       if (font != null)
+      {
         UnityEngine.Object.Destroy(font);
+      }
     }
   }
 }

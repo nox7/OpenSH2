@@ -22,7 +22,9 @@ public static class IncrementalDeliveryValidation
   static void Check(bool value, string message)
   {
     if (!value)
+    {
       throw new Exception(message);
+    }
   }
 
   public static void Run() => StorageValidation.Run();
@@ -52,7 +54,9 @@ public static class IncrementalDeliveryValidation
       Job = new WoodcutterJob(1, 1, -1, home, home, 0, 0);
       Job.ConfigureHarvest(Resources, Settings);
       if (fast)
+      {
         Job.SetClipDurations(.1f, .1f);
+      }
 
       Job.ConfigureProduction(home, 0, new[] { new WoodDeliveryPoint(50, new MapPoint(30, 30)) });
       Job.ConfigureStorage(Inventory);
@@ -63,7 +67,9 @@ public static class IncrementalDeliveryValidation
     public void Arrive()
     {
       for (int i = 0; i < 30000 && Job.Phase != WoodcuttingPhase.Unloading; i++)
+      {
         Worker.Advance(.01f, 1);
+      }
 
       Check(Job.Phase == WoodcuttingPhase.Unloading && Job.DeliveredPlanks == 0 && Job.RemainingPlanks == 16, "Arrival credited wood prematurely");
     }
@@ -96,7 +102,9 @@ public static class IncrementalDeliveryValidation
     Check(f.Job.CompletedDeliveries == 1 && f.Job.DeliveredPlanks == 16 && f.Job.RemainingPlanks == 0 && !f.Job.Loaded, "Cart did not empty after sixteen intervals");
     Check(f.Job.Phase != WoodcuttingPhase.AtStockpile && f.Resources.AssignedPile(1) == first, "Automatic restart lost the assigned pile");
     for (int i = 0; i < 10000 && first.LogsRemaining == 5; i++)
+    {
       f.Worker.Advance(.05f, 1);
+    }
 
     Check(first.LogsRemaining == 4 && f.Job.Target == first, "Repeat trip selected new foliage before exhausting the pile");
     Competition();
@@ -104,7 +112,9 @@ public static class IncrementalDeliveryValidation
     var small = new Fixture(fast: true);
     large.Worker.Advance(1000, 1);
     for (int i = 0; i < 2000; i++)
+    {
       small.Worker.Advance(.5f, 1);
+    }
 
     Check(large.Job.DeliveredPlanks == 192 && small.Job.DeliveredPlanks == 192 && large.Job.CompletedDeliveries == 12 && small.Job.CompletedDeliveries == 12, "Large ticks lost unloading intervals or repeated work cycles");
     Check(large.Resources.All.All(r => r.State == FoliageState.Removed) && small.Resources.All.All(r => r.State == FoliageState.Removed), "Depleted pile did not lead to another tree");
@@ -133,7 +143,9 @@ public static class IncrementalDeliveryValidation
     var worker = new WorkerComponent(2, new MovementComponent(home, 0));
     Check(worker.TryAssign(second, new[] { home }), "Second staffing failed");
     for (int i = 0; i < 30000 && second.Phase != WoodcuttingPhase.Unloading; i++)
+    {
       worker.Advance(.01f, 1);
+    }
 
     Check(second.Phase == WoodcuttingPhase.Unloading, "Second arrival failed");
     for (int i = 0; i < 8; i++)
@@ -200,7 +212,9 @@ public static class IncrementalDeliveryValidation
         if (job.Target != null)
         {
           if (!initial.TryGetValue(w.ActorId, out var resource))
+          {
             initial[w.ActorId] = job.Target;
+          }
           else if (job.Target != resource)
           {
             Check(resource.State == FoliageState.Removed, "Map worker abandoned a nonempty assigned pile");
@@ -209,15 +223,21 @@ public static class IncrementalDeliveryValidation
         }
 
         if (job.Phase == WoodcuttingPhase.Unloading && job.RemainingPlanks > 0 && job.RemainingPlanks < 16)
+        {
           partial = true;
+        }
       }
 
       scenery.GetComponent<S2MFoliageHarvestView>().Synchronize();
       foreach (int estate in new[] { 1, 3, 11 })
+      {
         Check(inventory.Amount(estate, Goods.Wood) == jobs.Where(j => j.EstateId == estate).Sum(j => j.DeliveredPlanks), "Map inventory differs from delivered plank receipts");
+      }
 
       if (switched && jobs.Count(j => j.CompletedDeliveries >= 2) == 6)
+      {
         break;
+      }
     }
 
     Check(ticks < 30000 && partial && switched, "Map repeated-cycle/partial-unload coverage incomplete");

@@ -21,7 +21,9 @@ public static class EstateHousingUnityValidation
   static void Check(bool v, string message)
   {
     if (!v)
+    {
       throw new Exception(message);
+    }
   }
 
   public static void Run()
@@ -52,19 +54,26 @@ public static class EstateHousingUnityValidation
       var presentation = new S2MAiBuildingPresentation(map, Install, root.transform, terrain, new S2MBuildingRenderSettings(), converter);
       using var granaries = new S2MEstateGranaryConstruction(map, runtime.World, inventory, Install, nav, controller.Labor);
       using var hovels = new S2MEstateHovelConstruction(map, runtime.World, inventory, Install, nav, controller.Labor);
+
       granaries.PreparePresentation = presentation.Prepare;
+
       hovels.PreparePresentation = presentation.Prepare;
+
       granaries.AdditionalPlacementRule = controller.PreservesRecruitmentSeats;
+
       hovels.AdditionalPlacementRule = controller.PreservesRecruitmentSeats;
       hovels.BuildingCompleted += controller.AuthorizeHovel;
+
       granaries.ConstructionFailed += (estate, error) =>
       {
         throw new Exception("Granary " + estate, error);
       };
+
       hovels.ConstructionFailed += (estate, error) =>
       {
         throw new Exception("Hovel " + estate, error);
       };
+
       var planner = new EstateConstructionPlanner(granaries, hovels);
       runtime.Scheduler.SetPlanner(planner);
       for (int i = 0; i < 1200; i++)
@@ -102,9 +111,11 @@ public static class EstateHousingUnityValidation
       var light = new GameObject("Sun").AddComponent<Light>();
       light.type = LightType.Directional;
       light.transform.rotation = Quaternion.Euler(45, -30, 0);
+
       RenderSettings.sun = light;
       RenderSettings.ambientMode = AmbientMode.Flat;
       RenderSettings.ambientLight = Color.gray;
+
       var target = new RenderTexture(800, 800, 24);
       var image = new Texture2D(800, 800, TextureFormat.RGB24, false);
       RenderPipeline.SubmitRenderRequest(camera, new UniversalRenderPipeline.SingleCameraRequest { destination = target });

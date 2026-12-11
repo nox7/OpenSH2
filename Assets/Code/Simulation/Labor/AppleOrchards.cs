@@ -28,11 +28,17 @@ namespace Assets.Code.Simulation.Labor
         IdleReturnDelaySeconds,
         GranaryDepositSecondsPerApple
       })
+      {
         if (!(value > 0) || float.IsInfinity(value))
+        {
           throw new ArgumentOutOfRangeException(nameof(AppleFarmSettings));
+        }
+      }
 
       if (TreeSearchWorkUnitsPerFrame < 1)
+      {
         throw new ArgumentOutOfRangeException(nameof(TreeSearchWorkUnitsPerFrame));
+      }
     }
 
     public AppleFarmSettings Copy() => (AppleFarmSettings)MemberwiseClone();
@@ -71,7 +77,9 @@ namespace Assets.Code.Simulation.Labor
       )
     {
       if (stage < -1 || stage > 5)
+      {
         throw new ArgumentOutOfRangeException(nameof(stage));
+      }
 
       Id = id;
       FarmId = farm;
@@ -118,27 +126,41 @@ namespace Assets.Code.Simulation.Labor
     public void Add(OrchardTree tree)
     {
       if (!ids.Add(tree.Id))
+      {
         throw new ArgumentException("Duplicate orchard tree id.");
+      }
 
       if (!farms.TryGetValue(tree.FarmId, out var farm))
+      {
         farms.Add(tree.FarmId, farm = new Farm());
+      }
 
       farm.Trees.Add(tree);
       trees.Add(tree);
       var key = (tree.EstateId, (int)Math.Floor(tree.Position.X / 16), (int)Math.Floor(tree.Position.Z / 16));
       if (!buckets.TryGetValue(key, out var list))
+      {
         buckets.Add(key, list = new());
+      }
 
       list.Add(tree);
       if (tree.Stage == 0)
+      {
         tree.RemainingSeconds = Math.Max(0, Settings.PlantedSeconds - tree.SavedTimerTicks / 200.0 * Settings.PlantedSeconds);
+      }
       else if (tree.Stage > 0 && tree.Stage < 4)
+      {
         tree.RemainingSeconds = Math.Max(0, Settings.GrowthStageSeconds - tree.SavedTimerTicks / 500.0 * Settings.GrowthStageSeconds);
+      }
       else if (tree.Stage == 5 && tree.SavedTimerTicks > 0)
+      {
         tree.RemainingSeconds = tree.SavedTimerTicks / 500.0 * Settings.RestSeconds;
+      }
 
       if (tree.Harvestable)
+      {
         Available(tree.EstateId, 1);
+      }
     }
 
     public IReadOnlyList<OrchardTree> FarmTrees(int id) => farms.TryGetValue(id, out var farm) ? farm.Trees : Array.Empty<OrchardTree>();
@@ -156,13 +178,17 @@ namespace Assets.Code.Simulation.Labor
       )
     {
       if (tree.Harvestable)
+      {
         Available(tree.EstateId, -1);
+      }
 
       tree.Stage = stage;
       tree.RemainingSeconds = seconds;
       tree.PickerId = null;
       if (tree.Harvestable)
+      {
         Available(tree.EstateId, 1);
+      }
 
       Changed?.Invoke(tree);
     }
@@ -175,10 +201,14 @@ namespace Assets.Code.Simulation.Labor
       )
     {
       if (!tree.Active || tree.EstateId != estate || tree.PickerId.HasValue || tree.Stage != (planting ? -1 : 4))
+      {
         return false;
+      }
 
       if (tree.Harvestable)
+      {
         Available(estate, -1);
+      }
 
       tree.PickerId = worker;
       return true;
@@ -190,14 +220,18 @@ namespace Assets.Code.Simulation.Labor
       {
         tree.PickerId = null;
         if (tree.Harvestable)
+        {
           Available(tree.EstateId, 1);
+        }
       }
     }
 
     public bool Plant(OrchardTree tree, int worker)
     {
       if (tree == null || !tree.Active || tree.PickerId != worker || tree.Stage != -1)
+      {
         return false;
+      }
 
       Stage(tree, 0, Settings.PlantedSeconds);
       return true;
@@ -206,7 +240,9 @@ namespace Assets.Code.Simulation.Labor
     public bool Harvest(OrchardTree tree, int worker)
     {
       if (tree == null || !tree.Active || tree.PickerId != worker || tree.Stage != 4)
+      {
         return false;
+      }
 
       Stage(tree, 5, double.PositiveInfinity);
       return true;
@@ -215,12 +251,16 @@ namespace Assets.Code.Simulation.Labor
     public void RemoveFarm(int id)
     {
       if (!farms.TryGetValue(id, out var farm))
+      {
         return;
+      }
 
       foreach (var tree in farm.Trees)
       {
         if (tree.Harvestable)
+        {
           Available(tree.EstateId, -1);
+        }
 
         tree.Active = false;
         tree.PickerId = null;
@@ -233,7 +273,9 @@ namespace Assets.Code.Simulation.Labor
     public void Advance(float seconds)
     {
       if (!(seconds >= 0) || float.IsInfinity(seconds))
+      {
         throw new ArgumentOutOfRangeException(nameof(seconds));
+      }
 
       foreach (var farm in farms.Values)
       {
@@ -254,27 +296,39 @@ namespace Assets.Code.Simulation.Labor
           }
 
           if (farm.Mode == 1 && picked)
+          {
             farm.Season = Math.Min(farm.Season, 1.0 / 40);
+          }
 
           double step = left;
           if (farm.Mode != 0)
+          {
             step = Math.Min(step, farm.Season);
+          }
 
           foreach (var tree in farm.Trees)
+          {
             step = Math.Min(step, tree.RemainingSeconds);
+          }
 
           left -= step;
           if (farm.Mode != 0)
+          {
             farm.Season -= step;
+          }
 
           foreach (var tree in farm.Trees)
           {
             tree.RemainingSeconds -= step;
             if (tree.RemainingSeconds > 1e-8)
+            {
               continue;
+            }
 
             if (tree.Stage >= 0 && tree.Stage < 4)
+            {
               Stage(tree, tree.Stage + 1, tree.Stage == 3 ? double.PositiveInfinity : Settings.GrowthStageSeconds);
+            }
             else if (tree.Stage == 5)
             {
               // Stable stagger after winter/rest, independent of worker order or frame rate.
@@ -288,13 +342,17 @@ namespace Assets.Code.Simulation.Labor
             if (farm.Mode == 1)
             {
               foreach (var tree in farm.Trees)
+              {
                 Stage(tree, 5, Settings.RestSeconds);
+              }
 
               farm.Mode = -1;
               farm.Season = Settings.SeasonCooldownSeconds;
             }
             else
+            {
               farm.Mode = 0;
+            }
           }
         }
       }
@@ -335,17 +393,23 @@ namespace Assets.Code.Simulation.Labor
       public void Step()
       {
         if (Complete)
+        {
           return;
+        }
 
         if (bucket != null && index < bucket.Count)
         {
           var tree = bucket[index++];
           if (!tree.Harvestable)
+          {
             return;
+          }
 
           float d = MapPoint.Distance(origin, tree.Position);
           if (d > best || d == best && Result != null && tree.Id >= Result.Id || !owner.Navigation.CanReach(origin, tree.Approach))
+          {
             return;
+          }
 
           Result = tree;
           best = d;
@@ -372,12 +436,20 @@ namespace Assets.Code.Simulation.Labor
         for (int ring = 0; ring <= limit; ring++)
         {
           if (ring > 0 && Math.Min(Math.Min(origin.X - (cx - ring + 1) * 16, (cx + ring) * 16 - origin.X), Math.Min(origin.Z - (cz - ring + 1) * 16, (cz + ring) * 16 - origin.Z)) > best)
+          {
             yield break;
+          }
 
           for (int z = Math.Max(0, cz - ring); z <= Math.Min(maxZ, cz + ring); z++)
+          {
             for (int x = Math.Max(0, cx - ring); x <= Math.Min(maxX, cx + ring); x++)
+            {
               if (ring == 0 || Math.Abs(x - cx) == ring || Math.Abs(z - cz) == ring)
+              {
                 yield return (x, z);
+              }
+            }
+          }
         }
       }
     }

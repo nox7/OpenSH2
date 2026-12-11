@@ -30,7 +30,9 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
       get
       {
         lock (gate)
+        {
           return opened && (!hasAudio || ended || writePosition - readPosition >= SampleRate * Channels);
+        }
       }
     }
 
@@ -48,7 +50,9 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
       {
         handle = BinkNative.osh2_bink_audio_open(path, error, error.Capacity);
         if (handle == IntPtr.Zero && error.Length > 0)
+        {
           throw new InvalidOperationException($"Bink audio open failed: {error}");
+        }
 
         hasAudio = handle != IntPtr.Zero;
         opened = true;
@@ -64,7 +68,9 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
         {
           int frames = BinkNative.osh2_bink_audio_read(handle, samples, samples.Length / Channels, error, error.Capacity);
           if (frames < 0)
+          {
             throw new InvalidOperationException($"Bink audio decode failed: {error}");
+          }
 
           if (frames == 0)
           {
@@ -107,12 +113,16 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
       catch (Exception exception)
       {
         if (!stopped)
+        {
           failure = exception;
+        }
       }
       finally
       {
         if (handle != IntPtr.Zero)
+        {
           BinkNative.osh2_bink_audio_close(handle);
+        }
       }
     }
 
@@ -123,23 +133,31 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
       lock (gate)
       {
         if (stopped)
+        {
           return;
+        }
 
         int available = (int)Math.Min(samples.Length, Math.Max(0, writePosition - readPosition));
         int index = (int)(readPosition % ring.Length);
         int first = Math.Min(available, ring.Length - index);
         Array.Copy(ring, index, samples, 0, first);
         if (first < available)
+        {
           Array.Copy(ring, 0, samples, first, available - first);
+        }
 
         readPosition += samples.Length;
         Interlocked.Add(ref deliveredFrames, available / Channels);
         Interlocked.Increment(ref callbackCount);
         if (!ended)
+        {
           Interlocked.Add(ref underrunFrames, (samples.Length - available) / Channels);
+        }
 
         for (int i = 0; i < available; i++)
+        {
           peak = Math.Max(peak, Math.Abs(samples[i]));
+        }
 
         Monitor.PulseAll(gate);
       }
@@ -150,7 +168,9 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
       lock (gate)
       {
         if (stopped)
+        {
           return;
+        }
 
         stopped = true;
         Monitor.PulseAll(gate);

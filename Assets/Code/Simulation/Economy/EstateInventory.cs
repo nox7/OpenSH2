@@ -65,6 +65,7 @@ namespace Assets.Code.Simulation.Economy
       EstateId = estate;
       Kind = kind;
       this.catalog = catalog;
+
       pallets = new Pallet[kind == StorageKind.Stockpile ? slots : 0];
     }
 
@@ -80,15 +81,23 @@ namespace Assets.Code.Simulation.Economy
     {
       var definition = catalog[goods];
       if (definition.Storage != Kind)
+      {
         return 0;
+      }
 
       if (Kind != StorageKind.Stockpile)
+      {
         return long.MaxValue - Amount(goods);
+      }
 
       long free = 0;
       foreach (var pallet in pallets)
+      {
         if (!pallet.Goods.HasValue || pallet.Goods == goods)
+        {
           free += definition.PalletCapacity - pallet.Amount;
+        }
+      }
 
       return free;
     }
@@ -105,34 +114,46 @@ namespace Assets.Code.Simulation.Economy
         {
           // Pack existing partial pallets before claiming an empty one. Never mix goods.
           for (int pass = 0; pass < 2 && remaining > 0; pass++)
+          {
             for (int i = 0; i < pallets.Length && remaining > 0; i++)
             {
               var slot = pallets[i];
               if (pass == 0 ? slot.Goods != goods : slot.Goods.HasValue)
+              {
                 continue;
+              }
 
               int added = Math.Min(remaining, capacity - slot.Amount);
               if (added == 0)
+              {
                 continue;
+              }
 
               pallets[i] = new Pallet(goods, slot.Amount + added);
               remaining -= added;
             }
+          }
         }
         else
+        {
           for (int i = pallets.Length - 1; i >= 0 && remaining > 0; i--)
           {
             var slot = pallets[i];
             if (slot.Goods != goods)
+            {
               continue;
+            }
 
             int taken = Math.Min(remaining, slot.Amount), left = slot.Amount - taken;
             pallets[i] = left == 0 ? default : new Pallet(goods, left);
             remaining -= taken;
           }
+        }
 
         if (remaining != 0)
+        {
           throw new InvalidOperationException("Unvalidated storage mutation.");
+        }
       }
 
       quantities[(int)goods] += delta;
@@ -156,18 +177,26 @@ namespace Assets.Code.Simulation.Economy
     public bool TryGrantInitialWood(int estate, int amount)
     {
       if (amount < 0)
+      {
         throw new ArgumentOutOfRangeException(nameof(amount));
+      }
 
       if (initialWoodGranted.Contains(estate))
+      {
         return false;
+      }
 
       var candidates = Estate(estate).Buildings;
       long space = 0;
       foreach (var store in candidates)
+      {
         space += Math.Min(amount, store.FreeCapacity(Goods.Wood));
+      }
 
       if (space < amount)
+      {
         return false;
+      }
 
       var changed = new List<BuildingStorage>();
       int left = amount;
@@ -175,19 +204,25 @@ namespace Assets.Code.Simulation.Economy
       {
         int take = (int)Math.Min(left, store.FreeCapacity(Goods.Wood));
         if (take <= 0)
+        {
           continue;
+        }
 
         store.Change(Goods.Wood, take);
         left -= take;
         changed.Add(store);
         if (left == 0)
+        {
           break;
+        }
       }
 
       estates[estate].Totals[(int)Goods.Wood] += amount;
       initialWoodGranted.Add(estate);
       foreach (var store in changed)
+      {
         Changed?.Invoke(store);
+      }
 
       return true;
     }
@@ -201,7 +236,9 @@ namespace Assets.Code.Simulation.Economy
     {
       reservation = null;
       if (amount < 0 || AvailableAmount(estate, goods) < amount)
+      {
         return false;
+      }
 
       Estate(estate);
       var parts = new List<(BuildingStorage Store, int Amount)>();
@@ -217,16 +254,22 @@ namespace Assets.Code.Simulation.Economy
       {
         int take = (int)Math.Min(left, Available(store, goods));
         if (take <= 0)
+        {
           continue;
+        }
 
         parts.Add((store, take));
         left -= take;
         if (left == 0)
+        {
           break;
+        }
       }
 
       if (left != 0)
+      {
         return false;
+      }
 
       foreach (var p in parts)
       {
@@ -265,16 +308,22 @@ namespace Assets.Code.Simulation.Economy
       public void Commit()
       {
         if (owner == null)
+        {
           throw new ObjectDisposedException(nameof(GoodsReservation));
+        }
 
         var current = owner;
         foreach (var p in parts)
+        {
           p.Store.Change(goods, -p.Amount);
+        }
 
         current.estates[estate].Totals[(int)goods] -= amount;
         Release();
         foreach (var p in parts)
+        {
           current.Changed?.Invoke(p.Store);
+        }
       }
 
       private void Release()
@@ -290,17 +339,25 @@ namespace Assets.Code.Simulation.Economy
           var key = (p.Store.BuildingId, goods);
           int n = owner.reserved[key] - p.Amount;
           if (n == 0)
+          {
             owner.reserved.Remove(key);
+          }
           else
+          {
             owner.reserved[key] = n;
+          }
         }
 
         var e = (estate, goods);
         int remaining = owner.estateReserved[e] - amount;
         if (remaining == 0)
+        {
           owner.estateReserved.Remove(e);
+        }
         else
+        {
           owner.estateReserved[e] = remaining;
+        }
 
         owner = null;
       }
@@ -308,7 +365,9 @@ namespace Assets.Code.Simulation.Economy
       public void Dispose()
       {
         if (owner != null)
+        {
           Release();
+        }
       }
     }
 
@@ -322,7 +381,9 @@ namespace Assets.Code.Simulation.Economy
       DeliverySettings.Validate();
       DefaultStockpilePallets = settings?.StockpilePallets ?? 30;
       if (DefaultStockpilePallets < 1)
+      {
         throw new ArgumentOutOfRangeException(nameof(settings));
+      }
 
       Catalog = new GoodsCatalog(settings);
       Buildings = stores.AsReadOnly();
@@ -331,10 +392,14 @@ namespace Assets.Code.Simulation.Economy
     public EstateResources Estate(int id)
     {
       if (id < 0)
+      {
         throw new ArgumentOutOfRangeException(nameof(id));
+      }
 
       if (!estates.TryGetValue(id, out var estate))
+      {
         estates.Add(id, estate = new EstateResources(id, Catalog));
+      }
 
       return estate;
     }
@@ -347,13 +412,19 @@ namespace Assets.Code.Simulation.Economy
       )
     {
       if (palletCount == 0)
+      {
         palletCount = DefaultStockpilePallets;
+      }
 
       if (palletCount < 1 || !Enum.IsDefined(typeof(StorageKind), kind))
+      {
         throw new ArgumentOutOfRangeException();
+      }
 
       if (byId.ContainsKey(id))
+      {
         throw new ArgumentException("Building already registered.");
+      }
 
       var estate = Estate(estateId);
       var store = new BuildingStorage(id, estateId, kind, palletCount, Catalog);
@@ -388,7 +459,9 @@ namespace Assets.Code.Simulation.Economy
       )
     {
       if (!CanDeposit(building, estate, goods, amount))
+      {
         return false;
+      }
 
       var store = byId[building];
       store.Change(goods, amount);
@@ -404,7 +477,9 @@ namespace Assets.Code.Simulation.Economy
       )
     {
       if (amount <= 0 || !byId.TryGetValue(building, out var store) || Available(store, goods) < amount)
+      {
         return false;
+      }
 
       store.Change(goods, -amount);
       estates[store.EstateId].Totals[(int)goods] -= amount;
@@ -422,7 +497,9 @@ namespace Assets.Code.Simulation.Economy
       if (from == to || !byId.TryGetValue(from, out var source) || !byId.TryGetValue(to, out var target) || amount <= 0
         || Available(source, goods) < amount || !target.CanAccept(goods, amount)
         || (source.EstateId != target.EstateId && !CanDeposit(to, target.EstateId, goods, amount)))
+      {
         return false;
+      }
 
       source.Change(goods, -amount);
       target.Change(goods, amount);
@@ -436,11 +513,17 @@ namespace Assets.Code.Simulation.Economy
     public bool TryRemoveEmptyBuilding(int id)
     {
       if (!byId.TryGetValue(id, out var store))
+      {
         return false;
+      }
 
       foreach (var goods in Catalog.All)
+      {
         if (store.Amount(goods.Goods) != 0)
+        {
           return false;
+        }
+      }
 
       byId.Remove(id);
       stores.Remove(store);

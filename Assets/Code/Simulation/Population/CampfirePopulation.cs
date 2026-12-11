@@ -20,7 +20,9 @@ namespace Assets.Code.Simulation.Population
       )
     {
       if (hovelCount < 0)
+      {
         throw new ArgumentOutOfRangeException(nameof(hovelCount));
+      }
 
       settings ??= new PopulationSettings();
       settings.Validate();

@@ -25,7 +25,9 @@ namespace Assets.Code.Stronghold2.TerrainRendering
       baseline = (bool[])current.Clone();
       references = new int[current.Length];
       foreach (var chunk in GetComponentsInChildren<S2MTerrainChunk>())
+      {
         chunks.Add((chunk.StartX / chunkSize, chunk.StartZ / chunkSize), chunk);
+      }
     }
     /// <summary>Physical sawpit opening, never the placement apron or larger saved worker-clearance rectangle.</summary>
     public static int[] SawpitCells(
@@ -35,7 +37,9 @@ namespace Assets.Code.Stronghold2.TerrainRendering
       )
     {
       if (placement.Type != "SawPit")
+      {
         return Array.Empty<int>();
+      }
 
       int turn = ((int)Math.Round(placement.RotationDegrees / 90) % 4 + 4) % 4;
       var physical = new BuildingPlacement
@@ -49,12 +53,18 @@ namespace Assets.Code.Stronghold2.TerrainRendering
       };
       var f = S2MBuildingFootprint.FromPlacement(physical);
       if (f.MinX < 0 || f.MinZ < 0 || f.MaxXExclusive > width || f.MaxZExclusive > height)
+      {
         throw new ArgumentOutOfRangeException(nameof(placement));
+      }
 
       var cells = new List<int>();
       for (int z = f.MinZ; z < f.MaxZExclusive; z++)
+      {
         for (int x = f.MinX; x < f.MaxXExclusive; x++)
+        {
           cells.Add(z * width + x);
+        }
+      }
 
       return cells.ToArray();
     }
@@ -82,18 +92,22 @@ namespace Assets.Code.Stronghold2.TerrainRendering
         references[cell] += delta;
         bool value = baseline[cell] || references[cell] > 0;
         if (current[cell] == value)
+        {
           continue;
+        }
 
         current[cell] = value;
         changed.Add((cell % width / chunkSize, cell / width / chunkSize));
       }
 
       foreach (var key in changed)
+      {
         if (chunks.TryGetValue(key, out var chunk))
         {
           chunk.Refresh(current, width);
           UpdatedChunks++;
         }
+      }
     }
 
     private sealed class Opening : IDisposable
@@ -110,7 +124,9 @@ namespace Assets.Code.Stronghold2.TerrainRendering
       public void Dispose()
       {
         if (owner != null)
+        {
           owner.Change(cells, -1);
+        }
 
         owner = null;
       }

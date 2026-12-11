@@ -43,6 +43,7 @@ public static class NaturalStoneMaterialValidation
 
       var pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/Settings/PC_RPAsset.asset");
       GraphicsSettings.defaultRenderPipeline = pipeline;
+
       QualitySettings.renderPipeline = pipeline;
       var light = new GameObject("Sun").AddComponent<Light>();
       light.type = LightType.Directional;
@@ -72,7 +73,9 @@ public static class NaturalStoneMaterialValidation
       float newBrightness = Capture(camera, "neutral-after.png");
       Check(newBrightness > oldBrightness * 1.05f, "Legacy diffuse response was not brighter");
       foreach (var m in after.GetComponentsInChildren<MeshRenderer>().SelectMany(r => r.sharedMaterials))
+      {
         m.SetFloat("_TextureBrightness", 2f);
+      }
 
       float lightenedBrightness = Capture(camera, "texture-brightness-2.png");
       Check(lightenedBrightness > newBrightness * 1.15f, "Texture brightness did not lighten the stone");
@@ -115,6 +118,7 @@ public static class NaturalStoneMaterialValidation
   {
     RenderSettings.ambientMode = AmbientMode.Flat;
     RenderSettings.ambientLight = colour;
+
     var probe = new SphericalHarmonicsL2();
     probe.AddAmbientLight(colour);
     RenderSettings.ambientProbe = probe;
@@ -124,9 +128,12 @@ public static class NaturalStoneMaterialValidation
   {
     var rt = new RenderTexture(800, 700, 24);
     for (int i = 0; i < 2; i++)
+    {
       RenderPipeline.SubmitRenderRequest(camera, new UniversalRenderPipeline.SingleCameraRequest { destination = rt });
+    }
 
     RenderTexture.active = rt;
+
     var im = new Texture2D(800, 700, TextureFormat.RGB24, false);
     im.ReadPixels(new Rect(0, 0, 800, 700), 0, 0);
     im.Apply();
@@ -135,11 +142,13 @@ public static class NaturalStoneMaterialValidation
     double sum = 0;
     int count = 0;
     foreach (Color c in im.GetPixels())
+    {
       if (Mathf.Abs(c.r - background.r) + Mathf.Abs(c.g - background.g) + Mathf.Abs(c.b - background.b) > .025f)
       {
         sum += c.grayscale;
         count++;
       }
+    }
 
     RenderTexture.active = null;
     UnityEngine.Object.DestroyImmediate(im);
@@ -151,6 +160,8 @@ public static class NaturalStoneMaterialValidation
   static void Check(bool ok, string message)
   {
     if (!ok)
+    {
       throw new Exception(message);
+    }
   }
 }

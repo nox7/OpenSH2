@@ -34,19 +34,29 @@ namespace Assets.Code.Stronghold2.ModelRendering
     {
       path = Path.GetFullPath(path);
       if (!Textures.TryGetValue(path, out Entry entry))
+      {
         return;
+      }
 
       if (--entry.References > 0)
+      {
         return;
+      }
 
       Textures.Remove(path);
       if (entry.Texture == null)
+      {
         return;
+      }
 
       if (Application.isPlaying)
+      {
         UnityEngine.Object.Destroy(entry.Texture);
+      }
       else
+      {
         UnityEngine.Object.DestroyImmediate(entry.Texture);
+      }
     }
   }
 }

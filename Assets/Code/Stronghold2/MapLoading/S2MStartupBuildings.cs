@@ -30,7 +30,9 @@ namespace Assets.Code.Stronghold2.MapLoading
     public void Validate()
     {
       if (KeepSearchRadius < 0 || BlueprintKeepSearchRadius < 0 || BlueprintKeepSearchRadius > 64 || EstateSearchRadius < 0 || StoreSearchRadius < 0 || KeepSearchRadius > 64 || EstateSearchRadius > 64 || StoreSearchRadius > 128 || !Enum.IsDefined(typeof(KeepSize), DefaultKeepSize))
+      {
         throw new ArgumentOutOfRangeException(nameof(StartupBuildingSettings));
+      }
 
       foreach (float f in new[]
       {
@@ -41,14 +43,22 @@ namespace Assets.Code.Stronghold2.MapLoading
         MaximumHeightVariation,
         EstateTroopExclusionRadius
       })
+      {
         if (float.IsNaN(f) || float.IsInfinity(f))
+        {
           throw new ArgumentOutOfRangeException(nameof(StartupBuildingSettings));
+        }
+      }
 
       if (MaximumHeightVariation < 0)
+      {
         throw new ArgumentOutOfRangeException(nameof(MaximumHeightVariation));
+      }
 
       if (EstateTroopExclusionRadius < 0 || EstateTroopExclusionRadius > 32)
+      {
         throw new ArgumentOutOfRangeException(nameof(EstateTroopExclusionRadius));
+      }
     }
   }
   /// <summary>Deterministic, once-per-map simulation startup. The original map file is never edited.</summary>
@@ -62,17 +72,23 @@ namespace Assets.Code.Stronghold2.MapLoading
       )
     {
       if (map == null)
+      {
         throw new ArgumentNullException(nameof(map));
+      }
 
       settings ??= new StartupBuildingSettings();
       settings.Validate();
       if (map.StartupBuildingsInitialized || !settings.Enabled)
+      {
         return;
+      }
 
       using var temporaryBlueprints = blueprints == null ? S2MAiRuntime.PrepareCastleBlueprints(map, installation) : null;
       blueprints ??= temporaryBlueprints;
       if (!blueprints.OwnsMap(map))
+      {
         throw new ArgumentException("Castle blueprints belong to another map or were disposed.");
+      }
 
       var castleLayouts = new Dictionary<int, AicCastleLayout>();
       var placements = new List<BuildingPlacement>(map.BuildingPlacements);
@@ -83,10 +99,14 @@ namespace Assets.Code.Stronghold2.MapLoading
       var descriptors = new Dictionary<string, S2MBuildingDescriptor>(StringComparer.Ordinal);
       var ids = new HashSet<int>(map.S2GameObjects.Select(o => o.Id));
       foreach (var p in placements)
+      {
         ids.Add(p.Id);
+      }
 
       foreach (var p in keeps)
+      {
         ids.Add(p.Id);
+      }
 
       int next = int.MaxValue;
       var villages = new List<EstateMarkerFlag>();
@@ -94,7 +114,9 @@ namespace Assets.Code.Stronghold2.MapLoading
       foreach (var marker in map.EstateMarkers.OrderBy(m => m.EstateId))
       {
         if (marker.EstateId <= 0 || marker.Type == EstateType.None)
+        {
           continue;
+        }
 
         if (marker.X < 0 || marker.Z < 0 || marker.X >= map.MapSize || marker.Z >= map.MapSize)
         {
@@ -105,7 +127,9 @@ namespace Assets.Code.Stronghold2.MapLoading
         if (marker.Type == EstateType.Castle)
         {
           if (keeps.Any(k => S2MCampfireLayout.EstateAtBuilding(map, k) == marker.EstateId))
+          {
             continue;
+          }
 
           KeepSize size = settings.DefaultKeepSize;
           BuildingPlacement placed = null;
@@ -114,7 +138,9 @@ namespace Assets.Code.Stronghold2.MapLoading
           blueprints.Kingdoms.TryGetValue(marker.EstateId, out var kingdom);
           var selectedKeep = kingdom?.Selected?.PrimaryKeep;
           if (selectedKeep.HasValue)
+          {
             size = (KeepSize)((int)selectedKeep.Value.KeepKind.Value - 20);
+          }
 
           if (selectedKeep is AicBuildItem keepItem && keepItem.RotationCode <= 3)
           {
@@ -126,7 +152,9 @@ namespace Assets.Code.Stronghold2.MapLoading
             {
               int x = marker.X + offset.X, z = marker.Z + offset.Z;
               if (settings.AlignBlueprintAnchorsToEvenTiles && ((x & 1) != 0 || (z & 1) != 0))
+              {
                 continue;
+              }
 
               foreach (int turn in turns)
               {
@@ -142,25 +170,33 @@ namespace Assets.Code.Stronghold2.MapLoading
               }
 
               if (placed != null)
+              {
                 break;
+              }
             }
             // A constrained blueprint anchor may fail even when a nearby ordinary keep site is usable.
             if (placed == null)
+            {
               foreach (int turn in turns)
               {
                 var proposed = AicCastleLayout.AtKeepMarker(kingdom.Selected, marker.X, marker.Z, turn);
                 var site = proposed.Project(keepItem, native.Width, native.Height);
                 placed = Find(marker, "Keep" + ((int)size + 1), native, site.ModelX, site.ModelZ, site.RotationQuarterTurns * 90, settings.BlueprintKeepSearchRadius);
                 if (placed == null)
+                {
                   continue;
+                }
 
                 layout = new AicCastleLayout(kingdom.Selected, proposed.OriginX + (int)placed.MapX - site.ModelX, proposed.OriginZ + (int)placed.MapZ - site.ModelZ, turn);
                 issues.Add($"Estate {marker.EstateId} used a general keep site after blueprint anchor sites were blocked.");
                 break;
               }
+            }
           }
           else if (kingdom?.Selected != null)
+          {
             issues.Add($"Estate {marker.EstateId} blueprint has no supported keep entry/rotation; using general keep placement.");
+          }
 
           var descriptor = Descriptor(KeepStem(size));
           for (int turn = 0; turn < 4 && placed == null && !blueprintKeep; turn++)
@@ -209,7 +245,9 @@ namespace Assets.Code.Stronghold2.MapLoading
       }
       // Reserve all village poles before looking for their stockpiles.
       foreach (var marker in villages)
+      {
         AddIfMissing(marker, "StockPile", "stockpile", marker.X + settings.StockpileOffsetX, marker.Z + settings.StockpileOffsetZ, settings.StoreSearchRadius);
+      }
 
       map.BuildingPlacements = placements.AsReadOnly();
       map.Keeps = keeps.AsReadOnly();
@@ -228,7 +266,9 @@ namespace Assets.Code.Stronghold2.MapLoading
         )
       {
         if (placements.Any(p => p.Type == type && S2MCampfireLayout.EstateAtBuilding(map, p) == marker.EstateId))
+        {
           return;
+        }
 
         var placed = Find(marker, type, Descriptor(stem), x, z, 0, radius);
 
@@ -246,7 +286,9 @@ namespace Assets.Code.Stronghold2.MapLoading
       S2MBuildingDescriptor Descriptor(string stem)
       {
         if (!descriptors.TryGetValue(stem, out var result))
+        {
           descriptors.Add(stem, result = S2MBuildingDescriptorReader.Read(installation, "meshes/buildings/" + stem + ".bdg"));
+        }
 
         return result;
       }
@@ -273,18 +315,24 @@ namespace Assets.Code.Stronghold2.MapLoading
         };
         bool pole = type == "VillageFlagPole";
         if (!searches.TryGetValue((radius, pole), out var candidates))
+        {
           searches.Add((radius, pole), candidates = Candidates(radius, pole));
+        }
 
         foreach (var candidate in candidates)
         {
           placement.RawX = (x + candidate.X) * 1024;
           placement.RawZ = (z + candidate.Z) * 1024;
           if (!world.CanPlace(placement, out float height))
+          {
             continue;
+          }
 
           placement.RawY = height;
           while (ids.Contains(next))
+          {
             next--;
+          }
 
           placement.Id = next--;
           ids.Add(placement.Id);
@@ -303,25 +351,35 @@ namespace Assets.Code.Stronghold2.MapLoading
       for (int r = 1; r <= radius; r++)
       {
         for (int x = -r; x <= r; x++)
+        {
           result.Add((x, -r));
+        }
 
         for (int z = -r + 1; z <= r; z++)
+        {
           result.Add((r, z));
+        }
 
         for (int x = r - 1; x >= -r; x--)
+        {
           result.Add((x, r));
+        }
 
         for (int z = r - 1; z > -r; z--)
+        {
           result.Add((-r, z));
+        }
       }
       // Pole ordering reproduces the measured native square-ring scan.
       // Other buildings prefer distance, then clockwise N,E,S,W. North is -Z.
       if (!pole)
+      {
         result.Sort((a, b) =>
         {
           int distance = (a.X * a.X + a.Z * a.Z).CompareTo(b.X * b.X + b.Z * b.Z);
           return distance != 0 ? distance : Bearing(a.X, a.Z).CompareTo(Bearing(b.X, b.Z));
         });
+      }
 
       return result;
     }
@@ -348,15 +406,22 @@ namespace Assets.Code.Stronghold2.MapLoading
       {
         this.map = map;
         this.settings = settings;
+
         occupied = new bool[map.MapSize * map.MapSize];
         foreach (var p in buildings)
+        {
           Reserve(p);
+        }
 
         foreach (var keep in keeps)
+        {
           Reserve(keep);
+        }
 
         foreach (var camp in S2MCampfireLayout.Create(map))
+        {
           Mark((int)Math.Floor(camp.Center.x), (int)Math.Floor(camp.Center.y));
+        }
         // Rasterize once: candidate checks are O(1), even with thousands of troops.
         // The observed scan point is origin+(2,2), not the mast centre.
         troopExcluded = CreateTroopMask(settings.EstateTroopExclusionRadius, 2);
@@ -365,29 +430,41 @@ namespace Assets.Code.Stronghold2.MapLoading
       private void Mark(int x, int z)
       {
         if (x >= 0 && z >= 0 && x < map.MapSize && z < map.MapSize)
+        {
           occupied[z * map.MapSize + x] = true;
+        }
       }
 
       public void Reserve(BuildingPlacement placement)
       {
         var area = PlacementArea(placement);
         for (int z = area.MinZ; z < area.MaxZ; z++)
+        {
           for (int x = area.MinX; x < area.MaxX; x++)
+          {
             Mark(x, z);
+          }
+        }
 
         if (S2MKeepForecourt.IsKeep(placement))
         {
           ReserveArea(S2MKeepForecourt.Square(placement));
           if (S2MKeepForecourt.EntranceStep(placement) is KeepReservedArea step)
+          {
             ReserveArea(step);
+          }
         }
       }
 
       private void ReserveArea(KeepReservedArea area)
       {
         for (int z = area.MinZ; z < area.MaxZExclusive; z++)
+        {
           for (int x = area.MinX; x < area.MaxXExclusive; x++)
+          {
             Mark(x, z);
+          }
+        }
       }
       /// <summary>
       /// Placement-only aprons from native building rules. These are deliberately
@@ -398,16 +475,24 @@ namespace Assets.Code.Stronghold2.MapLoading
         var f = S2MBuildingFootprint.FromPlacement(placement);
         int marginX = 0, marginZ = 0;
         if (placement.Type == "VillageFlagPole")
+        {
           marginX = marginZ = 1;
+        }
         else if ((placement.Type == "Granary" || placement.Type == "Hovel"))
+        {
           marginX = marginZ = 1;
+        }
         else if (placement.Type == "StockPile")
         {
           bool turned = Math.Abs((int)Math.Round(placement.RotationDegrees / 90)) % 2 != 0;
           if (turned)
+          {
             marginX = 1;
+          }
           else
+          {
             marginZ = 1;
+          }
         }
 
         if (placement.Type == "SawPit")
@@ -427,38 +512,58 @@ namespace Assets.Code.Stronghold2.MapLoading
         int estate = S2MCampfireLayout.EstateAtBuilding(map, placement);
         var area = PlacementArea(placement);
         if (area.MinX < 1 || area.MinZ < 1 || area.MaxX >= map.MapSize || area.MaxZ >= map.MapSize)
+        {
           return false;
+        }
 
         if (placement.Type == "VillageFlagPole" && troopExcluded[(int)placement.MapZ * map.MapSize + (int)placement.MapX])
+        {
           return false;
+        }
 
         for (int z = area.MinZ; z < area.MaxZ; z++)
+        {
           for (int x = area.MinX; x < area.MaxX; x++)
+          {
             if (occupied[z * map.MapSize + x] || !Ground(x, z, estate))
+            {
               return false;
+            }
+          }
+        }
 
         float min = float.PositiveInfinity, max = float.NegativeInfinity;
         for (int z = f.MinZ; z < f.MaxZExclusive; z++)
+        {
           for (int x = f.MinX; x < f.MaxXExclusive; x++)
           {
             float h = S2MCampfireLayout.GroundHeight(map, x + .5f, z + .5f);
             if (float.IsNaN(h) || float.IsInfinity(h))
+            {
               return false;
+            }
 
             min = Math.Min(min, h);
             max = Math.Max(max, h);
           }
+        }
 
         if (max - min > settings.MaximumHeightVariation)
+        {
           return false;
+        }
 
         if (S2MKeepForecourt.IsKeep(placement))
         {
           if (!AreaFree(S2MKeepForecourt.Square(placement), estate))
+          {
             return false;
+          }
 
           if (S2MKeepForecourt.EntranceStep(placement) is KeepReservedArea step && !AreaFree(step, estate))
+          {
             return false;
+          }
         }
 
         height = max;
@@ -468,12 +573,20 @@ namespace Assets.Code.Stronghold2.MapLoading
       private bool AreaFree(KeepReservedArea area, int estate)
       {
         if (area.MinX < 1 || area.MinZ < 1 || area.MaxXExclusive >= map.MapSize || area.MaxZExclusive >= map.MapSize)
+        {
           return false;
+        }
 
         for (int z = area.MinZ; z < area.MaxZExclusive; z++)
+        {
           for (int x = area.MinX; x < area.MaxXExclusive; x++)
+          {
             if (occupied[z * map.MapSize + x] || !Ground(x, z, estate))
+            {
               return false;
+            }
+          }
+        }
 
         return true;
       }
@@ -486,24 +599,34 @@ namespace Assets.Code.Stronghold2.MapLoading
       {
         var mask = new bool[occupied.Length];
         if (radius == 0)
+        {
           return mask;
+        }
 
         foreach (var actor in map.Actors)
         {
           if (!actor.OnMap || !actor.IsSoldier)
+          {
             continue;
+          }
 
           float x = actor.RawX / 1024f - offset, z = actor.RawZ / 1024f - (offsetZ ?? offset);
           if (float.IsNaN(x) || float.IsInfinity(x) || float.IsNaN(z) || float.IsInfinity(z))
+          {
             continue;
+          }
 
           for (int iz = Math.Max(0, (int)Math.Floor(z - radius)); iz <= Math.Min(map.MapSize - 1, (int)Math.Ceiling(z + radius)); iz++)
+          {
             for (int ix = Math.Max(0, (int)Math.Floor(x - radius)); ix <= Math.Min(map.MapSize - 1, (int)Math.Ceiling(x + radius)); ix++)
             {
               float dx = ix - x, dz = iz - z;
               if (dx * dx + dz * dz < radius * radius)
+              {
                 mask[iz * map.MapSize + ix] = true;
+              }
             }
+          }
         }
 
         return mask;
@@ -517,16 +640,24 @@ namespace Assets.Code.Stronghold2.MapLoading
       {
         var layer = map.RadarEstateLayer;
         if (layer == null || x >= layer.Width || z >= layer.Height || layer.EstateIds[z * layer.Width + x] != estate)
+        {
           return false;
+        }
 
         if (map.WaterLayer != null && map.WaterLayer.HasWaterLikeSurface(x, z))
+        {
           return false;
+        }
 
         if (map.Landscape?.TerrainCutoutValues != null && map.Landscape.TerrainCutoutValues[z * map.MapSize + x] == 1)
+        {
           return false;
+        }
 
         if (map.WallLayer != null && map.WallLayer.GetCell(x, z).HasWall)
+        {
           return false;
+        }
 
         return map.WalkingLayer == null || map.WalkingLayer.IsGroundSurface(x, z);
       }

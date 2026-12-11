@@ -20,17 +20,27 @@ namespace Assets.Code.Simulation.AI
         StrategyIntervalSeconds,
         ReactionDelaySeconds
       })
+      {
         if (!(v > 0) || double.IsInfinity(v))
+        {
           throw new ArgumentOutOfRangeException(nameof(AiSettings));
+        }
+      }
 
       if (MaximumEvaluationsPerAdvance < 2)
+      {
         throw new ArgumentOutOfRangeException(nameof(MaximumEvaluationsPerAdvance));
+      }
 
       if (MaximumThreatExpiriesPerAdvance < 1)
+      {
         throw new ArgumentOutOfRangeException(nameof(MaximumThreatExpiriesPerAdvance));
+      }
 
       if (WorkUnitsPerEvaluation < 1)
+      {
         throw new ArgumentOutOfRangeException(nameof(WorkUnitsPerEvaluation));
+      }
     }
   }
   /// <summary>Cooperative logical budget. A planner must yield its resumable job when TrySpend fails.</summary>
@@ -42,10 +52,14 @@ namespace Assets.Code.Simulation.AI
     public bool TrySpend(int units = 1)
     {
       if (units < 1)
+      {
         throw new ArgumentOutOfRangeException(nameof(units));
+      }
 
       if (units > Remaining)
+      {
         return false;
+      }
 
       Remaining -= units;
       return true;
@@ -123,10 +137,14 @@ namespace Assets.Code.Simulation.AI
     public void SetPlanner(IAiPlanner value)
     {
       if (disposed)
+      {
         throw new ObjectDisposedException(nameof(AiScheduler));
+      }
 
       if (dispatching)
+      {
         throw new InvalidOperationException("Cannot replace a running planner.");
+      }
 
       planner = value;
     }
@@ -157,12 +175,16 @@ namespace Assets.Code.Simulation.AI
       this.settings.Validate();
       this.planner = planner;
       if (double.IsNaN(initialTime) || double.IsInfinity(initialTime) || initialTime < 0)
+      {
         throw new ArgumentOutOfRangeException(nameof(initialTime));
+      }
 
       Now = initialTime;
       world.AdvanceTime(Now, this.settings.MaximumThreatExpiriesPerAdvance);
       foreach (var t in world.Territories.Values)
+      {
         Register(t);
+      }
 
       world.Changed += OnChange;
     }
@@ -170,7 +192,9 @@ namespace Assets.Code.Simulation.AI
     private void Register(AiTerritory t)
     {
       if (!t.CanPlan)
+      {
         return;
+      }
       // Deterministic phases spread startup work without a random generator or per-frame scan.
       double phase = ((uint)t.Id * 2654435761u % 997) / 997.0;
       var e = new Entry
@@ -199,10 +223,14 @@ namespace Assets.Code.Simulation.AI
       else
       {
         if (world.TryGet(id, out var added))
+        {
           Register(added);
+        }
 
         if (!entries.TryGetValue(id, out e))
+        {
           return;
+        }
       }
 
       e.Dirty |= change;
@@ -217,22 +245,32 @@ namespace Assets.Code.Simulation.AI
     public void Advance(double simulationSeconds)
     {
       if (disposed)
+      {
         throw new ObjectDisposedException(nameof(AiScheduler));
+      }
 
       if (dispatching)
+      {
         throw new InvalidOperationException("AI Advance is not reentrant.");
+      }
 
       if (double.IsNaN(simulationSeconds) || double.IsInfinity(simulationSeconds) || simulationSeconds < 0)
+      {
         throw new ArgumentOutOfRangeException(nameof(simulationSeconds));
+      }
 
       LastAdvanceEvaluations = 0;
       if (simulationSeconds == 0)
+      {
         return;
+      }
 
       Now += simulationSeconds;
       world.AdvanceTime(Now, settings.MaximumThreatExpiriesPerAdvance);
       if (!settings.Enabled)
+      {
         return;
+      }
 
       int urgentUsed = 0;
       while (LastAdvanceEvaluations < settings.MaximumEvaluationsPerAdvance)
@@ -240,7 +278,9 @@ namespace Assets.Code.Simulation.AI
         bool hasUrgent = urgent.Count > 0 && urgent.Min.UrgentAt <= Now;
         bool hasRoutine = routine.Count > 0 && routine.Min.RoutineAt <= Now;
         if (!hasUrgent && !hasRoutine)
+        {
           break;
+        }
 
         bool react = hasUrgent && (!hasRoutine || urgentUsed < settings.MaximumEvaluationsPerAdvance / 2);
         var e = react ? urgent.Min : routine.Min;
@@ -266,7 +306,9 @@ namespace Assets.Code.Simulation.AI
         e.Dirty = AiChange.None;
         e.LastAt = Now;
         if (changes != AiChange.None)
+        {
           work |= AiWork.Reaction;
+        }
 
         try
         {
@@ -297,7 +339,9 @@ namespace Assets.Code.Simulation.AI
         }
 
         if (react)
+        {
           urgentUsed++;
+        }
 
         LastAdvanceEvaluations++;
         EvaluationCount++;
@@ -307,7 +351,9 @@ namespace Assets.Code.Simulation.AI
     public void Dispose()
     {
       if (disposed)
+      {
         return;
+      }
 
       disposed = true;
       world.Changed -= OnChange;

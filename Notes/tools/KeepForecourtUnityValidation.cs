@@ -18,7 +18,9 @@ public static class KeepForecourtUnityValidation
   static void Check(bool value, string message)
   {
     if (!value)
+    {
       throw new Exception(message);
+    }
   }
 
   static void Near(
@@ -66,7 +68,9 @@ public static class KeepForecourtUnityValidation
         }
 
         if (chapter == 6)
+        {
           RenderChecks(map);
+        }
       }
 
       report.Add($"PASS: {saved} authored keep centres match native entrance calculation; {generated} generated keeps; Chapter 6/8 recruitment; real fire geometry/flame pivots under all axis flips; all family/rotation/reservation tests.");
@@ -88,10 +92,12 @@ public static class KeepForecourtUnityValidation
     var data = new S2MKeepAssetLoader().Load(map, Install, Repo + "/Tools/Granny2MeshConverter/bin/Release/net48/OpenSH2.Granny2MeshConverter.exe", Output + "/Models");
     var camps = S2MCampfireLayout.Create(map);
     foreach (bool flipX in new[] { false, true })
+    {
       foreach (bool flipZ in new[] { false, true })
       {
         var parent = new GameObject("Forecourt render check");
         parent.transform.localScale = Vector3.one * 2;
+
         var settings = new S2MTerrainSettings { FlipX = flipX, FlipZ = flipZ };
         var view = S2MCampfireRenderer.Render(data, parent.transform, settings);
         var flames = view.GetComponentsInChildren<Transform>().Where(t => t.name == "Animated Fire").ToArray();
@@ -112,5 +118,6 @@ public static class KeepForecourtUnityValidation
 
         UnityEngine.Object.DestroyImmediate(parent);
       }
+    }
   }
 }

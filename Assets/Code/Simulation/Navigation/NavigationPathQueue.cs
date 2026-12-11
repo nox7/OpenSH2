@@ -14,7 +14,9 @@ namespace Assets.Code.Simulation.Navigation
     public void Validate()
     {
       if (WorkUnitsPerFrame < 1 || MaximumActiveSearches < 1 || MaximumQueuedSearches < MaximumActiveSearches || !(MillisecondsPerFrame > 0) || double.IsInfinity(MillisecondsPerFrame))
+      {
         throw new ArgumentOutOfRangeException(nameof(PathfindingSettings));
+      }
     }
   }
 
@@ -54,7 +56,9 @@ namespace Assets.Code.Simulation.Navigation
     public void EnablePathRequests(PathfindingSettings settings = null)
     {
       if (PathRequests != null)
+      {
         throw new InvalidOperationException("This grid already has a shared path queue.");
+      }
 
       PathRequests = new NavigationPathQueue(this, settings ?? new PathfindingSettings());
     }
@@ -62,24 +66,36 @@ namespace Assets.Code.Simulation.Navigation
     public void PreparePathRequests()
     {
       if (PathRequests == null || PathRequests.PendingCount != 0)
+      {
         throw new InvalidOperationException("Prepare an empty path queue during loading.");
+      }
 
       for (int cell = 0; cell < walkable.Length; cell++)
+      {
         if (Open(cell))
         {
           int goal = cell;
           int x = cell % Width, z = cell / Width;
           for (int dz = -1; dz <= 1; dz++)
+          {
             for (int dx = -1; dx <= 1; dx++)
+            {
               if (x + dx >= 0 && x + dx < Width && z + dz >= 0 && z + dz < Height && Connected(cell, (z + dz) * Width + x + dx))
+              {
                 goal = (z + dz) * Width + x + dx;
+              }
+            }
+          }
 
           var request = PathRequests.Request(Point(cell), new[] { new PathTarget(0, Point(goal)) });
           while (request.Status == PathRequestStatus.Pending)
+          {
             PathRequests.AdvanceFrame();
+          }
 
           return;
         }
+      }
     }
 
     /// <summary>Sparse per-active-search state; no per-agent map-sized buffers. All phases consume work units.</summary>
@@ -139,7 +155,9 @@ namespace Assets.Code.Simulation.Navigation
         public void Add(MapPoint point)
         {
           if ((Count & 255) == 0)
+          {
             pages.Add(new MapPoint[256]);
+          }
 
           pages[Count >> 8][Count & 255] = point;
           Count++;
@@ -150,7 +168,9 @@ namespace Assets.Code.Simulation.Navigation
         public IEnumerator<MapPoint> GetEnumerator()
         {
           for (int i = 0; i < Count; i++)
+          {
             yield return this[i];
+          }
         }
 
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
@@ -179,9 +199,12 @@ namespace Assets.Code.Simulation.Navigation
       {
         this.grid = grid;
         this.start = start;
+
         this.targets = new PathTarget[targets.Count];
         for (int i = 0; i < targets.Count; i++)
+        {
           this.targets[i] = targets[i];
+        }
       }
 
       private void Initialize()
@@ -203,9 +226,15 @@ namespace Assets.Code.Simulation.Navigation
         }
 
         foreach (var target in targets)
+        {
           if (grid.Index(target.Position, out int cell) && grid.Open(cell))
+          {
             if (!goals.TryGetValue(cell, out var old) || target.Id < old.Id)
+            {
               goals[cell] = target;
+            }
+          }
+        }
 
         if (goals.Count == 0)
         {
@@ -238,7 +267,9 @@ namespace Assets.Code.Simulation.Navigation
       internal void Step()
       {
         if (Status != PathRequestStatus.Pending)
+        {
           return;
+        }
 
         if (goals == null || revision != grid.Revision)
         {
@@ -257,7 +288,9 @@ namespace Assets.Code.Simulation.Navigation
           int cell = open.Pop();
           var current = nodes[cell];
           if (current.Closed)
+          {
             return;
+          }
 
           if (goals.TryGetValue(cell, out var target))
           {
@@ -274,22 +307,30 @@ namespace Assets.Code.Simulation.Navigation
           ExpandedNodes++;
           int x = cell % grid.Width, z = cell / grid.Width;
           for (int dz = -1; dz <= 1; dz++)
+          {
             for (int dx = -1; dx <= 1; dx++)
             {
               if (dx == 0 && dz == 0 || x + dx < 0 || x + dx >= grid.Width || z + dz < 0 || z + dz >= grid.Height)
+              {
                 continue;
+              }
 
               int next = (z + dz) * grid.Width + x + dx;
               if (!grid.Connected(cell, next))
+              {
                 continue;
+              }
 
               float cost = current.Cost + (dx != 0 && dz != 0 ? 1.41421356f : 1);
               if (nodes.TryGetValue(next, out var previous) && (previous.Closed || previous.Cost <= cost))
+              {
                 continue;
+              }
 
               nodes[next] = new Node { Parent = cell, Cost = cost };
               open.Push(next, cost + Estimate(next));
             }
+          }
         }
         else if (phase == 1)
         {
@@ -428,9 +469,13 @@ namespace Assets.Code.Simulation.Navigation
     {
       var request = new NavigationGrid.PathRequest(grid, start, targets);
       if (PendingCount >= Settings.MaximumQueuedSearches)
+      {
         request.Dispose();
+      }
       else
+      {
         waiting.Enqueue(request);
+      }
 
       return request;
     }
@@ -447,14 +492,20 @@ namespace Assets.Code.Simulation.Navigation
           var next = waiting.Dequeue();
           LastWorkUnits++;
           if (next.Status == PathRequestStatus.Pending)
+          {
             active.Enqueue(next);
+          }
 
           if (LastWorkUnits >= Settings.WorkUnitsPerFrame)
+          {
             break;
+          }
         }
 
         if (active.Count == 0 || LastWorkUnits >= Settings.WorkUnitsPerFrame)
+        {
           break;
+        }
 
         var request = active.Dequeue();
         int quantum = Math.Min(32, Settings.WorkUnitsPerFrame - LastWorkUnits);
@@ -465,7 +516,9 @@ namespace Assets.Code.Simulation.Navigation
         }
 
         if (request.Status == PathRequestStatus.Pending)
+        {
           active.Enqueue(request);
+        }
       }
 
       LastMilliseconds = timer.Elapsed.TotalMilliseconds;

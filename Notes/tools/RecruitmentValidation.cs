@@ -25,7 +25,9 @@ public static class RecruitmentValidation
   static void Check(bool condition, string message)
   {
     if (!condition)
+    {
       throw new Exception(message);
+    }
   }
 
   public static void Run()
@@ -38,6 +40,7 @@ public static class RecruitmentValidation
       Debug.unityLogger.logEnabled = false;
       var map = S2MFileLoader.Load("C:/Users/garet/Documents/Stronghold 2/Maps/war_chapter8.s2m");
       Debug.unityLogger.logEnabled = true;
+
       var settings = new PopulationSettings();
       var buildings = new S2MBuildingAssetLoader().Load(map, Install, Converter, Output + "/Models");
       var nav = S2MNavigationBuilder.Build(map, settings, buildings);
@@ -46,15 +49,23 @@ public static class RecruitmentValidation
       Check(plans.All(p => p.Take(8).All(a => !a.FromHovel) && p.Skip(8).All(a => a.FromHovel)), "Spawn source ordering");
       var issues = new List<string>();
       foreach (var plan in plans)
+      {
         foreach (var p in plan)
         {
           Check(nav.IsWalkable(p.Seat) && nav.IsWalkable(p.Exit), "Seat or exit is obstructed");
           if (!nav.TryFindPath(p.Exit, p.Seat, out var path))
+          {
             issues.Add($"NO ROUTE id={p.Id} building={p.SourceBuildingId} start={p.Exit.X},{p.Exit.Z} goal={p.Seat.X},{p.Seat.Z}");
+          }
           else
+          {
             for (int i = 1; i < path.Count; i++)
+            {
               Check(nav.CanTravel(path[i - 1], path[i]), "Unsafe smoothed route");
+            }
+          }
         }
+      }
 
       File.WriteAllLines(Output + "/routes.txt", issues.Prepend($"{200 - issues.Count}/200 reachable"));
       Check(issues.Count == 0, "Real map recruitment routes are unreachable; see routes.txt");
@@ -102,18 +113,22 @@ public static class RecruitmentValidation
       var light = new GameObject("Sun").AddComponent<Light>();
       light.type = LightType.Directional;
       light.transform.rotation = Quaternion.Euler(45, -25, 0);
+
       RenderSettings.ambientLight = Color.gray;
       var tick = typeof(S2MActorRenderer).GetMethod("LateUpdate", BindingFlags.Instance | BindingFlags.NonPublic);
       tick.Invoke(renderer, null);
       var target = new RenderTexture(900, 700, 24);
+
       camera.targetTexture = target;
       camera.Render();
       RenderTexture.active = target;
+
       var image = new Texture2D(900, 700, TextureFormat.RGB24, false);
       image.ReadPixels(new Rect(0, 0, 900, 700), 0, 0);
       image.Apply();
       File.WriteAllBytes(Output + "/compact-rings.png", image.EncodeToPNG());
       RenderTexture.active = null;
+
       camera.targetTexture = null;
       UnityEngine.Object.DestroyImmediate(root);
       UnityEngine.Object.DestroyImmediate(keeps);
@@ -136,7 +151,9 @@ public static class RecruitmentValidation
     var draws = (System.Collections.IEnumerable)typeof(S2MActorRenderer).GetField("draws", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(renderer);
     int count = 0;
     foreach (var draw in draws)
+    {
       count += ((bool[])draw.GetType().GetField("Visible").GetValue(draw)).Count(v => v);
+    }
 
     return count;
   }
@@ -146,13 +163,17 @@ public static class RecruitmentValidation
     var walk = Enumerable.Repeat(true, 100).ToArray();
     var height = new float[100];
     for (int z = 0; z < 8; z++)
+    {
       walk[z * 10 + 4] = false;
+    }
 
     var grid = new NavigationGrid(10, 10, 1, walk, height, .4f);
     Check(grid.TryFindPath(new MapPoint(1.5f, 1.5f), new MapPoint(8.5f, 1.5f), out var path), "Detour missing");
     Check(path.Any(p => p.Z >= 8), "Route crossed barrier");
     for (int i = 1; i < path.Count; i++)
+    {
       Check(grid.CanTravel(path[i - 1], path[i]), "Corner cut");
+    }
 
     var corners = new NavigationGrid(2, 2, 1, new[] { true, false, false, true }, new float[4], .4f);
     Check(!corners.TryFindPath(new MapPoint(.5f, .5f), new MapPoint(1.5f, 1.5f), out _), "Diagonal corner cutting");
@@ -171,11 +192,15 @@ public static class RecruitmentValidation
     var small = new PeasantRecruitment(Plan(), grid, settings, 1);
     large.Advance(51);
     for (int i = 0; i < 510; i++)
+    {
       small.Advance(.1f);
+    }
 
     Check(large.SpawnedCount == 10 && small.SpawnedCount == 10, "Frame-dependent recruitment count");
     for (int i = 0; i < 10; i++)
+    {
       Check(large.Peasants[i].State == small.Peasants[i].State && MapPoint.Distance(large.Peasants[i].Position, small.Peasants[i].Position) < .002, "Frame-dependent movement");
+    }
 
     var compact = new CampfirePopulation(1, 1, 2, settings);
     Check(compact.Seats.Count(p => p.Ring == 0) == 8, "Initial compact ring capacity");

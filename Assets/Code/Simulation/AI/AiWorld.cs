@@ -132,8 +132,12 @@ namespace Assets.Code.Simulation.AI
       get
       {
         foreach (var t in threats.Values)
+        {
           if (t.TerritoryId == Id && t.ExpiresAt > (World?.Now ?? 0))
+          {
             return true;
+          }
+        }
 
         return false;
       }
@@ -155,7 +159,9 @@ namespace Assets.Code.Simulation.AI
       )
     {
       if (id < 0)
+      {
         throw new ArgumentOutOfRangeException(nameof(id));
+      }
 
       Id = id;
       Kind = kind;
@@ -175,8 +181,12 @@ namespace Assets.Code.Simulation.AI
       {
         double next = double.PositiveInfinity;
         foreach (var t in threats.Values)
+        {
           if (t.ExpiresAt > (World?.Now ?? 0))
+          {
             next = Math.Min(next, t.ExpiresAt);
+          }
+        }
 
         return next;
       }
@@ -199,7 +209,9 @@ namespace Assets.Code.Simulation.AI
     public int AllocateBuildingId(ISet<int> occupied)
     {
       while (buildings.ContainsKey(nextRuntimeBuildingId) || occupied.Contains(nextRuntimeBuildingId))
+      {
         nextRuntimeBuildingId--;
+      }
 
       return nextRuntimeBuildingId--;
     }
@@ -210,10 +222,14 @@ namespace Assets.Code.Simulation.AI
     public void Add(AiTerritory territory)
     {
       if (territory == null)
+      {
         throw new ArgumentNullException(nameof(territory));
+      }
 
       if (territory.World != null)
+      {
         throw new ArgumentException("Territory already belongs to a world.");
+      }
 
       territories.Add(territory.Id, territory);
       territory.World = this;
@@ -224,23 +240,31 @@ namespace Assets.Code.Simulation.AI
     private void IndexOwner(AiTerritory t, bool add)
     {
       if (!t.Owner.HasValue)
+      {
         return;
+      }
 
       if (!factions.TryGetValue(t.Owner.Value, out var members))
       {
         if (!add)
+        {
           return;
+        }
 
         factions.Add(t.Owner.Value, members = new());
       }
 
       if (add)
+      {
         members.Add(t.Id);
+      }
       else
       {
         members.Remove(t.Id);
         if (members.Count == 0)
+        {
           factions.Remove(t.Owner.Value);
+        }
       }
     }
 
@@ -260,14 +284,18 @@ namespace Assets.Code.Simulation.AI
       IndexOwner(t, true);
       // Aid relationships must be explicitly rebuilt after a capture.
       foreach (var child in territories.Values)
+      {
         if (child.ParentKingdomId == id)
         {
           DetachParent(child);
           Notify(child.Id, AiChange.Ownership);
         }
+      }
 
       foreach (var threat in t.threats.Values)
+      {
         expiry.Remove((threat.ExpiresAt, t.Id, threat.TerritoryId, threat.SourceId));
+      }
 
       t.threats.Clear();
       Notify(id, AiChange.Ownership | AiChange.Threats);
@@ -277,38 +305,56 @@ namespace Assets.Code.Simulation.AI
     {
       var t = territories[estateId];
       if (t.Kind != AiTerritoryKind.Estate)
+      {
         throw new ArgumentException("Only estates have a parent kingdom.");
+      }
 
       if (kingdomId.HasValue)
       {
         var parent = territories[kingdomId.Value];
         if (parent.Kind != AiTerritoryKind.Kingdom || !parent.Owner.HasValue || !parent.Owner.Equals(t.Owner))
+        {
           throw new ArgumentException("Parent must be a kingdom of the same owner.");
+        }
       }
 
       DetachParent(t);
       t.ParentKingdomId = kingdomId;
       Notify(estateId, AiChange.Ownership);
       if (kingdomId.HasValue)
+      {
         foreach (var threat in t.threats.Values)
+        {
           if (threat.ExpiresAt > Now)
+          {
             StoreThreat(territories[kingdomId.Value], threat);
+          }
+        }
+      }
     }
 
     private void DetachParent(AiTerritory t)
     {
       if (!t.ParentKingdomId.HasValue)
+      {
         return;
+      }
 
       if (territories.TryGetValue(t.ParentKingdomId.Value, out var parent))
       {
         var keys = new List<(int, int)>();
         foreach (var key in parent.threats.Keys)
+        {
           if (key.Item1 == t.Id)
+          {
             keys.Add(key);
+          }
+        }
 
         foreach (var key in keys)
+        {
           ClearThreat(parent, key.Item1, key.Item2);
+        }
       }
 
       t.ParentKingdomId = null;
@@ -336,17 +382,25 @@ namespace Assets.Code.Simulation.AI
       )
     {
       if (workers < 0 || string.IsNullOrEmpty(goal))
+      {
         throw new ArgumentOutOfRangeException(nameof(workers));
+      }
 
       var t = territories[id];
       t.plannedLabor.TryGetValue(goal, out int old);
       if (old == workers)
+      {
         return;
+      }
 
       if (workers == 0)
+      {
         t.plannedLabor.Remove(goal);
+      }
       else
+      {
         t.plannedLabor[goal] = workers;
+      }
 
       t.PlannedLaborers += workers - old;
       Notify(id, AiChange.Profile);
@@ -356,7 +410,9 @@ namespace Assets.Code.Simulation.AI
     {
       var t = territories[id];
       if (t.DesiredSawpits == value)
+      {
         return;
+      }
 
       t.DesiredSawpits = value;
       Notify(id, AiChange.Profile);
@@ -366,7 +422,9 @@ namespace Assets.Code.Simulation.AI
     {
       var t = territories[id];
       if (t.DesiredHovels == value)
+      {
         return;
+      }
 
       t.DesiredHovels = value;
       Notify(id, AiChange.Profile);
@@ -375,12 +433,16 @@ namespace Assets.Code.Simulation.AI
     public void UpsertBuilding(AiBuilding building)
     {
       if (!territories.ContainsKey(building.TerritoryId))
+      {
         throw new ArgumentException("Unknown territory.");
+      }
 
       if (buildings.TryGetValue(building.Id, out var previous))
       {
         if (previous.TerritoryId == building.TerritoryId && previous.Type == building.Type)
+        {
           return;
+        }
 
         RemoveBuilding(building.Id);
       }
@@ -395,16 +457,22 @@ namespace Assets.Code.Simulation.AI
     public bool RemoveBuilding(int id)
     {
       if (!buildings.TryGetValue(id, out var b))
+      {
         return false;
+      }
 
       buildings.Remove(id);
       var t = territories[b.TerritoryId];
       t.buildings.Remove(id);
       int remaining = t.counts[b.Type] - 1;
       if (remaining == 0)
+      {
         t.counts.Remove(b.Type);
+      }
       else
+      {
         t.counts[b.Type] = remaining;
+      }
 
       Notify(t.Id, AiChange.Buildings);
       return true;
@@ -417,7 +485,9 @@ namespace Assets.Code.Simulation.AI
       )
     {
       if (double.IsNaN(expiresAt) || double.IsInfinity(expiresAt) || expiresAt < 0)
+      {
         throw new ArgumentOutOfRangeException(nameof(expiresAt));
+      }
 
       var t = territories[territoryId];
       var threat = new AiThreat(territoryId, sourceId, expiresAt);
@@ -433,7 +503,9 @@ namespace Assets.Code.Simulation.AI
     {
       var key = (threat.TerritoryId, threat.SourceId);
       if (receiver.threats.TryGetValue(key, out var old))
+      {
         expiry.Remove((old.ExpiresAt, receiver.Id, old.TerritoryId, old.SourceId));
+      }
 
       receiver.threats[key] = threat;
       expiry.Add((threat.ExpiresAt, receiver.Id, threat.TerritoryId, threat.SourceId));
@@ -444,7 +516,9 @@ namespace Assets.Code.Simulation.AI
     {
       ClearThreat(territories[territoryId], territoryId, sourceId);
       if (territories[territoryId].ParentKingdomId is int parent)
+      {
         ClearThreat(territories[parent], territoryId, sourceId);
+      }
     }
 
     private void ClearThreat(
@@ -454,7 +528,9 @@ namespace Assets.Code.Simulation.AI
       )
     {
       if (!receiver.threats.TryGetValue((territoryId, sourceId), out var old))
+      {
         return;
+      }
 
       receiver.threats.Remove((territoryId, sourceId));
       expiry.Remove((old.ExpiresAt, receiver.Id, territoryId, sourceId));
@@ -480,8 +556,12 @@ namespace Assets.Code.Simulation.AI
     public void NotifyDiplomacyChanged(AiFaction faction)
     {
       if (factions.TryGetValue(faction, out var members))
+      {
         foreach (int id in members)
+        {
           Notify(id, AiChange.Diplomacy);
+        }
+      }
     }
 
     public void Notify(int territoryId, AiChange change)
@@ -496,14 +576,20 @@ namespace Assets.Code.Simulation.AI
     public void Remove(int id)
     {
       if (!territories.TryGetValue(id, out var t))
+      {
         return;
+      }
 
       DetachParent(t);
       foreach (var threat in t.threats.Values)
+      {
         expiry.Remove((threat.ExpiresAt, id, threat.TerritoryId, threat.SourceId));
+      }
 
       foreach (var b in t.buildings.Values)
+      {
         buildings.Remove(b.Id);
+      }
 
       IndexOwner(t, false);
       territories.Remove(id);
@@ -513,11 +599,13 @@ namespace Assets.Code.Simulation.AI
       t.Controller = AiController.Unknown;
       t.World = null;
       foreach (var child in territories.Values)
+      {
         if (child.ParentKingdomId == id)
         {
           child.ParentKingdomId = null;
           Notify(child.Id, AiChange.Ownership);
         }
+      }
 
       Changed?.Invoke(id, AiChange.Removed);
     }

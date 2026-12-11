@@ -26,6 +26,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
         (Carry, "CARRY APPLES"),
         (CarryIdle, "STAND APPLES")
       })
+      {
         yield return new S2MActorOverride
         {
           ObjectType = clip.Item1,
@@ -34,6 +35,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
           AnimationAction = clip.Item2,
           LocalEulerAngles = new Vector3(0, 180, 0)
         };
+      }
     }
   }
 }

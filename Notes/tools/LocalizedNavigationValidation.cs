@@ -11,7 +11,9 @@ public static class LocalizedNavigationValidation
   static void Check(bool b, string message)
   {
     if (!b)
+    {
       throw new Exception(message);
+    }
   }
 
   sealed class Job : LaborJob
@@ -71,9 +73,15 @@ public static class LocalizedNavigationValidation
 
       var open = (bool[])floor.Clone();
       foreach (var area in holds.Values)
+      {
         for (int z = area.z; z < area.z + area.h; z++)
+        {
           for (int x = area.x; x < area.x + area.w; x++)
+          {
             open[z * w + x] = false;
+          }
+        }
+      }
 
       for (int q = 0; q < 12; q++)
       {
@@ -88,8 +96,12 @@ public static class LocalizedNavigationValidation
           bool path = nav.TryFindPath(from, to, out var points);
           Check(path == expected, "A* reachability mismatch");
           if (path)
+          {
             for (int i = 1; i < points.Count; i++)
+            {
               Check(nav.CanTravel(points[i - 1], points[i]), "A* smoothed path crosses a blocker");
+            }
+          }
         }
       }
     }
@@ -105,7 +117,9 @@ public static class LocalizedNavigationValidation
     )
   {
     if (!open[a] || !open[b])
+    {
       return false;
+    }
 
     var seen = new bool[open.Length];
     var queue = new Queue<int>();
@@ -115,30 +129,40 @@ public static class LocalizedNavigationValidation
     {
       int at = queue.Dequeue();
       if (at == b)
+      {
         return true;
+      }
 
       int x = at % w, z = at / w;
       for (int dz = -1; dz <= 1; dz++)
+      {
         for (int dx = -1; dx <= 1; dx++)
         {
           int nx = x + dx, nz = z + dz;
           if (dx == 0 && dz == 0 || nx < 0 || nz < 0 || nx >= w || nz >= h)
+          {
             continue;
+          }
 
           int next = nz * w + nx;
           if (seen[next] || !open[next] || Math.Abs(y[at] - y[next]) > .4f)
+          {
             continue;
+          }
 
           if (dx != 0 && dz != 0)
           {
             int sideA = z * w + nx, sideB = nz * w + x;
             if (!open[sideA] || !open[sideB] || Math.Abs(y[at] - y[sideA]) > .4f || Math.Abs(y[at] - y[sideB]) > .4f || Math.Abs(y[next] - y[sideA]) > .4f || Math.Abs(y[next] - y[sideB]) > .4f)
+            {
               continue;
+            }
           }
 
           seen[next] = true;
           queue.Enqueue(next);
         }
+      }
     }
 
     return false;
@@ -149,8 +173,12 @@ public static class LocalizedNavigationValidation
     const int w = 96, h = 64;
     var floor = Enumerable.Repeat(true, w * h).ToArray();
     for (int z = 0; z < h; z++)
+    {
       if (z != 31)
+      {
         floor[z * w + 32] = false;
+      }
+    }
 
     var nav = new NavigationGrid(w, h, 1, floor, new float[w * h], .4f);
     var a = new MapPoint(10.5f, 31.5f);
@@ -189,7 +217,9 @@ public static class LocalizedNavigationValidation
       int before = nav.Revision, x = random.Next(190), z = random.Next(190);
       nav.SetRectangularObstacle(i, x, z, x + 2, z + 2);
       if (!nav.CanTravel(a, b))
+      {
         Check(nav.ChangedNear(a, b, before), "Route change hint missed a newly invalid segment");
+      }
 
       nav.SetObstacle(i, default, 0, false);
     }

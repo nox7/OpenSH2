@@ -13,7 +13,9 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
     {
       int byteCount = reader.ReadInt32();
       if (byteCount < 0)
+      {
         throw new InvalidDataException("RadarMap has a negative pixel byte count.");
+      }
 
       byte[] pixels = S2MReaderUtils.ReadExactBytes(reader, byteCount);
       int pixelCount = byteCount / 4;

@@ -37,17 +37,22 @@ public static class BuildingAnimationValidation
       Check(data.Batches.Count == 1 && data.Batches[0].AmbientAnimations.Count == 2, "Missing windmill loops");
       var world = S2MBuildingRenderer.Render(data, terrainSettings: new S2MTerrainSettings { GenerateMeshColliders = false }, settings: settings);
       foreach (var t in world.GetComponentsInChildren<Transform>(true))
+      {
         t.gameObject.layer = 30;
+      }
 
       var clocks = world.GetComponentsInChildren<S2MBuildingAmbientAnimation>();
       Check(clocks.Length == 2 && clocks.All(c => c.InstanceCount == 1), "Animation setup duplicated parts or instances");
       var animated = world.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.sharedMaterial.shader.name == "OpenSH2/Instanced Actor").ToArray();
       Check(animated.Length == 2, "Animated/static part duplication");
       foreach (var r in animated)
+      {
         Check(r.GetComponent<MeshFilter>().sharedMesh.uv2.Length > 0, "Missing GPU skin channels");
+      }
 
       var camera = new GameObject("Mill animation camera").AddComponent<Camera>();
       var center = new Vector3(mill.MapX, mill.RawY / 1024, mill.MapZ);
+
       camera.transform.position = center + Quaternion.Euler(0, mill.RotationDegrees, 0) * new Vector3(12, 9, -15);
       camera.transform.LookAt(center + Vector3.up * 3);
       camera.cullingMask = 1 << 30;
@@ -57,9 +62,11 @@ public static class BuildingAnimationValidation
       var sun = new GameObject("Sun").AddComponent<Light>();
       sun.type = LightType.Directional;
       sun.transform.rotation = Quaternion.Euler(45, -25, 0);
+
       RenderSettings.sun = sun;
       RenderSettings.ambientMode = AmbientMode.Flat;
       RenderSettings.ambientLight = Color.gray;
+
       var target = new RenderTexture(640, 640, 24);
       var image = new Texture2D(640, 640, TextureFormat.RGB24, false);
 
@@ -76,7 +83,9 @@ public static class BuildingAnimationValidation
       var before = Capture("mill-before.png");
       float sample = data.Batches[0].AmbientAnimations.Values.First().Duration * .137f;
       foreach (var clock in clocks)
+      {
         clock.SetTime(sample);
+      }
 
       var after = Capture("mill-after.png");
       int changed = before.Where((c, i) => Mathf.Abs(c.r - after[i].r) + Mathf.Abs(c.g - after[i].g) + Mathf.Abs(c.b - after[i].b) > .08f).Count();
@@ -95,7 +104,9 @@ public static class BuildingAnimationValidation
       }
 
       foreach (var clock in clocks)
+      {
         Check(clock.SetPlaying(mill.Id, true), "Resume ID lookup failed");
+      }
 
       foreach (var r in animated)
       {
@@ -105,12 +116,18 @@ public static class BuildingAnimationValidation
       }
 
       foreach (var clock in clocks)
+      {
         clock.Advance(.01f);
+      }
 
       long allocated = GC.GetAllocatedBytesForCurrentThread();
       for (int i = 0; i < 10; i++)
+      {
         foreach (var clock in clocks)
+        {
           clock.Advance(.01f);
+        }
+      }
 
       allocated = GC.GetAllocatedBytesForCurrentThread() - allocated;
       Check(allocated == 0, "Per-frame animation allocations: " + allocated);
@@ -129,7 +146,9 @@ public static class BuildingAnimationValidation
       UnityEngine.Object.DestroyImmediate(sun.gameObject);
       File.WriteAllText(Output + "/pass.txt", $"PASS: two authored windmill loops, {changed} changed image pixels, pause/resume continuity, zero frame allocations, disabled fallback and GPU resource cleanup.");
       if (File.Exists(Output + "/failure.txt"))
+      {
         File.Delete(Output + "/failure.txt");
+      }
 
       EditorApplication.Exit(0);
     }
@@ -150,6 +169,8 @@ public static class BuildingAnimationValidation
   static void Check(bool value, string message)
   {
     if (!value)
+    {
       throw new Exception(message);
+    }
   }
 }

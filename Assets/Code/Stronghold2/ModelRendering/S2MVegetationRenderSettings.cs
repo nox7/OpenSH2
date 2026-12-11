@@ -40,7 +40,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
     internal void Validate()
     {
       if (!(Strength >= 0f && Strength <= 5f) || !(Speed >= 0f && Speed <= 5f))
+      {
         throw new ArgumentOutOfRangeException(nameof(S2MTreeSwaySettings), "Sway strength and speed must be finite and between 0 and 5.");
+      }
     }
   }
 }

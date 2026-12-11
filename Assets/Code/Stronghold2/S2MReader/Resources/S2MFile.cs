@@ -55,11 +55,15 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
       // its 256-wide backing grid. Serialized capacity is not playable size.
       int size = Landscape?.LogicalMapSize ?? (MapSize > 0 ? MapSize : HeightLayer?.Width ?? 0);
       if (size <= 0)
+      {
         throw new InvalidDataException($"Invalid playable map size {size}.");
+      }
 
       if ((Landscape != null && (size > Landscape.Width || size > Landscape.Height))
               || (HeightLayer != null && (size > HeightLayer.Width || size > HeightLayer.Height)))
+      {
         throw new InvalidDataException($"Playable map size {size} exceeds the stored terrain grid.");
+      }
 
       if (HeightLayer != null)
       {
@@ -70,8 +74,10 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
         if (HeightLayer.CornerHeightPlanes != null)
         {
           for (int plane = 0; plane < HeightLayer.CornerHeightPlanes.Length; plane++)
+          {
             HeightLayer.CornerHeightPlanes[plane] = CropGrid(
               HeightLayer.CornerHeightPlanes[plane], width, height, size, HeightLayer.CornersPerCell);
+          }
         }
 
         HeightLayer.Width = HeightLayer.Height = size;
@@ -110,20 +116,28 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
       )
     {
       if (source == null)
+      {
         return null;
+      }
 
       if (size > width || size > height || source.Length != checked(width * height * valuesPerCell))
+      {
         throw new InvalidDataException("Terrain grid dimensions do not match its stored values.");
+      }
 
       if (size == width && size == height)
+      {
         return source;
+      }
 
       // Keep the origin and copy rows using the original stride, including all
       // four corner values per HeightLayer cell. Raw serialized data is retained.
       var result = new T[checked(size * size * valuesPerCell)];
       int rowLength = checked(size * valuesPerCell);
       for (int z = 0; z < size; z++)
+      {
         Array.Copy(source, z * width * valuesPerCell, result, z * rowLength, rowLength);
+      }
 
       return result;
     }

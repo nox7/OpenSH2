@@ -46,7 +46,9 @@ namespace Assets.Code.UI.Screens.WarPeace
       // Use an installed serif font; no proprietary font is copied into the port.
       font = Font.CreateDynamicFontFromOSFont(new[] { "Georgia", "Times New Roman" }, 16);
       if (font != null)
+      {
         description.style.unityFontDefinition = FontDefinition.FromFont(font);
+      }
     }
 
     private void Bind(
@@ -66,7 +68,9 @@ namespace Assets.Code.UI.Screens.WarPeace
     {
       var texture = assets.Load(path);
       if (texture != null)
+      {
         element.style.backgroundImage = new StyleBackground(texture);
+      }
     }
 
     public void Show()
@@ -94,7 +98,9 @@ namespace Assets.Code.UI.Screens.WarPeace
       context.Dispose();
       assets.Dispose();
       if (font != null)
+      {
         UnityEngine.Object.Destroy(font);
+      }
     }
   }
 }

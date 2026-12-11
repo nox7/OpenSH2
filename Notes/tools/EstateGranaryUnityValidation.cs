@@ -22,7 +22,9 @@ public static class EstateGranaryUnityValidation
   static void Check(bool b, string why)
   {
     if (!b)
+    {
       throw new Exception(why);
+    }
   }
 
   public static void Run()
@@ -75,13 +77,16 @@ public static class EstateGranaryUnityValidation
       var sun = new GameObject("Sun").AddComponent<Light>();
       sun.type = LightType.Directional;
       sun.transform.rotation = Quaternion.Euler(45, -30, 0);
+
       RenderSettings.sun = sun;
       RenderSettings.ambientMode = AmbientMode.Flat;
       RenderSettings.ambientLight = Color.gray;
+
       var target = new RenderTexture(800, 800, 24);
       var image = new Texture2D(800, 800, TextureFormat.RGB24, false);
       var sample = made.First(p => p.RuntimeEstateId == 4);
       var centre = new Vector3(sample.MapX + 1.5f, sample.RawY / 1024 + 1.3f, sample.MapZ + 1.5f);
+
       camera.transform.position = centre + new Vector3(-6, 4, -7);
       camera.transform.LookAt(centre);
       RenderPipeline.SubmitRenderRequest(camera, new UniversalRenderPipeline.SingleCameraRequest { destination = target });

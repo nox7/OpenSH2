@@ -25,7 +25,9 @@ namespace Assets.Code.Simulation.Labor
       int alive = 0, available = 0, pending = 0, removed = 0;
       bool has = false;
       if (!populationByEstate.TryGetValue(estate, out var groups))
+      {
         return default;
+      }
 
       foreach (var group in groups)
       {
@@ -43,7 +45,9 @@ namespace Assets.Code.Simulation.Labor
 
           alive++;
           if (p.Job == null)
+          {
             available++;
+          }
         }
       }
 
@@ -54,6 +58,7 @@ namespace Assets.Code.Simulation.Labor
     {
       int missingBuildings = 0, required = 0, assigned = 0, arrived = 0, unknown = 0;
       if (byEstate.TryGetValue(estate, out var list))
+      {
         foreach (var b in list)
         {
           if (!b.StaffingConfigured)
@@ -66,8 +71,11 @@ namespace Assets.Code.Simulation.Labor
           assigned += b.TotalWorkers;
           arrived += b.ArrivedWorkers;
           if (!b.IsFullyStaffed)
+          {
             missingBuildings++;
+          }
         }
+      }
 
       var summary = new LaborDemand(missingBuildings, required, assigned, arrived, unknown);
       demand[estate] = summary;
@@ -79,14 +87,18 @@ namespace Assets.Code.Simulation.Labor
     private void Index(LaborBuilding b)
     {
       if (!byEstate.TryGetValue(b.EstateId, out var list))
+      {
         byEstate.Add(b.EstateId, list = new());
+      }
 
       list.Add(b);
       foreach (var job in b.Jobs)
       {
         job.StaffingChanged += OnStaffingChanged;
         if (job.Environment != null)
+        {
           environments.Add(job.Environment);
+        }
       }
     }
 
@@ -119,16 +131,22 @@ namespace Assets.Code.Simulation.Labor
         var request = pair.Value.Request;
         bool valid = !job.WorkerId.HasValue && p.State == PeasantState.Seated && p.Job == null;
         if (valid && request.Status == PathRequestStatus.Pending)
+        {
           continue;
+        }
 
         if (valid && request.Status == PathRequestStatus.Succeeded && request.Revision == navigation.Revision)
+        {
           p.Worker.TryAssign(job, request.Path, navigation.Revision);
+        }
 
         staffingFinished.Add(job);
       }
 
       foreach (var job in staffingFinished)
+      {
         CancelStaffing(job);
+      }
     }
 
     public LaborManager(
@@ -149,11 +167,15 @@ namespace Assets.Code.Simulation.Labor
       foreach (var group in kingdoms)
       {
         if (group.Peasants.Count == 0)
+        {
           continue;
+        }
 
         int estate = group.Peasants[0].EstateId;
         if (!populationByEstate.TryGetValue(estate, out var groups))
+        {
           populationByEstate.Add(estate, groups = new());
+        }
 
         groups.Add(group);
       }
@@ -164,14 +186,18 @@ namespace Assets.Code.Simulation.Labor
         foreach (var job in jobs)
         {
           if (!groups.TryGetValue(job.BuildingId, out var slots))
+          {
             groups.Add(job.BuildingId, slots = new List<LaborJob>());
+          }
 
           slots.Add(job);
         }
 
         var generated = new List<LaborBuilding>();
         foreach (var pair in groups)
+        {
           generated.Add(pair.Value[0].Building ?? new LaborBuilding(pair.Key, pair.Value[0].EstateId, pair.Value));
+        }
 
         buildings = generated.AsReadOnly();
       }
@@ -179,13 +205,19 @@ namespace Assets.Code.Simulation.Labor
       registeredBuildings.AddRange(buildings);
       Buildings = registeredBuildings.AsReadOnly();
       foreach (var building in buildings)
+      {
         buildingsById.Add(building.BuildingId, building);
+      }
 
       foreach (var building in buildings)
+      {
         Index(building);
+      }
 
       foreach (int estate in byEstate.Keys)
+      {
         RefreshDemand(estate);
+      }
     }
 
     public void RegisterPassiveBuilding(int id, int estate) => RegisterBuilding(new LaborBuilding(id, estate, Array.Empty<LaborJob>()));
@@ -193,10 +225,14 @@ namespace Assets.Code.Simulation.Labor
     public void RegisterBuilding(LaborBuilding building)
     {
       if (building == null)
+      {
         throw new ArgumentNullException(nameof(building));
+      }
 
       if (buildingsById.ContainsKey(building.BuildingId))
+      {
         throw new ArgumentException("Building already registered.");
+      }
 
       buildingsById.Add(building.BuildingId, building);
       registeredBuildings.Add(building);
@@ -208,7 +244,9 @@ namespace Assets.Code.Simulation.Labor
     public bool RemoveUnstaffedBuilding(int id)
     {
       if (!buildingsById.TryGetValue(id, out var b) || b.TotalWorkers != 0)
+      {
         return false;
+      }
 
       foreach (var job in b.Jobs)
       {
@@ -228,7 +266,9 @@ namespace Assets.Code.Simulation.Labor
     public bool RemovePassiveBuilding(int id)
     {
       if (!buildingsById.TryGetValue(id, out var b) || b.MaximumWorkers != 0)
+      {
         return false;
+      }
 
       return RemoveUnstaffedBuilding(id);
     }
@@ -236,26 +276,38 @@ namespace Assets.Code.Simulation.Labor
     public void Advance(float seconds)
     {
       if (!(seconds >= 0) || float.IsInfinity(seconds))
+      {
         throw new ArgumentOutOfRangeException(nameof(seconds));
+      }
 
       if (seconds > 0)
+      {
         navigation.PathRequests?.AdvanceFrame();
+      }
 
       if (seconds > 0)
+      {
         FinishStaffing();
+      }
 
       float remaining = seconds;
       while (remaining > 0)
       {
         float step = Math.Min(remaining, (float)untilPoll);
         foreach (var environment in environments)
+        {
           environment.Advance(step);
+        }
 
         for (int k = 0; k < kingdoms.Count; k++)
+        {
           kingdoms[k].Advance(step);
+        }
 
         for (int j = 0; j < Jobs.Count; j++)
+        {
           Jobs[j].CompleteWorkStep();
+        }
 
         remaining -= step;
         untilPoll -= step;
@@ -271,12 +323,16 @@ namespace Assets.Code.Simulation.Labor
     public void Dispose()
     {
       foreach (var pending in staffingPaths.Values)
+      {
         pending.Request.Dispose();
+      }
 
       staffingPaths.Clear();
       staffingClaims.Clear();
       foreach (var job in Jobs)
+      {
         job.StaffingChanged -= OnStaffingChanged;
+      }
 
       StaffingChanged = null;
     }
@@ -286,21 +342,29 @@ namespace Assets.Code.Simulation.Labor
       foreach (var job in Jobs)
       {
         if (job.WorkerId.HasValue || job.EstateId < 0)
+        {
           continue;
+        }
 
         if (navigation.PathRequests != null)
         {
           if (staffingPaths.ContainsKey(job))
+          {
             continue;
+          }
 
           Peasant nearest = null;
           float nearestDistance = float.PositiveInfinity;
           if (populationByEstate.TryGetValue(job.EstateId, out var population))
+          {
             foreach (var group in population)
+            {
               foreach (var p in group.Peasants)
               {
                 if (p.State != PeasantState.Seated || p.Job != null || staffingClaims.Contains(p.Id))
+                {
                   continue;
+                }
 
                 float d = MapPoint.Distance(p.Position, job.Approach);
 
@@ -310,6 +374,8 @@ namespace Assets.Code.Simulation.Labor
                   nearestDistance = d;
                 }
               }
+            }
+          }
 
           if (nearest != null)
           {
@@ -324,22 +390,30 @@ namespace Assets.Code.Simulation.Labor
         IReadOnlyList<MapPoint> selectedPath = null;
         float best = float.MaxValue;
         foreach (var kingdom in kingdoms)
+        {
           foreach (var p in kingdom.Peasants)
           {
             if (p.EstateId != job.EstateId || p.State != PeasantState.Seated || p.Job != null)
+            {
               continue;
+            }
 
             float distance = MapPoint.Distance(p.Position, job.Approach);
             if (distance >= best || !navigation.TryFindPath(p.Position, job.Approach, out var path))
+            {
               continue;
+            }
 
             selected = p;
             selectedPath = path;
             best = distance;
           }
+        }
 
         if (selected == null)
+        {
           continue;
+        }
 
         selected.Worker.TryAssign(job, selectedPath);
       }

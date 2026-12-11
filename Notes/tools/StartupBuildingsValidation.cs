@@ -28,7 +28,9 @@ public static class StartupBuildingsValidation
   static void Check(bool value, string message)
   {
     if (!value)
+    {
       throw new Exception(message);
+    }
   }
 
   static void Set(
@@ -58,11 +60,15 @@ public static class StartupBuildingsValidation
       File.WriteAllLines(Output + "/grey-grid.txt", Enumerable.Range(150, 28).Select(z => z + " " + new string(Enumerable.Range(202, 30).Select(x =>
       {
         if (map.WallLayer.GetCell(x, z).HasWall)
+        {
           return '#';
+        }
 
         var b = map.StartupBuildings.FirstOrDefault(p => x >= p.MapX && x < p.MapX + p.FootprintWidth && z >= p.MapZ && z < p.MapZ + p.FootprintHeight);
         if (b != null)
+        {
           return b.Type == "StockPile" ? 'S' : 'F';
+        }
 
         return map.WalkingLayer.IsGroundSurface(x, z) ? '.' : 'x';
       }).ToArray())));
@@ -86,14 +92,22 @@ public static class StartupBuildingsValidation
           Check(inventory.TryDeposit(p.Id, p.StartupEstateId.Value, Goods.Wood, 16), "Generated stockpile not registered in estate inventory");
         }
         else
+        {
           Check(!navigation.IsWalkable(new MapPoint(p.MapX + .5f, p.MapZ + .5f)), "Generated solid building walkable");
+        }
 
         if (p.Type == "VillageFlagPole")
         {
           for (int dz = -1; dz <= 1; dz++)
+          {
             for (int dx = -1; dx <= 1; dx++)
+            {
               if (dx != 0 || dz != 0)
+              {
                 Check(navigation.IsWalkable(new MapPoint(p.MapX + dx + .5f, p.MapZ + dz + .5f)), "Pole gathering apron blocked");
+              }
+            }
+          }
 
           var stock = map.StartupBuildings.Single(b => b.StartupEstateId == p.StartupEstateId && b.Type == "StockPile");
           Check(stock.MapX + 7 <= p.MapX - 1 || stock.MapX >= p.MapX + 2 || stock.MapZ + 6 <= p.MapZ - 1 || stock.MapZ - 1 >= p.MapZ + 2, "Stockpile placement apron overlaps pole gathering apron");
@@ -154,8 +168,12 @@ public static class StartupBuildingsValidation
     Check(livery.ResolveBuilding(map.StartupBuildings.First(p => p.Type == "VillageFlagPole" && p.StartupEstateId == 8)).Crest == 10, "Grey estate flag has wrong crest");
     var textures = (List<Texture2D>)typeof(S2MLiveryContext).GetField("crestTextures", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(livery);
     for (int z = 0; z < 128; z++)
+    {
       for (int x = 0; x < 128; x++)
+      {
         Check(textures[13].GetPixel(x, z).r == ((x / 64 + z / 64) % 2), "Neutral flag is not a 2x2 black/white checker");
+      }
+    }
 
     var buildings = S2MBuildingRenderer.Render(data, root.transform, new S2MTerrainSettings { GenerateMeshColliders = false });
     S2MWallRenderer.Render(map, Install, root.transform, new S2MTerrainSettings { GenerateMeshColliders = false });
@@ -167,15 +185,18 @@ public static class StartupBuildingsValidation
     var sun = new GameObject("Sun").AddComponent<Light>();
     sun.type = LightType.Directional;
     sun.transform.rotation = Quaternion.Euler(50, -30, 0);
+
     RenderSettings.sun = sun;
     RenderSettings.ambientMode = AmbientMode.Flat;
     RenderSettings.ambientLight = Color.gray;
+
     var target = new RenderTexture(800, 800, 24);
     var image = new Texture2D(800, 800, TextureFormat.RGB24, false);
     foreach (int estate in new[] { 4, 8 })
     {
       var p = map.StartupBuildings.First(b => b.Type == "VillageFlagPole" && b.StartupEstateId == estate);
       var center = new Vector3(p.MapX + .5f, p.RawY / 1024 + 1.8f, p.MapZ + .5f);
+
       camera.transform.position = center + new Vector3(-4, 2, -6);
       camera.transform.LookAt(center);
       RenderPipeline.SubmitRenderRequest(camera, new UniversalRenderPipeline.SingleCameraRequest { destination = target });

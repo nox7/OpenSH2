@@ -39,17 +39,23 @@ namespace Assets.Code.Stronghold2.AssetLoading
       )
     {
       if (samplesPerSecond < 1 || samplesPerSecond > 60)
+      {
         throw new ArgumentOutOfRangeException(nameof(samplesPerSecond));
+      }
 
       lock (ConversionGate)
       {
         var results = new Dictionary<string, Granny2AnimationLoadResult>(StringComparer.OrdinalIgnoreCase);
         var unique = new Dictionary<string, Granny2AnimationRequest>(StringComparer.OrdinalIgnoreCase);
         foreach (var request in requests)
+        {
           unique[request.Key] = request;
+        }
 
         if (unique.Count == 0)
+        {
           return results;
+        }
 
         string root = Path.GetFullPath(installation).TrimEnd('\\', '/');
         converterPath = Path.GetFullPath(converterPath ?? Granny2AssetConverter.DefaultConverterPath);
@@ -66,7 +72,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
           {
             string source = Source(pair.Value.ModelPath), clip = Source(pair.Value.AnimationPath);
             if (!File.Exists(converterPath))
+            {
               throw new FileNotFoundException("Build Tools/Granny2MeshConverter in Release before loading animations.", converterPath);
+            }
 
             string identity = source + "|" + File.GetLastWriteTimeUtc(source).Ticks + "|" + clip + "|" + File.GetLastWriteTimeUtc(clip).Ticks
                           + "|" + File.GetLastWriteTimeUtc(converterPath).Ticks + "|" + File.GetLastWriteTimeUtc(Path.Combine(root, "granny2.dll")).Ticks + "|v2|" + samplesPerSecond;
@@ -98,32 +106,48 @@ namespace Assets.Code.Stronghold2.AssetLoading
             Granny2AssetConverter.ConvertBatch(converterPath, root, file, errors, "--actor-batch");
             string[] lines = File.ReadAllLines(errors, Encoding.UTF8);
             if (lines.Length != pending.Count)
+            {
               throw new InvalidDataException("Incomplete animation conversion results.");
+            }
 
             for (int i = 0; i < lines.Length; i++)
+            {
               if (lines[i].Length > 0)
+              {
                 results[pending[i]].Error = new InvalidDataException(Encoding.UTF8.GetString(Convert.FromBase64String(lines[i])));
+              }
+            }
           }
           catch (Exception e) when (IsAssetError(e) || e is TimeoutException)
           {
             foreach (string key in pending)
+            {
               if (!File.Exists(caches[key]))
+              {
                 results[key].Error = e;
+              }
+            }
           }
           finally
           {
             if (File.Exists(file))
+            {
               File.Delete(file);
+            }
 
             if (File.Exists(errors))
+            {
               File.Delete(errors);
+            }
           }
         }
 
         foreach (var pair in caches)
         {
           if (results[pair.Key].Error != null)
+          {
             continue;
+          }
 
           try
           {
@@ -140,15 +164,21 @@ namespace Assets.Code.Stronghold2.AssetLoading
         string Source(string relative)
         {
           if (string.IsNullOrWhiteSpace(relative) || Path.IsPathRooted(relative))
+          {
             throw new ArgumentException("Use a relative animation/model path.");
+          }
 
           string path = Path.GetFullPath(Path.Combine(root, relative));
           if (!path.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
             || !Path.GetExtension(path).Equals(".gr2", StringComparison.OrdinalIgnoreCase))
+          {
             throw new ArgumentException("Animation/model must be a GR2 inside the installation.");
+          }
 
           if (!File.Exists(path))
+          {
             throw new FileNotFoundException("Animation asset not found.", path);
+          }
 
           return path;
         }

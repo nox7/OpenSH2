@@ -41,7 +41,9 @@ namespace Assets.Code.UI.Screens.PathOfWarSelection
       previous.clicked += back;
       font = Font.CreateDynamicFontFromOSFont(new[] { "Georgia", "Times New Roman" }, 28);
       if (font != null)
+      {
         root.style.unityFontDefinition = FontDefinition.FromFont(font);
+      }
     }
 
     private void BindMode(
@@ -60,7 +62,9 @@ namespace Assets.Code.UI.Screens.PathOfWarSelection
     {
       var texture = assets.Load(path);
       if (texture != null)
+      {
         element.style.backgroundImage = new StyleBackground(texture);
+      }
     }
 
     public void Show()
@@ -87,7 +91,9 @@ namespace Assets.Code.UI.Screens.PathOfWarSelection
       context.Dispose();
       assets.Dispose();
       if (font != null)
+      {
         UnityEngine.Object.Destroy(font);
+      }
     }
   }
 }

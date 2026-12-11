@@ -20,8 +20,12 @@ namespace Assets.Code.Simulation.Labor
         PumpAnimationSpeed,
         RetrySeconds
       })
+      {
         if (!(value > 0) || float.IsInfinity(value))
+        {
           throw new ArgumentOutOfRangeException(nameof(PitchRigSettings));
+        }
+      }
     }
   }
 
@@ -109,7 +113,9 @@ namespace Assets.Code.Simulation.Labor
     public void SetPumpDuration(float duration)
     {
       if (!(duration > 0) || float.IsInfinity(duration))
+      {
         throw new ArgumentOutOfRangeException(nameof(duration));
+      }
 
       PumpClipSeconds = duration;
     }
@@ -147,7 +153,9 @@ namespace Assets.Code.Simulation.Labor
     {
       Moving = false;
       if (!ExtractionSiteValid)
+      {
         return;
+      }
 
       float remaining = seconds;
       while (remaining > 0)
@@ -158,7 +166,9 @@ namespace Assets.Code.Simulation.Labor
           retry -= wait;
           remaining -= wait;
           if (remaining <= 0)
+          {
             return;
+          }
         }
 
         switch (Phase)
@@ -175,11 +185,15 @@ namespace Assets.Code.Simulation.Labor
             }
 
             if (!Move(worker, ref remaining))
+            {
               return;
+            }
 
             routeReady = false;
             if (++entryLeg < 2)
+            {
               break;
+            }
 
             if (Phase == PitchWorkerPhase.Entering)
             {
@@ -187,7 +201,9 @@ namespace Assets.Code.Simulation.Labor
               Change(PitchWorkerPhase.Pumping);
             }
             else
+            {
               Change(PitchWorkerPhase.WaitingForStockpile);
+            }
 
             break;
           case PitchWorkerPhase.Pumping:
@@ -196,7 +212,9 @@ namespace Assets.Code.Simulation.Labor
             PhaseTime += step;
             remaining -= step;
             if (PhaseTime + 1e-6f < duration)
+            {
               return;
+            }
 
             Cargo = PitchPerBatch;
             Change(PitchWorkerPhase.Exiting);
@@ -215,7 +233,9 @@ namespace Assets.Code.Simulation.Labor
             {
               request ??= stores.RequestNearest(EstateId, Goods.Pitch, worker.Movement.Position);
               if (request.Status == PathRequestStatus.Pending)
+              {
                 return;
+              }
 
               var result = request;
               request = null;
@@ -262,7 +282,9 @@ namespace Assets.Code.Simulation.Labor
               {
                 request ??= navigation.PathRequests.Request(worker.Movement.Position, new[] { new PathTarget(BuildingId, Approach) });
                 if (request.Status == PathRequestStatus.Pending)
+                {
                   return;
+                }
 
                 var result = request;
                 request = null;
@@ -286,7 +308,9 @@ namespace Assets.Code.Simulation.Labor
 
             routeRevision = navigation.Revision;
             if (!Move(worker, ref remaining))
+            {
               return;
+            }
 
             Change(Phase == PitchWorkerPhase.Delivering ? PitchWorkerPhase.Unloading : PitchWorkerPhase.Entering);
             break;
@@ -311,7 +335,9 @@ namespace Assets.Code.Simulation.Labor
             PhaseTime += deposit;
             remaining -= deposit;
             if (depositTime + 1e-6f < interval)
+            {
               return;
+            }
 
             if (inventory.TryDeposit(StockpileId.Value, EstateId, Goods.Pitch, 1))
             {

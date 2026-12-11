@@ -30,6 +30,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
         ("JobQuarryLift",Lift,"LIFTING"),
         ("JobQuarryHook",Hook,"HOOK")
       })
+      {
         yield return new S2MActorOverride
         {
           ObjectType = entry.Item1,
@@ -38,8 +39,10 @@ namespace Assets.Code.Stronghold2.AssetLoading
           Variant = entry.Item2,
           LocalEulerAngles = entry.Item2 == Walk ? new Vector3(0, 180, 0) : Vector3.zero
         };
+      }
 
       for (int stage = 0; stage < 5; stage++)
+      {
         yield return new S2MActorOverride
         {
           ObjectType = RockPose(stage),
@@ -50,6 +53,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
           UseBindPose = true,
           TeamGroup = -1
         };
+      }
 
       foreach (var entry in new[]
       {
@@ -57,6 +61,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
         (Rock, "quarry_parts_rock.GR2"),
         (Stone, "quarry_stone.GR2")
       })
+      {
         yield return new S2MActorOverride
         {
           ObjectType = entry.Item1,
@@ -69,6 +74,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
           UseBindPose = entry.Item1 == Stone,
           TeamGroup = -1
         };
+      }
     }
   }
 }

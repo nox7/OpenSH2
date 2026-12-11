@@ -33,24 +33,34 @@ namespace Assets.Code.Stronghold2.AssetLoading
       )
     {
       if (map == null)
+      {
         throw new ArgumentNullException(nameof(map));
+      }
 
       var groups = new Dictionary<KeepSize, List<Keep>>();
       foreach (Keep keep in map.Keeps)
       {
         if (!groups.TryGetValue(keep.Size, out List<Keep> placements))
+        {
           groups.Add(keep.Size, placements = new List<Keep>());
+        }
 
         placements.Add(keep);
       }
 
       var paths = new List<string>();
       if (groups.Count > 0)
+      {
         paths.Add("meshes/buildings/camp_fire.GR2");
+      }
 
       foreach (KeepSize size in groups.Keys)
+      {
         foreach (string part in new[] { "closed", "open", "table", "collision" })
+        {
           paths.Add($"meshes/buildings/{GetStem(size)}_{part}.GR2");
+        }
+      }
 
       var models = Granny2AssetConverter.LoadOrConvertMany(gameInstallPath, paths, converterPath, cacheDirectory);
       var batches = new List<S2MKeepBatch>();
@@ -71,11 +81,15 @@ namespace Assets.Code.Stronghold2.AssetLoading
         {
           Granny2AssetLoadResult result = models[$"meshes/buildings/{stem}_{part}.GR2"];
           if (result.Error != null)
+          {
             throw result.Error;
+          }
 
           Granny2ModelData model = result.Model;
           if (model.Meshes.Count == 0)
+          {
             throw new InvalidOperationException($"Keep asset {stem}_{part} contains no geometry.");
+          }
 
           return model;
         }
@@ -87,7 +101,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
       {
         var result = models["meshes/buildings/camp_fire.GR2"];
         if (result.Error != null)
+        {
           throw result.Error;
+        }
 
         campfire = result.Model;
       }

@@ -81,9 +81,12 @@ namespace Assets.Code.Stronghold2.MapLoading
       )
     {
       if (map == null || world == null || installation == null)
+      {
         throw new ArgumentNullException();
+      }
 
       settings ??= new CastleBlueprintSettings();
+
       this.map = map;
       this.world = world;
       ownership = S2MLiveryOwnership.Read(map);
@@ -97,7 +100,9 @@ namespace Assets.Code.Stronghold2.MapLoading
       foreach (var entry in settings.LordDesigns ?? new List<LordCastleDesigns>())
       {
         if (entry == null || entry.Lord < 0 || lordFiles.ContainsKey(entry.Lord))
+        {
           throw new ArgumentException("Lord blueprint sets must have distinct nonnegative lord IDs.");
+        }
 
         lordFiles.Add(entry.Lord, (entry.Files ?? Array.Empty<string>()).Where(s => !string.IsNullOrWhiteSpace(s)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray());
       }
@@ -105,23 +110,33 @@ namespace Assets.Code.Stronghold2.MapLoading
       foreach (var entry in settings.KingdomOverrides ?? new List<KingdomCastleDesignOverride>())
       {
         if (entry == null || entry.EstateId < 0 || entry.RotationQuarterTurns < -1 || entry.RotationQuarterTurns > 3 || string.IsNullOrWhiteSpace(entry.File))
+        {
           throw new ArgumentException("Invalid kingdom blueprint override.");
+        }
 
         if (!string.IsNullOrEmpty(entry.MapFileName) && !string.Equals(entry.MapFileName, Path.GetFileName(map.SourcePath), StringComparison.OrdinalIgnoreCase))
+        {
           continue;
+        }
 
         if (overrides.ContainsKey(entry.EstateId))
+        {
           throw new ArgumentException("Duplicate kingdom blueprint override for " + entry.EstateId);
+        }
 
         overrides.Add(entry.EstateId, (entry.File, entry.RotationQuarterTurns < 0 ? (int?)null : entry.RotationQuarterTurns));
       }
 
       LoadFiles(Path.Combine(installation, "castles"));
       foreach (var territory in world.Territories.Values)
+      {
         Refresh(territory.Id);
+      }
 
       foreach (var pair in map.StartupCastleLayouts)
+      {
         TrySetLayout(pair.Key, pair.Value);
+      }
 
       world.Changed += OnWorldChanged;
     }
@@ -171,14 +186,20 @@ namespace Assets.Code.Stronghold2.MapLoading
     private int? Lord(AiTerritory territory)
     {
       if (!territory.Owner.HasValue)
+      {
         return null;
+      }
 
       var owner = territory.Owner.Value;
       if (owner.Domain == "scenario-lord")
+      {
         return owner.Number;
+      }
 
       if (owner.Domain == "saved-player" && ownership.Players.TryGetValue(owner.Number, out var player))
+      {
         return player.Lord;
+      }
 
       return null;
     }
@@ -186,7 +207,9 @@ namespace Assets.Code.Stronghold2.MapLoading
     private void OnWorldChanged(int estate, AiChange changes)
     {
       if ((changes & (AiChange.Ownership | AiChange.Removed)) != 0)
+      {
         Refresh(estate);
+      }
     }
 
     private void Refresh(int estate)
@@ -209,9 +232,15 @@ namespace Assets.Code.Stronghold2.MapLoading
       int? lord = Lord(territory);
       var candidates = new List<AicCastleBlueprint>();
       if (lord.HasValue && lordFiles.TryGetValue(lord.Value, out var names))
+      {
         foreach (var name in names)
+        {
           if (loaded.TryGetValue(name, out var blueprint) && !candidates.Contains(blueprint))
+          {
             candidates.Add(blueprint);
+          }
+        }
+      }
 
       string requested = null;
       int? rotation = null;
@@ -238,17 +267,25 @@ namespace Assets.Code.Stronghold2.MapLoading
         if (loaded.TryGetValue(requested, out selected))
         {
           if (!candidates.Contains(selected))
+          {
             candidates.Insert(0, selected);
+          }
         }
         else
+        {
           issue = "Assigned castle blueprint is missing or invalid: " + requested;
+        }
       }
 
       if (candidates.Count == 0 && issue == null)
+      {
         issue = lord.HasValue ? "No valid castle blueprints configured for lord " + lord : "Kingdom lord identity is unresolved.";
+      }
 
       if (candidates.Count == 0)
+      {
         origin = CastleBlueprintOrigin.Unresolved;
+      }
 
       kingdoms[estate] = new KingdomCastleBlueprints(estate, lord, candidates, selected, rotation, origin, issue);
       SetKey(territory, selected?.Key);
@@ -257,7 +294,9 @@ namespace Assets.Code.Stronghold2.MapLoading
     private void SetKey(AiTerritory territory, string key)
     {
       if (!string.Equals(territory.BlueprintKey, key, StringComparison.Ordinal))
+      {
         world.SetBlueprint(territory.Id, key);
+      }
     }
     /// <summary>Future fit/strategy selection can choose an already loaded candidate without disk access.</summary>
     public bool TrySelect(
@@ -267,20 +306,30 @@ namespace Assets.Code.Stronghold2.MapLoading
       )
     {
       if (disposed)
+      {
         throw new ObjectDisposedException(nameof(S2MCastleBlueprints));
+      }
 
       if (rotationQuarterTurns.HasValue && (rotationQuarterTurns < 0 || rotationQuarterTurns > 3))
+      {
         throw new ArgumentOutOfRangeException(nameof(rotationQuarterTurns));
+      }
 
       if (key == null || !kingdoms.TryGetValue(estate, out var current) || !loaded.TryGetValue(key, out var selected) || !current.Candidates.Contains(selected))
+      {
         return false;
+      }
 
       if (!ReferenceEquals(selected, current.Selected) || rotationQuarterTurns != current.RotationQuarterTurns)
+      {
         layouts.Remove(estate);
+      }
 
       kingdoms[estate] = new KingdomCastleBlueprints(estate, current.Lord, current.Candidates.ToList(), selected, rotationQuarterTurns, CastleBlueprintOrigin.RuntimeSelection, null);
       if (world.TryGet(estate, out var territory))
+      {
         SetKey(territory, selected.Key);
+      }
 
       return true;
     }
@@ -288,12 +337,16 @@ namespace Assets.Code.Stronghold2.MapLoading
     public bool TrySetLayout(int estate, AicCastleLayout layout)
     {
       if (disposed)
+      {
         throw new ObjectDisposedException(nameof(S2MCastleBlueprints));
+      }
 
       if (layout == null || !kingdoms.TryGetValue(estate, out var kingdom) || kingdom.Selected == null
                     || !string.Equals(layout.Blueprint.Key, kingdom.Selected.Key, StringComparison.OrdinalIgnoreCase)
                     || kingdom.RotationQuarterTurns.HasValue && kingdom.RotationQuarterTurns != layout.RotationQuarterTurns)
+      {
         return false;
+      }
 
       layouts[estate] = ReferenceEquals(layout.Blueprint, kingdom.Selected) ? layout : layout.WithBlueprint(kingdom.Selected);
       return true;
@@ -308,18 +361,26 @@ namespace Assets.Code.Stronghold2.MapLoading
       if (explicitChapter.HasValue)
       {
         if (explicitChapter < 1 || explicitChapter > 12)
+        {
           throw new ArgumentOutOfRangeException(nameof(explicitChapter));
+        }
 
         return explicitChapter;
       }
 
       if (string.IsNullOrEmpty(source))
+      {
         return null;
+      }
 
       string full = Path.GetFullPath(source);
       for (int chapter = 1; chapter <= 12; chapter++)
+      {
         if (string.Equals(full, Path.GetFullPath(Path.Combine(installation, "maps", $"war_chapter{chapter}.s2m")), StringComparison.OrdinalIgnoreCase))
+        {
           return chapter;
+        }
+      }
 
       return null;
     }
@@ -335,18 +396,26 @@ namespace Assets.Code.Stronghold2.MapLoading
       key = null;
       turn = 0;
       if (chapter == 4 && estate == 11 && lord == 5)
+      {
         key = "AIVChap4_Bull.aic";
+      }
       else if (chapter == 4 && estate == 12 && lord == 10)
+      {
         key = "AIVChap4_SirGrey.aic";
+      }
       else if (chapter == 5 && estate == 1 && lord == 2)
       {
         key = "AIVChap5_Olaf.aic";
         turn = 1;
       }
       else if (chapter == 6 && estate == 2 && lord == 2)
+      {
         key = "AIVChap6_Olaf.aic";
+      }
       else if (chapter == 6 && estate == 3 && lord == 7)
+      {
         key = "AIVChap6_Edwin.aic";
+      }
 
       return key != null;
     }
@@ -354,7 +423,9 @@ namespace Assets.Code.Stronghold2.MapLoading
     public void Dispose()
     {
       if (disposed)
+      {
         return;
+      }
 
       disposed = true;
       world.Changed -= OnWorldChanged;

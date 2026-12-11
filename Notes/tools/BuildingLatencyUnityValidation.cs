@@ -25,7 +25,9 @@ public static class BuildingLatencyUnityValidation
   static void Check(bool v, string message)
   {
     if (!v)
+    {
       throw new Exception(message);
+    }
   }
 
   static void Set(
@@ -54,6 +56,7 @@ public static class BuildingLatencyUnityValidation
   static void TerrainChecks()
   {
     foreach (bool flipX in new[] { false, true })
+    {
       foreach (bool flipZ in new[] { false, true })
       {
         var map = new Assets.Code.Stronghold2.S2MReader.Resources.S2MFile { MapSize = 8 };
@@ -101,13 +104,19 @@ public static class BuildingLatencyUnityValidation
           Physics.SyncTransforms();
           Check(!Hits(Point(3.5f, 3.5f)) && Hits(Point(4.5f, 3.5f)), "Invisible terrain collider still caps the pit");
           using (var overlap = edit.OpenSawpit(p))
+          {
             Check(Triangles() == original - 12, "Overlapping lease removed extra cells");
+          }
           Check(Triangles() == original - 12, "Overlapping lease restored occupied pit");
         }
         Check(Triangles() == original && edit.IsCutout(0, 0), "Terrain rollback lost geometry or original saved hole");
         foreach (int rotation in new[] { 0, 90, 180, 270 })
+        {
           using (var opening = edit.OpenSawpit(Pit(4, 4, rotation)))
+          {
             Check(Triangles() == original - 12, "Rotated opening includes clearance");
+          }
+        }
         // Exercise the same presentation activation/disposal path used by the construction transaction.
         var presentation = new S2MAiBuildingPresentation(map, Install, root.transform, settings, new S2MBuildingRenderSettings(), Repo + "/Tools/Granny2MeshConverter/bin/Release/net48/OpenSH2.Granny2MeshConverter.exe");
         using (var view = presentation.Prepare(Pit(3, 3)))
@@ -119,6 +128,7 @@ public static class BuildingLatencyUnityValidation
         Check(Triangles() == original, "Presentation disposal did not restore terrain");
         UnityEngine.Object.DestroyImmediate(root);
       }
+    }
   }
 
   public static void Run()
@@ -140,7 +150,9 @@ public static class BuildingLatencyUnityValidation
       {
         var desired = new MapPoint(flag.MapX + 10, flag.MapZ + 10);
         if (nav.TryNearest(desired, 20, out var tree))
+        {
           trees.Add(new FoliageResource(100000 + trees.Count, tree, .15f));
+        }
       }
 
       var resources = new FoliageResources(trees, nav, woodSettings);
@@ -172,24 +184,32 @@ public static class BuildingLatencyUnityValidation
       int actorTransforms = renderer.GetComponentsInChildren<Transform>(true).Length;
       using var granaries = new S2MEstateGranaryConstruction(map, runtime.World, inventory, Install, nav, controller.Labor);
       using var hovels = new S2MEstateHovelConstruction(map, runtime.World, inventory, Install, nav, controller.Labor);
+
       granaries.PreparePresentation = presentation.BeginPreparation;
+
       hovels.PreparePresentation = presentation.BeginPreparation;
+
       granaries.AdditionalPlacementRule = controller.PreservesRecruitmentSeats;
+
       hovels.AdditionalPlacementRule = controller.PreservesRecruitmentSeats;
       hovels.BuildingCompleted += controller.AuthorizeHovel;
+
       granaries.ConstructionFailed += (estate, error) =>
       {
         throw new Exception("Granary " + estate, error);
       };
+
       hovels.ConstructionFailed += (estate, error) =>
       {
         throw new Exception("Hovel " + estate, error);
       };
+
       using var sawpits = new S2MEstateSawpitConstruction(map, runtime.World, inventory, Install, nav, controller.Labor, foliage: resources);
       sawpits.PreparePresentation = presentation.BeginPreparation;
       sawpits.AdditionalPlacementRule = controller.PreservesRecruitmentSeats;
       sawpits.PrepareLabor = p => controller.PrepareSawpit(p, resources, woodSettings, inventory);
       sawpits.ConstructionFailed += (estate, error) => Debug.LogWarning("Sawpit " + estate + ": " + error.Message);
+
       var planner = new EstateConstructionPlanner(granaries, hovels, sawpits);
       runtime.Scheduler.SetPlanner(planner);
       var stepTimes = new List<double>();
@@ -204,7 +224,9 @@ public static class BuildingLatencyUnityValidation
         planner.CommitPending(runtime.Scheduler.Now);
         sw.Stop();
         if (pending)
+        {
           stepTimes.Add(sw.Elapsed.TotalMilliseconds);
+        }
 
         maxCells = Math.Max(maxCells, nav.ConnectivityCellsRebuilt - cells);
         Check(nav.ConnectivityCellsRebuilt - cells <= 16384, "Building rebuilt nonlocal navigation");
@@ -239,7 +261,9 @@ public static class BuildingLatencyUnityValidation
       foreach (var pit in map.BuildingPlacements.Where(b => b.Type == "SawPit" && b.RuntimeEstateId.HasValue))
       {
         foreach (int cell in S2MTerrainEdits.SawpitCells(pit, map.MapSize, map.MapSize))
+        {
           Check(edits.IsCutout(cell % map.MapSize, cell / map.MapSize), "Runtime sawpit has no terrain opening");
+        }
 
         Check(trees.Any(t => MapPoint.Distance(t.Position, new MapPoint(pit.MapX + .5f, pit.MapZ + 1)) < 4), "Native placement did not approach a tree");
       }
@@ -257,14 +281,20 @@ public static class BuildingLatencyUnityValidation
 
       int grown = renderer.DrawBatchCount;
       foreach (int id in clones)
+      {
         Check(renderer.RemoveClonedActor(id), "Clone removal");
+      }
 
       foreach (int id in clones)
+      {
         renderer.CloneActor(S2MCampfirePopulationLoader.RuntimeCartTemplateId, id, 4);
+      }
 
       Check(renderer.DrawBatchCount == grown, "Freed draw slots not reused");
       foreach (int id in clones)
+      {
         renderer.RemoveClonedActor(id);
+      }
 
       Check(renderer.ActorCount == originalActors && renderer.GetComponentsInChildren<Transform>(true).Length == actorTransforms, "Clone scale test leaked actors/objects");
       var made = map.BuildingPlacements.Where(b => b.RuntimeEstateId.HasValue && b.Type == "SawPit").ToArray();
@@ -280,9 +310,11 @@ public static class BuildingLatencyUnityValidation
       var light = new GameObject("Sun").AddComponent<Light>();
       light.type = LightType.Directional;
       light.transform.rotation = Quaternion.Euler(45, -30, 0);
+
       RenderSettings.sun = light;
       RenderSettings.ambientMode = AmbientMode.Flat;
       RenderSettings.ambientLight = Color.gray;
+
       var target = new RenderTexture(800, 800, 24);
       var image = new Texture2D(800, 800, TextureFormat.RGB24, false);
       RenderPipeline.SubmitRenderRequest(camera, new UniversalRenderPipeline.SingleCameraRequest { destination = target });

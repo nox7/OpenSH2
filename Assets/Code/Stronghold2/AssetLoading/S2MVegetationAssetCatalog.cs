@@ -63,7 +63,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
     {
       var paths = new string[names.Length];
       for (int i = 0; i < names.Length; i++)
+      {
         paths[i] = "meshes/landscape/" + names[i] + ".gr2";
+      }
 
       return paths;
     }
@@ -72,7 +74,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
     {
       var names = new string[count];
       for (int i = 0; i < count; i++)
+      {
         names[i] = prefix + (i + 1);
+      }
 
       return LandscapeAssets(names);
     }
@@ -89,25 +93,33 @@ namespace Assets.Code.Stronghold2.AssetLoading
       {
         case SceneryKind.IronOre:
           if (variant >= 12)
+          {
             return false;
+          }
 
           path = "meshes/landscape/rock_iron_" + (variant + 1) + ".gr2";
           return true;
         case SceneryKind.Shrubs:
           if (family >= 9 || variant != 0)
+          {
             return false;
+          }
 
           path = "meshes/landscape/shrub_" + (family + 1) + ".gr2";
           return true;
         case SceneryKind.NaturalStone:
           if (family >= 12)
+          {
             return false;
+          }
 
           path = "meshes/landscape/rock_natural_stone_" + (char)('A' + family / 2) + (family % 2 + 1) + ".gr2";
           return true;
         case SceneryKind.Rocks:
           if (family >= RockAssets.Length || variant >= RockAssets[family].Length)
+          {
             return false;
+          }
 
           path = RockAssets[family][variant];
           return true;
@@ -125,13 +137,17 @@ namespace Assets.Code.Stronghold2.AssetLoading
     {
       relativePath = null;
       if (family >= ForestTreeAssets.Length || variant >= ForestTreeAssets[family].Length)
+      {
         return false;
+      }
 
       relativePath = ForestTreeAssets[family][variant];
       // Only families 0–7 have installed low-detail counterparts. Later families
       // use their full model rather than requesting nonexistent .low files.
       if (lowDetail && family <= 7 && relativePath.EndsWith(".gr2", StringComparison.OrdinalIgnoreCase))
+      {
         relativePath = relativePath.Substring(0, relativePath.Length - ".gr2".Length) + ".low.gr2";
+      }
 
       return true;
     }

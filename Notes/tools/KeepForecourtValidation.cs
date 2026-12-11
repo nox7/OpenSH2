@@ -11,7 +11,9 @@ public static class KeepForecourtValidation
   static void Check(bool value, string message)
   {
     if (!value)
+    {
       throw new Exception(message);
+    }
   }
 
   static void Set(
@@ -44,6 +46,7 @@ public static class KeepForecourtValidation
   {
     int[] widths = { 4, 7, 8, 12 }, depths = { 9, 7, 9, 18 };
     for (int size = 0; size < 4; size++)
+    {
       for (int turn = 0; turn < 4; turn++)
       {
         var map = new S2MFile { MapSize = 96 };
@@ -90,6 +93,7 @@ public static class KeepForecourtValidation
         Set(probe, "FootprintWidth", 1);
         Set(probe, "FootprintHeight", 1);
         for (int z = square.MinZ; z < square.MaxZExclusive; z++)
+        {
           for (int x = square.MinX; x < square.MaxXExclusive; x++)
           {
             Set(probe, "RawX", x * 1024f);
@@ -97,6 +101,7 @@ public static class KeepForecourtValidation
             Check(!placement.Check(probe, 0).Allowed, "Building permitted inside forecourt");
             Check(nav.IsWalkable(new MapPoint(x + .5f, z + .5f)), "Forecourt became a navigation obstacle");
           }
+        }
 
         Set(probe, "RawX", 5 * 1024f);
         Set(probe, "RawZ", 5 * 1024f);
@@ -119,5 +124,6 @@ public static class KeepForecourtValidation
         Near(camp.Center.y, 40.75f, "Saved centre was shifted/rotated Z");
         Near(camp.RawHeight, 77, "Saved height lost");
       }
+    }
   }
 }

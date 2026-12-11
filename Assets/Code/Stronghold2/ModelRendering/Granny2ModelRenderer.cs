@@ -13,7 +13,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
     public static Bounds GetLocalBounds(Granny2ModelData model, float unitScale)
     {
       if (model == null)
+      {
         throw new ArgumentNullException(nameof(model));
+      }
 
       bool hasVertex = false;
       var bounds = new Bounds();
@@ -29,7 +31,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
             hasVertex = true;
           }
           else
+          {
             bounds.Encapsulate(vertex);
+          }
         }
       }
 
@@ -44,17 +48,23 @@ namespace Assets.Code.Stronghold2.ModelRendering
       )
     {
       if (model == null)
+      {
         throw new ArgumentNullException(nameof(model));
+      }
 
       settings ??= new Granny2ModelRenderSettings();
       if (settings.UnitScale <= 0f)
+      {
         throw new ArgumentOutOfRangeException(nameof(settings.UnitScale));
+      }
 
       var root = new GameObject(string.IsNullOrWhiteSpace(objectName)
         ? Path.GetFileNameWithoutExtension(model.SourcePath)
         : objectName);
       if (parent != null)
+      {
         root.transform.SetParent(parent, false);
+      }
 
       var resources = root.AddComponent<Granny2GeneratedModelResources>();
       List<PreparedMesh> meshes = PrepareMeshes(model, settings, resources);
@@ -72,20 +82,28 @@ namespace Assets.Code.Stronghold2.ModelRendering
       )
     {
       if (model == null)
+      {
         throw new ArgumentNullException(nameof(model));
+      }
 
       if (instances == null)
+      {
         throw new ArgumentNullException(nameof(instances));
+      }
 
       settings ??= new Granny2ModelRenderSettings();
       if (settings.UnitScale <= 0f)
+      {
         throw new ArgumentOutOfRangeException(nameof(settings.UnitScale));
+      }
 
       var root = new GameObject(string.IsNullOrWhiteSpace(objectName)
         ? $"{Path.GetFileNameWithoutExtension(model.SourcePath)} Instances"
         : objectName);
       if (parent != null)
+      {
         root.transform.SetParent(parent, false);
+      }
 
       var resources = root.AddComponent<Granny2GeneratedModelResources>();
       List<PreparedMesh> meshes = PrepareMeshes(model, settings, resources);
@@ -136,10 +154,14 @@ namespace Assets.Code.Stronghold2.ModelRendering
       internal void BakeCollision()
       {
         if (collisionBaked)
+        {
           return;
+        }
 
         foreach (var mesh in meshes)
+        {
           Physics.BakeMesh(mesh.Mesh.GetEntityId(), false);
+        }
 
         collisionBaked = true;
       }
@@ -157,7 +179,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
         )
       {
         if (owner == null)
+        {
           throw new InvalidOperationException("Shared building resources were destroyed.");
+        }
 
         var root = new GameObject(name);
         root.transform.SetParent(parent, false);
@@ -189,20 +213,28 @@ namespace Assets.Code.Stronghold2.ModelRendering
       {
         var meshes = PrepareMeshes(model, settings, owner.AddComponent<Granny2GeneratedModelResources>());
         foreach (var mesh in meshes)
+        {
           mesh.Mesh.UploadMeshData(false);
+        }
 
         var shared = new SharedModel(owner, meshes);
         if (collision)
+        {
           shared.BakeCollision();
+        }
 
         return shared;
       }
       catch
       {
         if (Application.isPlaying)
+        {
           UnityEngine.Object.Destroy(owner);
+        }
         else
+        {
           UnityEngine.Object.DestroyImmediate(owner);
+        }
 
         throw;
       }
@@ -250,7 +282,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
         int[] triangles = new int[group.TriangleCount * 3];
         Array.Copy(source.Indices, group.TriangleFirst * 3, triangles, 0, triangles.Length);
         if (settings.ConvertZUpToUnityYUp)
+        {
           ReverseWinding(triangles);
+        }
 
         mesh.SetTriangles(triangles, groupIndex, calculateBounds: false);
       }
@@ -264,7 +298,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
         Granny2MaterialData materialData = materialIndex < source.Materials.Count ? source.Materials[materialIndex] : null;
         materials[i] = CreateMaterial(materialData, sourcePath, settings, resources);
         if (settings.Livery != null)
+        {
           settings.Livery.Configure(materials[i], sourcePath, materialData?.TexturePath, i, settings.TeamGroup);
+        }
       }
 
       resources.Add(mesh);
@@ -284,7 +320,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
     {
       var result = new List<PreparedMesh>(model.Meshes.Count);
       foreach (Granny2MeshData sourceMesh in model.Meshes)
+      {
         result.Add(PrepareMesh(sourceMesh, model.SourcePath, settings, resources));
+      }
 
       return result;
     }
@@ -319,7 +357,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
       {
         Shader shader = Shader.Find("OpenSH2/Stronghold 2 Foliage");
         if (shader == null)
+        {
           throw new InvalidOperationException("The OpenSH2 foliage shader could not be found.");
+        }
 
         material = new Material(shader);
       }
@@ -329,13 +369,19 @@ namespace Assets.Code.Stronghold2.ModelRendering
         // object. ?? does not respect Unity's overloaded null comparison.
         Shader shader = settings.OpaqueShader;
         if (shader == null)
+        {
           shader = Shader.Find("Universal Render Pipeline/Lit");
+        }
 
         if (shader == null)
+        {
           shader = Shader.Find("Standard");
+        }
 
         if (shader == null)
+        {
           throw new InvalidOperationException("No compatible model shader was found.");
+        }
 
         material = new Material(shader);
         ConfigureImportedOpaqueLighting(material);
@@ -344,10 +390,14 @@ namespace Assets.Code.Stronghold2.ModelRendering
       material.name = string.IsNullOrWhiteSpace(data?.Name) ? "GR2 Material" : data.Name;
       material.enableInstancing = true;
       if (material.HasProperty("_Cull"))
+      {
         material.SetFloat("_Cull", alphaTest && settings.DoubleSided ? 0f : 2f);
+      }
 
       if (material.HasProperty("_TextureBrightness"))
+      {
         material.SetFloat("_TextureBrightness", settings.TextureBrightness);
+      }
 
       string texturePath = ResolveTexturePath(gr2Path, data?.TexturePath);
 
@@ -355,9 +405,13 @@ namespace Assets.Code.Stronghold2.ModelRendering
       {
         Texture2D texture = resources.LoadSharedTexture(texturePath);
         if (material.HasProperty("_BaseMap"))
+        {
           material.SetTexture("_BaseMap", texture);
+        }
         else
+        {
           material.mainTexture = texture;
+        }
       }
 
       if (alphaTest)
@@ -371,7 +425,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
         }
       }
       else
+      {
         ConfigureOpaque(material);
+      }
 
       resources.Add(material);
       return material;
@@ -392,13 +448,19 @@ namespace Assets.Code.Stronghold2.ModelRendering
       // Lit defaults otherwise add a pale specular/reflection layer to bark and
       // masonry, particularly conspicuous in shadow and near sunset.
       if (material.HasProperty("_Smoothness"))
+      {
         material.SetFloat("_Smoothness", 0f);
+      }
 
       if (material.HasProperty("_Glossiness"))
+      {
         material.SetFloat("_Glossiness", 0f);
+      }
 
       if (material.HasProperty("_Metallic"))
+      {
         material.SetFloat("_Metallic", 0f);
+      }
 
       if (material.HasProperty("_WorkflowMode"))
       {
@@ -408,13 +470,19 @@ namespace Assets.Code.Stronghold2.ModelRendering
       }
 
       if (material.HasProperty("_SpecularHighlights"))
+      {
         material.SetFloat("_SpecularHighlights", 0f);
+      }
 
       if (material.HasProperty("_EnvironmentReflections"))
+      {
         material.SetFloat("_EnvironmentReflections", 0f);
+      }
 
       if (material.HasProperty("_GlossyReflections"))
+      {
         material.SetFloat("_GlossyReflections", 0f);
+      }
 
       material.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
       material.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
@@ -426,7 +494,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
     private static string ResolveTexturePath(string gr2Path, string embeddedPath)
     {
       if (string.IsNullOrWhiteSpace(embeddedPath))
+      {
         return null;
+      }
 
       string normalized = embeddedPath.Replace('\\', '/');
       string fileName = Path.GetFileNameWithoutExtension(normalized) + ".dds";
@@ -442,12 +512,18 @@ namespace Assets.Code.Stronghold2.ModelRendering
       {
         string relative = Path.ChangeExtension(normalized.Substring(embeddedMeshes + 1), ".dds");
         foreach (string part in relative.Split('/'))
+        {
           if (part == "." || part == "..")
+          {
             return null;
+          }
+        }
 
         string rebased = Path.Combine(sourcePath.Substring(0, sourceMeshes), relative);
         if (File.Exists(rebased))
+        {
           return rebased;
+        }
       }
 
       return File.Exists(sibling) ? sibling : null;
@@ -460,16 +536,22 @@ namespace Assets.Code.Stronghold2.ModelRendering
     private static void ReverseWinding(int[] triangles)
     {
       for (int i = 0; i < triangles.Length; i += 3)
+      {
         (triangles[i + 1], triangles[i + 2]) = (triangles[i + 2], triangles[i + 1]);
+      }
     }
 
     private static void ConfigureAlphaTest(Material material, float cutoff)
     {
       if (material.HasProperty("_Cutoff"))
+      {
         material.SetFloat("_Cutoff", cutoff);
+      }
 
       if (material.HasProperty("_AlphaClip"))
+      {
         material.SetFloat("_AlphaClip", 1f);
+      }
 
       material.EnableKeyword("_ALPHATEST_ON");
       material.renderQueue = (int)RenderQueue.AlphaTest;
@@ -478,7 +560,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
     private static void ConfigureOpaque(Material material)
     {
       if (material.HasProperty("_AlphaClip"))
+      {
         material.SetFloat("_AlphaClip", 0f);
+      }
 
       material.DisableKeyword("_ALPHATEST_ON");
       material.renderQueue = (int)RenderQueue.Geometry;
@@ -526,7 +610,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
     public void Add(UnityEngine.Object value)
     {
       if (value != null)
+      {
         generated.Add(value);
+      }
     }
 
     public Texture2D LoadSharedTexture(string path)
@@ -539,17 +625,25 @@ namespace Assets.Code.Stronghold2.ModelRendering
     private void OnDestroy()
     {
       foreach (string path in sharedTextures)
+      {
         Granny2TextureCache.Release(path);
+      }
 
       foreach (UnityEngine.Object value in generated)
       {
         if (value == null)
+        {
           continue;
+        }
 
         if (Application.isPlaying)
+        {
           Destroy(value);
+        }
         else
+        {
           DestroyImmediate(value);
+        }
       }
     }
   }

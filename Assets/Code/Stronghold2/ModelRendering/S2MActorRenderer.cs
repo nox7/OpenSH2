@@ -34,7 +34,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
     {
       if (!(ModelUnitScale > 0) || float.IsInfinity(ModelUnitScale) || !(ModelScale > 0) || float.IsInfinity(ModelScale)
         || CellsPerBatch < 1 || AnimationSamplesPerSecond < 1 || AnimationSamplesPerSecond > 60)
+      {
         throw new ArgumentOutOfRangeException(nameof(S2MActorRenderSettings));
+      }
     }
   }
 
@@ -66,10 +68,14 @@ namespace Assets.Code.Stronghold2.ModelRendering
       )
     {
       if (data == null)
+      {
         throw new ArgumentNullException(nameof(data));
+      }
 
       if (!(modelScaleMultiplier > 0) || float.IsInfinity(modelScaleMultiplier))
+      {
         throw new ArgumentOutOfRangeException(nameof(modelScaleMultiplier));
+      }
 
       settings ??= new S2MActorRenderSettings();
       settings.Validate();
@@ -78,7 +84,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
       Material material = settings.Shader == null ? Resources.Load<Material>("InstancedActor") : null;
       Shader shader = settings.Shader != null ? settings.Shader : material != null ? material.shader : UnityEngine.Shader.Find("OpenSH2/Instanced Actor");
       if (shader == null || !shader.isSupported || !SystemInfo.supportsInstancing || !SystemInfo.SupportsTextureFormat(TextureFormat.RGBAFloat))
+      {
         throw new NotSupportedException("Actor rendering requires the instanced actor shader and RGBAFloat vertex textures.");
+      }
 
       var root = new GameObject("S2M Placed Actors");
       root.transform.SetParent(parent, false);
@@ -90,16 +98,22 @@ namespace Assets.Code.Stronghold2.ModelRendering
       try
       {
         foreach (var batch in data.Batches)
+        {
           renderer.Prepare(batch, data.Map, terrain, shader);
+        }
 
         return renderer;
       }
       catch
       {
         if (Application.isPlaying)
+        {
           Destroy(root);
+        }
         else
+        {
           DestroyImmediate(root);
+        }
 
         throw;
       }
@@ -129,7 +143,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
       var boneIndices = new List<Vector4[]>(motion.BoneIndices);
       var boneWeights = new List<Vector4[]>(motion.BoneWeights);
       if (filters.Count != motion.BoneIndices.Count)
+      {
         throw new InvalidOperationException("Actor mesh/skin cache mismatch.");
+      }
 
       foreach (var attachment in batch.Attachments)
       {
@@ -139,7 +155,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
         {
           bone = motion.BoneNames.FindIndex(n => string.Equals(n, attachment.boneName, StringComparison.OrdinalIgnoreCase));
           if (bone < 0)
+          {
             throw new InvalidOperationException("Actor attachment bone not found: " + attachment.boneName);
+          }
         }
 
         GameObject part = Granny2ModelRenderer.Render(attachment.model, template.transform,
@@ -172,13 +190,16 @@ namespace Assets.Code.Stronghold2.ModelRendering
       {
         Mesh mesh = filters[m].sharedMesh;
         if (mesh.vertexCount != boneIndices[m].Length)
+        {
           throw new InvalidOperationException("Actor vertex/skin cache mismatch.");
+        }
 
         Granny2AnimationRendering.ApplySkin(mesh, motion, boneIndices[m], boneWeights[m], settings.ModelUnitScale);
       }
 
       var materials = template.GetComponentsInChildren<MeshRenderer>(true);
       foreach (var r in materials)
+      {
         foreach (var material in r.sharedMaterials)
         {
           if (livery == null && material.GetTexture("_BaseMap") is Texture2D diffuse
@@ -191,6 +212,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
 
           Granny2AnimationRendering.ConfigureMaterial(material, motion, texture, settings.ModelUnitScale);
         }
+      }
 
       var groups = new Dictionary<(int x, int z), List<int>>();
       for (int i = 0; i < batch.Placements.Count; i++)
@@ -198,7 +220,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
         var p = batch.Placements[i];
         var key = (Mathf.FloorToInt(p.RawX / 1024 / settings.CellsPerBatch), Mathf.FloorToInt(p.RawZ / 1024 / settings.CellsPerBatch));
         if (!groups.TryGetValue(key, out var indices))
+        {
           groups[key] = indices = new List<int>();
+        }
 
         indices.Add(i);
       }
@@ -207,6 +231,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
       Material[][] sharedMaterials = Array.ConvertAll(materials, r => r.sharedMaterials);
       Vector3 spinPivot = batch.Asset.SpinAxis.sqrMagnitude > 0 ? Granny2ModelRenderer.GetLocalBounds(batch.Model, settings.ModelUnitScale).center : Vector3.zero;
       foreach (var group in groups.Values)
+      {
         // Match shader forcemaxcount; transforms plus both instanced vectors fit within 64 KiB.
         for (int start = 0; start < group.Count; start += 256)
         {
@@ -256,7 +281,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
             float phase = settings.RandomizeLoopPhase && p.AnimationLoops ? (unchecked((uint)p.Id * 2654435761u) & 65535) / 65536f * (batch.Asset.SynchronizedPlayback ? 1f : motion.Duration) : 0;
             draw.Playback[j] = new Vector4(batch.Asset.HoldPose ? 0 : p.AnimationTime + phase, batch.Asset.HoldPose ? 0 : p.AnimationRate, p.AnimationLoops ? 1 : 0, 0);
             if (!actors.TryGetValue(p.Id, out var pieces))
+            {
               actors[p.Id] = pieces = new List<(DrawBatch batch, int index)>();
+            }
 
             pieces.Add((draw, j));
           }
@@ -264,13 +291,16 @@ namespace Assets.Code.Stronghold2.ModelRendering
           draw.Properties.SetVectorArray("_ActorPlayback", draw.Playback);
           draws.Add(draw);
         }
+      }
     }
 
     /// <summary>Reserve an ID pair for a runtime cart and its saw-log without colliding with preloaded actors.</summary>
     public int AllocateEquipmentPair()
     {
       while (actors.ContainsKey(nextRuntimeId) || actors.ContainsKey(nextRuntimeId ^ (1 << 30)))
+      {
         nextRuntimeId--;
+      }
 
       return nextRuntimeId--;
     }
@@ -282,25 +312,33 @@ namespace Assets.Code.Stronghold2.ModelRendering
       )
     {
       if (actors.ContainsKey(id))
+      {
         throw new ArgumentException("Actor ID is already registered.");
+      }
 
       if (!actors.TryGetValue(sourceId, out var source) || clonedActors.Contains(sourceId))
+      {
         throw new ArgumentException("A preloaded source actor is required.");
+      }
 
       var pieces = new List<(DrawBatch batch, int index)>();
       foreach (var piece in source)
       {
         var original = piece.batch;
         if (!clonePools.TryGetValue(original, out var pools))
+        {
           clonePools.Add(original, pools = new());
+        }
 
         DrawBatch draw = null;
         foreach (var pool in pools)
+        {
           if (pool.FreeSlots.Count > 0 || pool.RuntimeUsed < pool.Local.Length)
           {
             draw = pool;
             break;
           }
+        }
 
         if (draw == null)
         {
@@ -344,7 +382,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
     public bool RemoveClonedActor(int id)
     {
       if (!clonedActors.Remove(id))
+      {
         return false;
+      }
 
       foreach (var piece in actors[id])
       {
@@ -366,14 +406,18 @@ namespace Assets.Code.Stronghold2.ModelRendering
       )
     {
       if (!actors.TryGetValue(id, out var actor))
+      {
         return false;
+      }
 
       foreach (var piece in actor)
       {
         var draw = piece.batch;
         var part = draw.PartTransform;
         if (draw.SpinAxis.sqrMagnitude > 0 && motionDegrees != 0)
+        {
           part *= Matrix4x4.TRS(draw.SpinPivot, Quaternion.AngleAxis(motionDegrees, draw.SpinAxis), Vector3.one) * Matrix4x4.Translate(-draw.SpinPivot);
+        }
 
         draw.Local[piece.index] = Matrix4x4.TRS(position, rotation, scale * draw.AssetScale) * part;
       }
@@ -385,10 +429,14 @@ namespace Assets.Code.Stronghold2.ModelRendering
     public bool SetLivery(int id, S2MLivery value)
     {
       if (!actors.TryGetValue(id, out var pieces))
+      {
         return false;
+      }
 
       foreach (var piece in pieces)
+      {
         piece.batch.Livery[piece.index] = value.Data;
+      }
 
       return true;
     }
@@ -401,10 +449,14 @@ namespace Assets.Code.Stronghold2.ModelRendering
       )
     {
       if (float.IsNaN(time) || float.IsInfinity(time) || float.IsNaN(rate) || float.IsInfinity(rate))
+      {
         throw new ArgumentOutOfRangeException();
+      }
 
       if (!actors.TryGetValue(id, out var actor))
+      {
         return false;
+      }
 
       foreach (var piece in actor)
       {
@@ -418,10 +470,14 @@ namespace Assets.Code.Stronghold2.ModelRendering
     public bool HideActor(int id)
     {
       if (!actors.TryGetValue(id, out var pieces))
+      {
         return false;
+      }
 
       foreach (var piece in pieces)
+      {
         piece.batch.Visible[piece.index] = false;
+      }
 
       return true;
     }
@@ -455,16 +511,22 @@ namespace Assets.Code.Stronghold2.ModelRendering
       )
     {
       if (!actors.TryGetValue(id, out var pieces))
+      {
         return false;
+      }
 
       if (float.IsNaN(time) || float.IsInfinity(time) || float.IsNaN(rate) || float.IsInfinity(rate))
+      {
         throw new ArgumentOutOfRangeException();
+      }
 
       bool Matches(DrawBatch batch) => string.Equals(variant ? batch.Variant : batch.AnimationPath, selection, StringComparison.OrdinalIgnoreCase);
 
       bool found = pieces.Exists(p => Matches(p.batch));
       if (!found)
+      {
         return false;
+      }
 
       float frameClock = clock + (settings.Animate ? Clock?.DeltaTime ?? Time.deltaTime : 0);
       foreach (var piece in pieces)
@@ -472,7 +534,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
         bool active = Matches(piece.batch);
         piece.batch.Visible[piece.index] = active;
         if (!active)
+        {
           continue;
+        }
 
         piece.batch.Playback[piece.index] = piece.batch.HoldPose ? Vector4.zero : new Vector4(time - frameClock * rate, rate, loop ? 1 : 0, 0);
         piece.batch.PlaybackDirty = true;
@@ -484,25 +548,33 @@ namespace Assets.Code.Stronghold2.ModelRendering
     private void LateUpdate()
     {
       if (settings == null)
+      {
         return;
+      }
 
       if (settings.Animate)
+      {
         clock += Clock?.DeltaTime ?? Time.deltaTime;
+      }
 
       Matrix4x4 root = transform.localToWorldMatrix;
       foreach (var draw in draws)
       {
         int visible = 0;
         for (int i = 0; i < draw.Local.Length; i++)
+        {
           if (draw.Visible[i])
           {
             draw.World[visible] = root * draw.Local[i];
             draw.VisibleLivery[visible] = draw.Livery[i];
             draw.VisiblePlayback[visible++] = draw.Playback[i];
           }
+        }
 
         if (visible == 0)
+        {
           continue;
+        }
         // Visibility compaction changes the playback order as well as the matrix order.
         draw.Properties.SetVectorArray("_ActorPlayback", draw.VisiblePlayback);
         draw.Properties.SetVectorArray("_ActorLivery", draw.VisibleLivery);
@@ -513,9 +585,11 @@ namespace Assets.Code.Stronghold2.ModelRendering
           Mesh mesh = draw.Meshes[m];
           Material[] materials = draw.Materials[m];
           for (int s = 0; s < mesh.subMeshCount; s++)
+          {
             Graphics.DrawMeshInstanced(mesh, s, materials[s], draw.World, visible, draw.Properties,
               settings.CastShadows ? ShadowCastingMode.On : ShadowCastingMode.Off, settings.ReceiveShadows, gameObject.layer,
               null, LightProbeUsage.Off);
+          }
         }
       }
     }
@@ -555,9 +629,15 @@ namespace Assets.Code.Stronghold2.ModelRendering
     private static int AttachmentBone(IReadOnlyList<string> names, int point)
     {
       if (point >= 0 && point < AttachmentPoints.Length)
+      {
         for (int i = 0; i < names.Count; i++)
+        {
           if (string.Equals(names[i], AttachmentPoints[point], StringComparison.OrdinalIgnoreCase))
+          {
             return i;
+          }
+        }
+      }
 
       return 0;
     }

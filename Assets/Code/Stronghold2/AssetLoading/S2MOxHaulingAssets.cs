@@ -15,8 +15,12 @@ namespace Assets.Code.Stronghold2.AssetLoading
     {
       var result = new string[2, 9];
       for (int moving = 0; moving < 2; moving++)
+      {
         for (int n = 0; n <= 8; n++)
+        {
           result[moving, n] = (moving == 1 ? OxWalk : OxIdle) + (iron ? "-iron" : "") + (n == 0 ? "" : "-" + n);
+        }
+      }
 
       return result;
     }
@@ -30,6 +34,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
     public static IEnumerable<S2MActorOverride> Overrides()
     {
       foreach (var entry in new[] { (HandlerWalk, "WALK"), (HandlerIdle, "IDLE SCRATCH") })
+      {
         yield return new S2MActorOverride
         {
           ObjectType = entry.Item1,
@@ -38,20 +43,25 @@ namespace Assets.Code.Stronghold2.AssetLoading
           AnimationAction = entry.Item2,
           LocalEulerAngles = new Vector3(0, 180, 0)
         };
+      }
 
       foreach (bool iron in new[] { false, true })
+      {
         for (int moving = 0; moving < 2; moving++)
+        {
           for (int blocks = iron ? 1 : 0; blocks <= 8; blocks++)
           {
             // The animal definition's attachment point 1 is skeleton bone 1 (pelvis).
             // Both the sledge and its load are authored in that bone's coordinates.
             var attachments = new List<S2MActorAttachment> { new() { ModelPath = FramePath, BoneName = "Bip01 Pelvis" } };
             if (blocks > 0)
+            {
               attachments.Add(new S2MActorAttachment
               {
                 ModelPath = $"meshes/units/animals/oxen_{(iron ? "iron" : "stone")}_{blocks:00}.GR2",
                 BoneName = "Bip01 Pelvis"
               });
+            }
 
             string variant = OxVariant(moving == 1, blocks, iron ? Goods.Iron : Goods.Stone);
             yield return new S2MActorOverride
@@ -65,6 +75,8 @@ namespace Assets.Code.Stronghold2.AssetLoading
               TeamGroup = -1
             };
           }
+        }
+      }
     }
   }
 }

@@ -29,11 +29,14 @@ public static class FrontendAudioUnityValidation
   static FrontendAudioUnityValidation()
   {
     if (!SessionState.GetBool(Session, false))
+    {
       return;
+    }
 
     started = EditorApplication.timeSinceStartup;
     natural = SessionState.GetBool("FrontendAudioNatural", false);
     EditorApplication.update += Tick;
+
     Application.logMessageReceived += Log;
   }
 
@@ -53,10 +56,14 @@ public static class FrontendAudioUnityValidation
   {
     Directory.CreateDirectory(Output);
     if (Directory.Exists("Assets/Cache/Video"))
+    {
       throw new Exception("Start with no video cache.");
+    }
 
     if (File.Exists("Assets/External/ffmpeg-windows/bin/ffmpeg.exe"))
+    {
       throw new Exception("Remove converter from scratch project.");
+    }
 
     EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
     new GameObject("Main").AddComponent<Main>();
@@ -74,7 +81,9 @@ public static class FrontendAudioUnityValidation
   static void Check(bool ok, string message)
   {
     if (!ok)
+    {
       throw new Exception(message);
+    }
   }
 
   static void Finish(bool ok, string message)
@@ -91,7 +100,9 @@ public static class FrontendAudioUnityValidation
     )
   {
     if (message.StartsWith("Embedded Bink playback failed:") || (!stack.Contains("UnityEditor.Search.") && (type == LogType.Error || type == LogType.Exception || type == LogType.Assert)))
+    {
       Finish(false, message + "\n" + stack);
+    }
   }
 
   static void Skip(VisualElement intro)
@@ -111,7 +122,9 @@ public static class FrontendAudioUnityValidation
     Check(!videoWorker.IsAlive, "Video worker leaked.");
     var audio = Field(surface, "audio");
     if (audio == null)
+    {
       return;
+    }
 
     var audioWorker = (System.Threading.Thread)Field(Field(audio, "decoder"), "worker");
     Check(!audioWorker.IsAlive, "Audio worker leaked.");
@@ -135,13 +148,17 @@ public static class FrontendAudioUnityValidation
     double playback = (double)Property(audio, "PlaybackSeconds");
     double video = (double)Field(surface, "lastSeconds");
     if (playback > 1)
+    {
       Check(video <= playback + .05 && video > playback - .3, "Video drifted from audio DSP clock.");
+    }
   }
 
   static void Tick()
   {
     if (!EditorApplication.isPlaying)
+    {
       return;
+    }
 
     if (EditorApplication.timeSinceStartup - started > (natural ? 240 : 120))
     {
@@ -180,7 +197,9 @@ public static class FrontendAudioUnityValidation
         Check(logoOutput > 1e-4, "Logo had no PCM at Unity AudioSource output.");
         Released(logo);
         if (active == null || root.Q<Image>("intro-video").image == null)
+        {
           return;
+        }
 
         movie = active;
         stage = 2;
@@ -204,11 +223,15 @@ public static class FrontendAudioUnityValidation
 
         Probe(movie, ref movieOutput);
         if (natural)
+        {
           return;
+        }
 
         double playback = (double)Property(Field(movie, "audio"), "PlaybackSeconds");
         if (playback < 3 || movieOutput < 1e-4)
+        {
           return;
+        }
 
         Skip(root.Q("intro-screen"));
         frame = Time.frameCount;
@@ -228,12 +251,15 @@ public static class FrontendAudioUnityValidation
         var background = Field(menu, "background");
         var idle = Field(menu, "idle");
         if ((int)Property(background, "CompletedLoops") < 2 || (int)Property(idle, "CompletedLoops") < 2)
+        {
           return;
+        }
 
         Check(Field(menu, "opening") == null, "Curtain handoff failed.");
         var curtain = (Texture2D)root.Q<Image>("curtain-idle").image;
         Check(curtain.width == 381 && curtain.GetPixels32().Any(p => p.a == 0) && curtain.GetPixels32().Any(p => p.a > 0 && p.a < 255), "Curtain alpha or width lost.");
         menuPlayback = new[] { Field(menu, "background"), Field(menu, "idle") };
+
         controller.enabled = false;
         frame = Time.frameCount;
         stage = 5;

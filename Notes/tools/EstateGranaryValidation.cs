@@ -17,7 +17,9 @@ public static class EstateGranaryValidation
   static void Check(bool value, string message)
   {
     if (!value)
+    {
       throw new Exception(message);
+    }
   }
 
   static void Set(
@@ -33,7 +35,9 @@ public static class EstateGranaryValidation
     public void Show()
     {
       if (Fail)
+      {
         throw new Exception("controlled presentation failure");
+      }
 
       Shown = true;
     }
@@ -82,16 +86,22 @@ public static class EstateGranaryValidation
       var stock = Building(2, "StockPile", 24, 35, 7, 5);
       var buildings = new List<BuildingPlacement> { flag, stock };
       if (occupied)
+      {
         buildings.Add(Building(3, "Granary", 40, 40, 3));
+      }
 
       Set(Map, "BuildingPlacements", buildings.AsReadOnly());
       World.Add(new AiTerritory(2, kind, AiController.Autonomous, new AiFaction("test", 1), constructionPolicy: policy));
       foreach (var b in buildings)
+      {
         World.UpsertBuilding(new AiBuilding(b.Id, 2, b.Type));
+      }
 
       Inventory.Register(2, 2, StorageKind.Stockpile);
       if (occupied)
+      {
         Inventory.Register(3, 2, StorageKind.Granary);
+      }
 
       Nav = new NavigationGrid(256, 256, 4, Enumerable.Repeat(!blocked, 256 * 256).ToArray(), new float[256 * 256], .4f);
       var initial = buildings.Select(b => new LaborBuilding(b.Id, 2, Array.Empty<LaborJob>())).ToArray();
@@ -106,7 +116,9 @@ public static class EstateGranaryValidation
       {
         Clock.Advance(.1);
         if (commit)
+        {
           Build.CommitPending(Clock.Now);
+        }
       }
     }
 
@@ -147,6 +159,7 @@ public static class EstateGranaryValidation
       using (var f = new Fixture(budget: 1))
       {
         var view = new Prepared();
+
         f.Build.PreparePresentation = _ => view;
         for (int i = 0; i < 120; i++)
         {
@@ -169,11 +182,13 @@ public static class EstateGranaryValidation
         Check(f.Build.CompletedCount == 1, "Repeated economy tick duplicated granary");
       }
       foreach (var policy in new[] { AiConstructionPolicy.Unknown, AiConstructionPolicy.UseMapBuildings })
+      {
         using (var f = new Fixture(policy))
         {
           f.Tick();
           Check(f.Build.CompletedCount == 0 && f.Build.CandidateTests == 0, "Map policy ignored");
         }
+      }
 
       using (var f = new Fixture(occupied: true))
       {
@@ -234,6 +249,7 @@ public static class EstateGranaryValidation
       using (var f = new Fixture())
       {
         var view = new Prepared { Fail = true };
+
         f.Build.PreparePresentation = _ => view;
         f.Tick();
         Check(f.Build.CompletedCount == 0 && f.Map.BuildingPlacements.Count == 2 && f.Inventory.Buildings.Count == 1 && f.Labor.Buildings.Count == 2

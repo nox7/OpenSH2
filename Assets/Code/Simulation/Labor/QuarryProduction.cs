@@ -31,9 +31,12 @@ namespace Assets.Code.Simulation.Labor
       x = 0;
       z = 0;
       if (target == 0)
+      {
         return;
+      }
 
       for (; ; length++)
+      {
         for (int turn = 0; turn < 2; turn++)
         {
           for (int step = 0; step < length; step++)
@@ -53,20 +56,31 @@ namespace Assets.Code.Simulation.Labor
           dx = -dz;
           dz = previous;
         }
+      }
     }
 
     public void Validate()
     {
       if (GridColumns < 1 || GridRows < 1 || GridColumns % 2 == 0 || GridRows % 2 == 0)
+      {
         throw new ArgumentOutOfRangeException(nameof(QuarryStoneLayout));
+      }
 
       foreach (float f in new[] { OffsetX, OffsetY, OffsetZ })
+      {
         if (float.IsNaN(f) || float.IsInfinity(f))
+        {
           throw new ArgumentOutOfRangeException(nameof(QuarryStoneLayout));
+        }
+      }
 
       foreach (float f in new[] { BlockSpacing, LayerHeight })
+      {
         if (!(f > 0) || float.IsInfinity(f))
+        {
           throw new ArgumentOutOfRangeException(nameof(QuarryStoneLayout));
+        }
+      }
     }
   }
 
@@ -85,24 +99,34 @@ namespace Assets.Code.Simulation.Labor
     public void Validate()
     {
       if (MaximumStone < 1 || MaximumStone > 48)
+      {
         throw new ArgumentOutOfRangeException(nameof(QuarrySettings));
+      }
 
       StoneLayout ??= new QuarryStoneLayout();
       StoneLayout.Validate();
       if (!(CycleDurationSeconds > 0) || float.IsInfinity(CycleDurationSeconds))
+      {
         throw new ArgumentOutOfRangeException(nameof(CycleDurationSeconds));
+      }
 
       if (!(InitialLoadingSeconds > 0 && InitialLoadingSeconds < CycleDurationSeconds))
+      {
         throw new ArgumentOutOfRangeException(nameof(InitialLoadingSeconds));
+      }
 
       if (RockStageFractions == null || RockStageFractions.Length != 4)
+      {
         throw new ArgumentException("Quarry requires four rock stage transitions.");
+      }
 
       float previous = 0;
       foreach (float fraction in RockStageFractions)
       {
         if (!(fraction > previous && fraction < 1))
+        {
           throw new ArgumentOutOfRangeException(nameof(RockStageFractions));
+        }
 
         previous = fraction;
       }
@@ -137,12 +161,16 @@ namespace Assets.Code.Simulation.Labor
       get
       {
         if (!IsWorking || WorkSeconds < BenchArrivalSeconds)
+        {
           return -1;
+        }
 
         double fraction = HammerPhase / CycleSeconds;
         int stage = 0;
         while (stage < Settings.RockStageFractions.Length && fraction >= Settings.RockStageFractions[stage])
+        {
           stage++;
+        }
 
         return stage;
       }
@@ -177,11 +205,17 @@ namespace Assets.Code.Simulation.Labor
     internal void Add(QuarryJob job)
     {
       if (job.SlotIndex < 0 || job.SlotIndex >= RequiredWorkers)
+      {
         throw new ArgumentOutOfRangeException(nameof(job.SlotIndex));
+      }
 
       foreach (var existing in jobs)
+      {
         if (existing.SlotIndex == job.SlotIndex || existing.BuildingId != job.BuildingId || existing.EstateId != job.EstateId)
+        {
           throw new ArgumentException("Quarry crew slots must be unique and belong to one building.");
+        }
+      }
 
       jobs.Add(job);
     }
@@ -193,11 +227,17 @@ namespace Assets.Code.Simulation.Labor
       get
       {
         if (jobs.Count != RequiredWorkers)
+        {
           return false;
+        }
 
         foreach (var j in jobs)
+        {
           if (!j.IsOccupied)
+          {
             return false;
+          }
+        }
 
         return true;
       }
@@ -211,12 +251,16 @@ namespace Assets.Code.Simulation.Labor
     internal void Stop()
     {
       if (running || WorkSeconds > 0)
+      {
         Revision++;
+      }
 
       running = false;
       WorkSeconds = 0;
       foreach (var job in jobs)
+      {
         job.PendingSeconds = 0;
+      }
     }
 
     public void CompleteWorkStep()
@@ -229,13 +273,19 @@ namespace Assets.Code.Simulation.Labor
 
       double seconds = double.PositiveInfinity;
       foreach (var job in jobs)
+      {
         seconds = Math.Min(seconds, job.PendingSeconds);
+      }
 
       foreach (var job in jobs)
+      {
         job.PendingSeconds = 0;
+      }
 
       if (IsFull || seconds <= 0)
+      {
         return;
+      }
 
       if (!running)
       {
@@ -251,14 +301,18 @@ namespace Assets.Code.Simulation.Labor
         double boundary = Math.Min(nextTransport, nextOutputSeconds);
         double nextHandoff = Math.Floor((WorkSeconds + 1e-7) / CycleSeconds) * CycleSeconds + BenchArrivalSeconds;
         if (nextHandoff <= WorkSeconds + 1e-7)
+        {
           nextHandoff += CycleSeconds;
+        }
 
         boundary = Math.Min(boundary, nextHandoff);
         double step = Math.Min(seconds, boundary - WorkSeconds);
         WorkSeconds += step;
         seconds -= step;
         if (WorkSeconds + 1e-7 < boundary)
+        {
           break;
+        }
 
         WorkSeconds = boundary;
         Revision++;
@@ -269,7 +323,9 @@ namespace Assets.Code.Simulation.Labor
           nextOutputSeconds += CycleSeconds;
           Changed?.Invoke(this);
           if (IsFull)
+          {
             running = false;
+          }
         }
       }
     }
@@ -279,7 +335,9 @@ namespace Assets.Code.Simulation.Labor
     public bool TryReserveHauler(int handler)
     {
       if (HaulerId.HasValue && HaulerId != handler)
+      {
         return false;
+      }
 
       HaulerId = handler;
       return true;
@@ -288,13 +346,17 @@ namespace Assets.Code.Simulation.Labor
     public void ReleaseHauler(int? handler)
     {
       if (HaulerId == handler)
+      {
         HaulerId = null;
+      }
     }
 
     public bool TryTakeStone(int count)
     {
       if (count <= 0 || count > StoredStone)
+      {
         return false;
+      }
 
       StoredStone -= count;
       Revision++;

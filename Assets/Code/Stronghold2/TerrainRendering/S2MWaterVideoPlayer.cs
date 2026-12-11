@@ -32,26 +32,36 @@ namespace Assets.Code.Stronghold2.TerrainRendering
     public void Initialize(IReadOnlyList<S2MWaterVideoBinding> sourceBindings)
     {
       if (sourceBindings == null)
+      {
         throw new ArgumentNullException(nameof(sourceBindings));
+      }
 
       ReleasePlayers();
       bindings = new S2MWaterVideoBinding[sourceBindings.Count];
       for (int i = 0; i < bindings.Length; i++)
+      {
         bindings[i] = sourceBindings[i];
+      }
 
       if (isActiveAndEnabled)
+      {
         StartPlayers();
+      }
     }
 
     private void StartPlayers()
     {
       if (bindings == null || players.Count != 0)
+      {
         return;
+      }
 
       try
       {
         foreach (var binding in bindings)
+        {
           players.Add(new BinkTexturePlayer(binding.VideoPath, binding.PlaybackSpeed));
+        }
       }
       catch
       {
@@ -68,7 +78,9 @@ namespace Assets.Code.Stronghold2.TerrainRendering
         // Preserve the old game-time water animation semantics, including pause and per-water speed.
         player.Tick(Time.deltaTime);
         if (bindings[i].Material != null && player.Texture != null)
+        {
           bindings[i].Material.SetTexture("_SurfaceTexture", player.Texture);
+        }
       }
     }
 
@@ -78,7 +90,9 @@ namespace Assets.Code.Stronghold2.TerrainRendering
       {
         var player = players[i];
         if (bindings[i].Material != null && bindings[i].Material.GetTexture("_SurfaceTexture") == player.Texture)
+        {
           bindings[i].Material.SetTexture("_SurfaceTexture", Texture2D.blackTexture);
+        }
 
         player.Dispose();
       }

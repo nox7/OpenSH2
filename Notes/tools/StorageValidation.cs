@@ -15,7 +15,9 @@ public static class StorageValidation
   static void Check(bool value, string text)
   {
     if (!value)
+    {
       throw new Exception(text);
+    }
   }
 
   public static void Run()
@@ -44,7 +46,9 @@ public static class StorageValidation
     Check(catalog.All.Count == 29 && (int)Goods.Eels == 13 && (int)Goods.Bows == 29, "GoodsList indices or unknown filtering changed");
     Check(catalog[Goods.Vegetables].Storage == StorageKind.Pantry && catalog[Goods.Cheese].Storage == StorageKind.Granary && catalog[Goods.LeatherArmor].Storage == StorageKind.Armory, "Goods storage classification failed");
     foreach (var g in catalog.All.Where(g => g.Storage == StorageKind.Stockpile))
+    {
       Check(g.PalletCapacity > 0, "Missing pallet limit");
+    }
 
     Check(catalog[Goods.Wood].PalletCapacity == 36 && catalog[Goods.Stone].PalletCapacity == 96, "Native pallet capacities changed");
     bool invalid = false;
@@ -95,7 +99,9 @@ public static class StorageValidation
     }
 
     for (int e = 10; e < 14; e++)
+    {
       Check(inventory.Amount(e, Goods.Wood) == 4000, "Estate totals failed at scale");
+    }
 
     Deliveries();
     File.WriteAllText(Output + "/core-pass.txt", "PASS: 29 goods; exact storage responsibilities; atomic capacity/mixing/withdrawal/transfer; cached estate totals across 1000 stores; incremental competing arrivals and partial-cargo retry; automatic cycles and exactly-once plank commits.");

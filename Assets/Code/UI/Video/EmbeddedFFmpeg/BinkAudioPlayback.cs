@@ -23,13 +23,16 @@ namespace Assets.Code.UI.Video.EmbeddedFFmpeg
     public BinkAudioPlayback(Transform parent, string path)
     {
       this.parent = parent;
+
       decoder = new BinkAudioDecoder(path);
     }
 
     public void Start()
     {
       if (started || !HasAudio)
+      {
         return;
+      }
 
       host = new GameObject("Bink streaming audio");
       host.transform.SetParent(parent, false);
@@ -51,7 +54,9 @@ namespace Assets.Code.UI.Video.EmbeddedFFmpeg
     public void Dispose()
     {
       if (disposed)
+      {
         return;
+      }
 
       disposed = true;
 
@@ -63,10 +68,14 @@ namespace Assets.Code.UI.Video.EmbeddedFFmpeg
 
       decoder.Dispose();
       if (clip != null)
+      {
         UnityEngine.Object.Destroy(clip);
+      }
 
       if (host != null)
+      {
         UnityEngine.Object.Destroy(host);
+      }
     }
   }
 }

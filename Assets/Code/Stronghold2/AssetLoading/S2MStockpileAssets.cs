@@ -66,14 +66,19 @@ namespace Assets.Code.Stronghold2.AssetLoading
       Visual(Goods.Wool, "woolsack_1", 2, 2);
       Visual(Goods.Cloth, "cloth_1", 5, 5);
       if (settings?.Overrides != null)
+      {
         foreach (var visual in settings.Overrides)
         {
           if (visual == null)
+          {
             continue;
+          }
 
           if (!result.Visuals.ContainsKey(visual.Goods) || visual.Columns < 1 || visual.Rows < 1 || !(visual.Scale > 0) || float.IsInfinity(visual.Scale)
                     || string.IsNullOrWhiteSpace(visual.ModelPath))
+          {
             throw new ArgumentException("Invalid stockpile visual override.");
+          }
 
           result.Visuals[visual.Goods] = new StockpileGoodsVisual
           {
@@ -85,14 +90,19 @@ namespace Assets.Code.Stronghold2.AssetLoading
           };
           result.Custom.Add(visual.Goods);
         }
+      }
 
       foreach (var visual in result.Visuals.Values)
+      {
         paths.Add(visual.ModelPath);
+      }
 
       void Series(string stem, int count)
       {
         for (int i = 1; i <= count; i++)
+        {
           paths.Add(Folder + stem + i + ".GR2");
+        }
       }
 
       Series("wood_", 5);
@@ -103,7 +113,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
       foreach (var pair in Granny2AssetConverter.LoadOrConvertMany(install, paths, converter))
       {
         if (pair.Value.Error != null)
+        {
           throw new InvalidOperationException("Stockpile asset " + pair.Key, pair.Value.Error);
+        }
 
         result.Models.Add(pair.Key, pair.Value.Model);
       }

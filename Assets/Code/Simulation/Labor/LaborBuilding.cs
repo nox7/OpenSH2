@@ -18,8 +18,12 @@ namespace Assets.Code.Simulation.Labor
       {
         int n = 0;
         for (int i = 0; i < Jobs.Count; i++)
+        {
           if (Jobs[i].WorkerId.HasValue)
+          {
             n++;
+          }
+        }
 
         return n;
       }
@@ -31,8 +35,12 @@ namespace Assets.Code.Simulation.Labor
       {
         int n = 0;
         for (int i = 0; i < Jobs.Count; i++)
+        {
           if (Jobs[i].IsOccupied)
+          {
             n++;
+          }
+        }
 
         return n;
       }
@@ -55,7 +63,9 @@ namespace Assets.Code.Simulation.Labor
       foreach (var job in slots)
       {
         if (job.BuildingId != id || job.EstateId != estate)
+        {
           throw new ArgumentException("Worker slot belongs to another building.");
+        }
 
         job.Building = this;
       }

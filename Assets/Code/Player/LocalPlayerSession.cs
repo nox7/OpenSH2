@@ -39,10 +39,13 @@ namespace Assets.Code.Player
       var root = new GameObject("Local Player Camera");
       Camera = root.AddComponent<Camera>();
       if (previous != null)
+      {
         Camera.CopyFrom(previous);
+      }
 
       Camera.targetTexture = null;
       Camera.rect = new Rect(0, 0, 1, 1);
+
       root.tag = "MainCamera";
       root.AddComponent<AudioListener>();
       Controls = root.AddComponent<PlayerCameraController>();
@@ -57,7 +60,9 @@ namespace Assets.Code.Player
       }
 
       if (previous != null)
+      {
         previous.enabled = false;
+      }
     }
 
     public void Dispose()
@@ -69,10 +74,14 @@ namespace Assets.Code.Player
       }
 
       if (previous != null)
+      {
         previous.enabled = previousEnabled;
+      }
 
       if (previousListener != null)
+      {
         previousListener.enabled = previousListenerEnabled;
+      }
     }
   }
 }

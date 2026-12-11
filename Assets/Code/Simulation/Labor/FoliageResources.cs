@@ -36,7 +36,9 @@ namespace Assets.Code.Simulation.Labor
     {
       if (id < 0 || !(radius > 0) || float.IsInfinity(radius) || float.IsNaN(position.X) || float.IsNaN(position.Z)
         || float.IsInfinity(position.X) || float.IsInfinity(position.Z))
+      {
         throw new ArgumentOutOfRangeException(nameof(id));
+      }
 
       Id = id;
       Position = position;
@@ -79,14 +81,20 @@ namespace Assets.Code.Simulation.Labor
       Walking = navigation;
       var ids = new HashSet<int>();
       foreach (var tree in resources)
+      {
         if (tree == null || !ids.Add(tree.Id))
+        {
           throw new ArgumentException("Duplicate or missing foliage resource.", nameof(resources));
+        }
+      }
 
       foreach (var tree in resources)
       {
         var key = Bucket(tree.Position);
         if (!buckets.TryGetValue(key, out var list))
+        {
           buckets[key] = list = new List<FoliageResource>();
+        }
 
         list.Add(tree);
         Walking.SetObstacle((1L << 32) + tree.Id, tree.Position, tree.Radius, true);
@@ -124,13 +132,17 @@ namespace Assets.Code.Simulation.Labor
       public void Step()
       {
         if (Complete)
+        {
           return;
+        }
 
         if (current != null && cursor < current.Count)
         {
           var tree = current[cursor++];
           if (tree.Bush != bushes || tree.State != FoliageState.Available && tree.State != FoliageState.Reserved)
+          {
             return;
+          }
 
           double dx = tree.Position.X - origin.X, dz = tree.Position.Z - origin.Z, d = dx * dx + dz * dz;
 
@@ -203,7 +215,9 @@ namespace Assets.Code.Simulation.Labor
           double edge = Math.Min(Math.Min(origin.X - (cx - ring) * BucketSize, (cx + ring + 1) * BucketSize - origin.X),
                       Math.Min(origin.Z - (cz - ring) * BucketSize, (cz + ring + 1) * BucketSize - origin.Z));
           if (Result != null && edge * edge > distance)
+          {
             yield break;
+          }
         }
       }
 
@@ -230,10 +244,14 @@ namespace Assets.Code.Simulation.Labor
     {
       route = null;
       if (!Carts.TryNearest(origin, 2, out var start) || !Carts.TryNearest(homeOrigin, 2, out var home))
+      {
         return false;
+      }
 
       if (assignments.TryGetValue(worker, out var assigned))
+      {
         return assigned.ReservedBy == worker && assigned.State != FoliageState.Removed && TryPlan(assigned, start, home, out route);
+      }
 
       candidates.Clear();
       float width = Carts.Width / (float)Carts.Resolution, height = Carts.Height / (float)Carts.Resolution;
@@ -242,17 +260,27 @@ namespace Assets.Code.Simulation.Labor
       var min = Bucket(new MapPoint(origin.X - radius, origin.Z - radius));
       var max = Bucket(new MapPoint(origin.X + radius, origin.Z + radius));
       for (int z = Math.Max(0, min.Item2); z <= Math.Min((int)(height / BucketSize), max.Item2); z++)
+      {
         for (int x = Math.Max(0, min.Item1); x <= Math.Min((int)(width / BucketSize), max.Item1); x++)
+        {
           if (buckets.TryGetValue((x, z), out var list))
+          {
             foreach (var tree in list)
             {
               if (tree.State != FoliageState.Available && !(tree.State == FoliageState.LogPile && !tree.ReservedBy.HasValue))
+              {
                 continue;
+              }
 
               float d = MapPoint.Distance(origin, tree.Position);
               if (d <= radius)
+              {
                 candidates.Add((d, tree));
+              }
             }
+          }
+        }
+      }
 
       candidates.Sort((a, b) =>
       {
@@ -263,13 +291,19 @@ namespace Assets.Code.Simulation.Labor
       {
         var tree = candidate.resource;
         if (!TryPlan(tree, start, home, out route))
+        {
           continue;
+        }
 
         if (tree.State != FoliageState.Available && !(tree.State == FoliageState.LogPile && !tree.ReservedBy.HasValue))
+        {
           continue;
+        }
 
         if (tree.State == FoliageState.Available)
+        {
           tree.State = FoliageState.Reserved;
+        }
 
         tree.ReservedBy = worker;
         assignments[worker] = tree;
@@ -296,22 +330,30 @@ namespace Assets.Code.Simulation.Labor
         float parkingDistance = Math.Max(settings.CartParkingDistance * settings.UnitScale, tree.Radius + 5 * settings.UnitScale);
         var wanted = new MapPoint(tree.Position.X + x * parkingDistance, tree.Position.Z + z * parkingDistance);
         if (!Carts.TryNearest(wanted, .75f, out var park) || !Carts.CanReach(start, park) || !Carts.CanReach(park, home))
+        {
           continue;
+        }
 
         float reach = Math.Max(settings.ChopDistance * settings.UnitScale, tree.Radius + .4f * settings.UnitScale);
         var stand = new MapPoint(tree.Position.X + x * reach, tree.Position.Z + z * reach);
         if (!Walking.TryNearest(stand, .4f, out var chop) || MapPoint.Distance(chop, tree.Position) > reach + .65f)
+        {
           continue;
+        }
 
         var side = new MapPoint(park.X + z * settings.DismountDistance * settings.UnitScale, park.Z - x * settings.DismountDistance * settings.UnitScale);
         if (!Walking.TryNearest(side, .4f, out var dismount) || !Walking.CanTravel(park, dismount) || !Walking.CanReach(dismount, chop))
+        {
           continue;
+        }
 
         IReadOnlyList<MapPoint> drive = null, walk = null, back = null;
         // Exact connectivity above establishes a viable site. Live movement requests each leg through the shared queue.
         if (Carts.PathRequests == null && (!Carts.TryFindPath(start, park, out drive) || !Walking.TryFindPath(dismount, chop, out walk)
           || !Carts.TryFindPath(park, home, out back)))
+        {
           continue;
+        }
 
         route = new WoodcuttingRoute
         {
@@ -334,11 +376,15 @@ namespace Assets.Code.Simulation.Labor
     public bool Release(FoliageResource tree, int worker)
     {
       if (tree.ReservedBy != worker || (tree.State != FoliageState.Reserved && tree.State != FoliageState.LogPile))
+      {
         return false;
+      }
 
       tree.ReservedBy = null;
       if (tree.State == FoliageState.Reserved)
+      {
         tree.State = FoliageState.Available;
+      }
 
       assignments.Remove(worker);
       Changed?.Invoke(tree);
@@ -367,7 +413,9 @@ namespace Assets.Code.Simulation.Labor
       Require(tree, worker, FoliageState.Falling);
       tree.FallProgress = Math.Min(1, Math.Max(0, progress));
       if (tree.FallProgress >= 1)
+      {
         tree.State = FoliageState.Down;
+      }
     }
 
     public void Remove(FoliageResource tree, int worker)
@@ -408,13 +456,19 @@ namespace Assets.Code.Simulation.Labor
     public void ReleaseWorker(int worker)
     {
       if (!assignments.TryGetValue(worker, out var tree))
+      {
         return;
+      }
 
       if (tree.State == FoliageState.Falling)
+      {
         Fall(tree, worker, 1);
+      }
 
       if (tree.State == FoliageState.Down)
+      {
         CreateLogPile(tree, worker);
+      }
 
       Release(tree, worker);
     }
@@ -426,7 +480,9 @@ namespace Assets.Code.Simulation.Labor
       )
     {
       if (tree.State != state || tree.ReservedBy != worker)
+      {
         throw new InvalidOperationException("Foliage is not owned by this harvest operation.");
+      }
     }
 
     private static (int, int) Bucket(MapPoint p) => ((int)Math.Floor(p.X / BucketSize), (int)Math.Floor(p.Z / BucketSize));

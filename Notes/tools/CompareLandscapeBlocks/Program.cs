@@ -32,7 +32,9 @@ static LandscapeBlocks ReadLandscape(string path)
   {
     int id = ReadInt32(data, ref offset);
     if (id == EndOfSegmentMarker)
+    {
       break;
+    }
 
     int typeIndex = ReadInt32(data, ref offset);
 
@@ -49,7 +51,9 @@ static LandscapeBlocks ReadLandscape(string path)
       int optionalFieldOffset = offset;
       int optionalField = ReadInt32(data, ref offset);
       if (optionalField == ObjectTrailerMarker)
+      {
         offset = optionalFieldOffset;
+      }
     }
     else if (parentTypeIndex != 0 && !types.ContainsKey(parentTypeIndex))
     {
@@ -58,14 +62,20 @@ static LandscapeBlocks ReadLandscape(string path)
 
     int payloadStart = offset;
     while (offset + sizeof(int) <= data.Length && ReadInt32At(data, offset) != ObjectTrailerMarker)
+    {
       offset++;
+    }
 
     if (offset + sizeof(int) > data.Length)
+    {
       throw new InvalidDataException($"{path}: object {typeName} ({id}) has no trailer.");
+    }
 
     int payloadLength = offset - payloadStart;
     if (typeName == "Landscape")
+    {
       return ParseLandscape(data.AsSpan(payloadStart, payloadLength));
+    }
 
     offset += sizeof(int);
   }
@@ -78,7 +88,9 @@ static LandscapeBlocks ParseLandscape(ReadOnlySpan<byte> payload)
   byte[] bytes = payload.ToArray();
   int offset = bytes.Length >= 16 && ReadInt32At(bytes, 12) == 4 ? 12 : 0;
   if (ReadInt32(bytes, ref offset) != 4)
+  {
     throw new InvalidDataException("Landscape does not begin with tag 4.");
+  }
 
   _ = ReadInt32(bytes, ref offset); // logical map size
   _ = ReadInt32(bytes, ref offset); // unknown
@@ -91,7 +103,9 @@ static LandscapeBlocks ParseLandscape(ReadOnlySpan<byte> payload)
     int tag = ReadInt32(bytes, ref offset);
     int byteCount = ReadInt32(bytes, ref offset);
     if (byteCount < 0 || offset + byteCount > bytes.Length)
+    {
       throw new InvalidDataException($"Landscape tag {tag} has an invalid length.");
+    }
 
     blocks[tag] = bytes.AsSpan(offset, byteCount).ToArray();
     offset += byteCount;
@@ -125,7 +139,9 @@ static void Compare(
       .Where(index => oldData[index] != newData[index])
       .ToList();
     if (changes.Count == 0)
+    {
       continue;
+    }
 
     Console.WriteLine($"tag {tag}: {changes.Count} changed byte(s), {DescribeRanges(changes)}");
     foreach (int index in changes.Take(20))

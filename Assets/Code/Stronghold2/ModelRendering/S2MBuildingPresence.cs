@@ -17,13 +17,17 @@ namespace Assets.Code.Stronghold2.ModelRendering
       this.occupancy = occupancy;
       this.placement = placement;
       if (isActiveAndEnabled)
+      {
         OnEnable();
+      }
     }
 
     private void OnEnable()
     {
       if (occupancy != null && placement != null)
+      {
         occupancy.Track(placement, this);
+      }
     }
 
     private void OnDisable() => Release();
@@ -32,7 +36,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
     private void Release()
     {
       if (occupancy != null && placement != null)
+      {
         occupancy.Untrack(placement.Id, this);
+      }
     }
   }
 }

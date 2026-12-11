@@ -120,7 +120,9 @@ namespace Assets.Code.Simulation.Labor
     public void SetClipDurations(float fell, float chop)
     {
       if (!(fell > 0) || !(chop > 0) || float.IsInfinity(fell) || float.IsInfinity(chop))
+      {
         throw new ArgumentOutOfRangeException();
+      }
 
       FellClipSeconds = fell;
       ChopClipSeconds = chop;
@@ -129,7 +131,9 @@ namespace Assets.Code.Simulation.Labor
     public override void AdvanceWork(WorkerComponent worker, float seconds)
     {
       if (resources == null || Phase == WoodcuttingPhase.Returned || Phase == WoodcuttingPhase.AtStockpile)
+      {
         return;
+      }
 
       float remaining = seconds;
       // Every movement/timer consumes exactly its portion, including terminal steps in large simulation ticks.
@@ -144,7 +148,9 @@ namespace Assets.Code.Simulation.Labor
               retry -= wait;
               remaining -= wait;
               if (retry > 0 || remaining <= 0)
+              {
                 return;
+              }
             }
 
             if (!resources.TryReserveNearest(worker.ActorId, CartPosition, WorkPosition, out route))
@@ -159,21 +165,27 @@ namespace Assets.Code.Simulation.Labor
             break;
           case WoodcuttingPhase.DrivingOut:
             if (!Travel(worker, resources.Carts, ref remaining, true))
+            {
               return;
+            }
 
             worker.Movement.Place(route.Dismount, CartHeading);
             Begin(worker, WoodcuttingPhase.WalkingToTree, resources.Walking, route.WalkOut, route.Chop);
             break;
           case WoodcuttingPhase.WalkingToTree:
             if (!Travel(worker, resources.Walking, ref remaining, false))
+            {
               return;
+            }
 
             worker.Movement.Place(worker.Movement.Position, Heading(worker.Movement.Position, Target.Position));
             Change(Target.State == FoliageState.LogPile ? WoodcuttingPhase.Chopping : WoodcuttingPhase.Felling);
             break;
           case WoodcuttingPhase.Felling:
             if (!Wait(FellClipSeconds * settings.FellingCycles, ref remaining))
+            {
               return;
+            }
 
             resources.BeginFall(Target, worker.ActorId, Heading(worker.Movement.Position, Target.Position));
             Change(WoodcuttingPhase.Falling);
@@ -182,14 +194,18 @@ namespace Assets.Code.Simulation.Labor
             bool done = Wait(settings.FallSeconds, ref remaining);
             resources.Fall(Target, worker.ActorId, PhaseTime / settings.FallSeconds);
             if (!done)
+            {
               return;
+            }
 
             resources.CreateLogPile(Target, worker.ActorId);
             Change(WoodcuttingPhase.Chopping);
             break;
           case WoodcuttingPhase.Chopping:
             if (!Wait(ChopClipSeconds * settings.ChoppingCycles, ref remaining))
+            {
               return;
+            }
 
             resources.TakeLog(Target, worker.ActorId);
             CarryingLog = true;
@@ -197,7 +213,9 @@ namespace Assets.Code.Simulation.Labor
             break;
           case WoodcuttingPhase.WalkingToCart:
             if (!Travel(worker, resources.Walking, ref remaining, false))
+            {
               return;
+            }
 
             Loaded = CarryingLog;
             CarryingLog = false;
@@ -205,13 +223,17 @@ namespace Assets.Code.Simulation.Labor
             // Removing foliage may have opened a shorter return route. Never reuse a route blindly.
             IReadOnlyList<MapPoint> home = null;
             if (resources.Carts.PathRequests == null)
+            {
               resources.Carts.TryFindPath(CartPosition, route.Home, out home);
+            }
 
             Begin(worker, WoodcuttingPhase.Returning, resources.Carts, home, route.Home);
             break;
           case WoodcuttingPhase.Returning:
             if (!Travel(worker, resources.Carts, ref remaining, true))
+            {
               return;
+            }
 
             CartPosition = WorkPosition;
             CartHeading = WorkHeading;
@@ -229,7 +251,9 @@ namespace Assets.Code.Simulation.Labor
             break;
           case WoodcuttingPhase.Sawing:
             if (!Wait(settings.SawingSeconds, ref remaining))
+            {
               return;
+            }
 
             Loaded = true;
             RemainingPlanks = PlanksPerDelivery;
@@ -243,13 +267,17 @@ namespace Assets.Code.Simulation.Labor
               retry -= step;
               remaining -= step;
               if (retry > 0 || remaining <= 0)
+              {
                 return;
+              }
             }
 
             if (!TryDelivery(worker))
             {
               if (deliveryRequest == null)
+              {
                 retry = settings.RetrySeconds;
+              }
 
               return;
             }
@@ -257,7 +285,9 @@ namespace Assets.Code.Simulation.Labor
             break;
           case WoodcuttingPhase.Delivering:
             if (!Travel(worker, resources.Carts, ref remaining, true))
+            {
               return;
+            }
 
             if (inventory == null)
             {
@@ -279,14 +309,18 @@ namespace Assets.Code.Simulation.Labor
 
             double interval = inventory.DeliverySettings.IntervalSeconds;
             if (!(interval > 0) || double.IsInfinity(interval))
+            {
               throw new InvalidOperationException("Plank unload interval must be finite and positive.");
+            }
 
             float unloadStep = (float)Math.Min(remaining, Math.Max(0, interval - unloadProgress));
             remaining -= unloadStep;
             PhaseTime += unloadStep;
             unloadProgress += unloadStep;
             if (unloadProgress + interval * 1e-6 < interval)
+            {
               return;
+            }
 
             if (!inventory.TryDeposit(StockpileId.Value, EstateId, Goods.Wood, 1))
             {
@@ -315,7 +349,9 @@ namespace Assets.Code.Simulation.Labor
         }
 
         if (remaining <= 0)
+        {
           return;
+        }
       }
     }
     /// <summary>
@@ -324,7 +360,9 @@ namespace Assets.Code.Simulation.Labor
     private bool TryDelivery(WorkerComponent worker)
     {
       if (!resources.Carts.TryNearest(CartPosition, 2, out var start))
+      {
         return false;
+      }
 
       if (stockpileLocator != null)
       {
@@ -335,18 +373,24 @@ namespace Assets.Code.Simulation.Labor
         {
           deliveryRequest ??= stockpileLocator.RequestNearest(EstateId, Goods.Wood, start);
           if (deliveryRequest.Status == PathRequestStatus.Pending)
+          {
             return false;
+          }
 
           var result = deliveryRequest;
           deliveryRequest = null;
           if (result.Status != PathRequestStatus.Succeeded || result.Revision != resources.Carts.Revision || !inventory.CanDeposit(result.TargetId, EstateId, Goods.Wood, 1))
+          {
             return false;
+          }
 
           store = result.TargetId;
           path = result.Path;
         }
         else if (!stockpileLocator.TryNearest(EstateId, Goods.Wood, start, out store, out path))
+        {
           return false;
+        }
 
         CartPosition = start;
         worker.Movement.Place(start, CartHeading);
@@ -362,23 +406,33 @@ namespace Assets.Code.Simulation.Labor
       foreach (var destination in stockpiles)
       {
         if (inventory != null && !inventory.CanDeposit(destination.BuildingId, EstateId, Goods.Wood, 1))
+        {
           continue;
+        }
 
         if (MapPoint.Distance(CartPosition, destination.Position) - 2 >= bestDistance)
+        {
           continue;
+        }
 
         if (!resources.Carts.TryNearest(destination.Position, 2, out var point)
                   || !visited.Add((point.X, point.Z))
                   || !resources.Carts.CanReach(start, point)
                   || !resources.Carts.TryFindPath(start, point, out var path))
+        {
           continue;
+        }
 
         float distance = 0;
         for (int i = 1; i < path.Count; i++)
+        {
           distance += MapPoint.Distance(path[i - 1], path[i]);
+        }
 
         if (distance >= bestDistance)
+        {
           continue;
+        }
 
         bestDistance = distance;
         best = path;
@@ -386,7 +440,9 @@ namespace Assets.Code.Simulation.Labor
       }
 
       if (best == null)
+      {
         return false;
+      }
 
       CartPosition = start;
       worker.Movement.Place(start, CartHeading);
@@ -399,7 +455,9 @@ namespace Assets.Code.Simulation.Labor
     {
       IReadOnlyList<MapPoint> walk = null;
       if (resources.Walking.PathRequests == null)
+      {
         resources.Walking.TryFindPath(worker.Movement.Position, route.Dismount, out walk);
+      }
 
       Begin(worker, WoodcuttingPhase.WalkingToCart, resources.Walking, walk, route.Dismount);
     }
@@ -416,7 +474,9 @@ namespace Assets.Code.Simulation.Labor
       goal = destination;
       navigationRevision = nav.Revision;
       if (path != null && path.Count > 0)
+      {
         worker.Movement.Follow(path);
+      }
       else
       {
         worker.Movement.Place(worker.Movement.Position, worker.Movement.Heading);
@@ -452,7 +512,9 @@ namespace Assets.Code.Simulation.Labor
 
           movementRequest ??= nav.PathRequests.Request(worker.Movement.Position, new[] { new PathTarget(0, goal) });
           if (movementRequest.Status == PathRequestStatus.Pending)
+          {
             return false;
+          }
 
           var result = movementRequest;
           movementRequest = null;
@@ -477,7 +539,9 @@ namespace Assets.Code.Simulation.Labor
         retry -= wait;
         remaining -= wait;
         if (retry > 0 || remaining <= 0)
+        {
           return false;
+        }
 
         if (!nav.TryFindPath(worker.Movement.Position, goal, out var path))
         {
@@ -552,7 +616,9 @@ namespace Assets.Code.Simulation.Labor
     public void CancelHarvest(WorkerComponent worker)
     {
       if (route == null || Phase == WoodcuttingPhase.Returned || Phase == WoodcuttingPhase.AtStockpile || cancelled)
+      {
         return;
+      }
 
       cancelled = true;
       resources.ReleaseWorker(worker.ActorId);
@@ -562,21 +628,29 @@ namespace Assets.Code.Simulation.Labor
         worker.Movement.Place(CartPosition, CartHeading);
         IReadOnlyList<MapPoint> path = null;
         if (resources.Carts.PathRequests == null)
+        {
           resources.Carts.TryFindPath(CartPosition, route.Home, out path);
+        }
 
         Begin(worker, WoodcuttingPhase.Returning, resources.Carts, path, route.Home);
       }
       else
+      {
         BeginReturnWalk(worker);
+      }
     }
     /// <summary>Legacy integration hook; storage-backed jobs restart automatically after timed unloading.</summary>
     public bool ResumeAfterUnloading(WorkerComponent worker)
     {
       if (inventory != null && RemainingPlanks > 0)
+      {
         return false;
+      }
 
       if (worker.Job != this || (Phase != WoodcuttingPhase.Returned && Phase != WoodcuttingPhase.AtStockpile && Phase != WoodcuttingPhase.WaitingForStockpile) || cancelled)
+      {
         return false;
+      }
 
       Loaded = false;
       RemainingPlanks = 0;

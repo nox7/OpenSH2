@@ -30,7 +30,9 @@ namespace Assets.Code.Lighting
       {
         timeOfDay = Mathf.Repeat(value, 24f);
         if (isActiveAndEnabled)
+        {
           Apply();
+        }
       }
     }
 
@@ -68,15 +70,21 @@ namespace Assets.Code.Lighting
       previousAmbientEquator = RenderSettings.ambientEquatorColor;
       previousAmbientGround = RenderSettings.ambientGroundColor;
       if (sun == null)
+      {
         sun = RenderSettings.sun;
+      }
 
       if (sun == null)
+      {
         foreach (Light candidate in FindObjectsByType<Light>())
+        {
           if (candidate.type == LightType.Directional && candidate.isActiveAndEnabled)
           {
             sun = candidate;
             break;
           }
+        }
+      }
 
       if (sun == null)
       {
@@ -92,9 +100,13 @@ namespace Assets.Code.Lighting
       previousShadows = sun.shadows;
       Shader shader = Resources.Load<Shader>("OpenSH2Sky");
       if (shader != null)
+      {
         sky = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
+      }
       else
+      {
         Debug.LogError("OpenSH2 sky shader is missing from Lighting/Resources.", this);
+      }
 
       Apply();
     }
@@ -102,10 +114,14 @@ namespace Assets.Code.Lighting
     private void Update()
     {
       if (Active != this)
+      {
         return;
+      }
 
       if (Application.isPlaying && advanceTime)
+      {
         timeOfDay = Mathf.Repeat(timeOfDay + (Game.GetInstance()?.Simulation.DeltaTime ?? Time.deltaTime) * 24f / Mathf.Max(1f, dayLengthSeconds), 24f);
+      }
 
       Apply();
     }
@@ -113,7 +129,9 @@ namespace Assets.Code.Lighting
     public void Apply()
     {
       if (Active != this || sun == null || Settings == null)
+      {
         return;
+      }
 
       AtmosphereSettings s = Settings;
       float t = Mathf.Repeat(timeOfDay, 24f) / 24f;
@@ -139,7 +157,9 @@ namespace Assets.Code.Lighting
       RenderSettings.ambientEquatorColor = Color.Lerp(ambient, s.SunsetColor * s.AmbientIntensity, sunset * 0.25f);
       RenderSettings.ambientGroundColor = ambient * 0.35f;
       if (sky == null)
+      {
         return;
+      }
 
       sky.SetColor("_Zenith", s.ZenithColor.Evaluate(daylight).linear);
       sky.SetColor("_Horizon", s.HorizonColor.Evaluate(daylight).linear);
@@ -154,7 +174,9 @@ namespace Assets.Code.Lighting
     private void OnDisable()
     {
       if (Active != this)
+      {
         return;
+      }
 
       Active = null;
       Shader.SetGlobalVector("_OpenSH2FogParams", Vector4.zero);
@@ -191,9 +213,13 @@ namespace Assets.Code.Lighting
     private static void Release(Object obj)
     {
       if (Application.isPlaying)
+      {
         Destroy(obj);
+      }
       else
+      {
         DestroyImmediate(obj);
+      }
     }
   }
 }

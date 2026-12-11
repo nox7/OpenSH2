@@ -14,7 +14,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
       )
     {
       if (motion.Bones * 4 > SystemInfo.maxTextureSize || motion.Frames > SystemInfo.maxTextureSize)
+      {
         throw new NotSupportedException("Animation exceeds GPU texture limits; reduce the sampling rate.");
+      }
 
       var texture = new Texture2D(motion.Bones * 4, motion.Frames, TextureFormat.RGBAFloat, false, true)
       {
@@ -37,7 +39,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
       )
     {
       if (mesh.vertexCount != indices.Length || indices.Length != weights.Length)
+      {
         throw new InvalidOperationException("Animation mesh/skin mismatch.");
+      }
 
       mesh.SetUVs(1, new List<Vector4>(indices));
       mesh.SetUVs(2, new List<Vector4>(weights));
@@ -67,6 +71,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
       var bounds = new Bounds();
       bool initialized = false;
       for (int frame = 0; frame < motion.Frames; frame++)
+      {
         for (int v = 0; v < vertices.Length; v++)
         {
           Vector3 p = new Vector3(vertices[v].x, vertices[v].z, vertices[v].y) / unitScale, posed = Vector3.zero;
@@ -74,7 +79,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
           {
             float weight = weights[v][w];
             if (weight == 0)
+            {
               continue;
+            }
 
             int b = (frame * motion.Bones + (int)indices[v][w]) * 16;
             float[] a = motion.Matrices;
@@ -91,8 +98,11 @@ namespace Assets.Code.Stronghold2.ModelRendering
             initialized = true;
           }
           else
+          {
             bounds.Encapsulate(posed);
+          }
         }
+      }
 
       bounds.Expand(.05f);
       return bounds;

@@ -16,12 +16,16 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
         // Concrete sections can reuse a type registered in the outer object header.
         types[obj.TypeIndex] = obj.Type;
         if (!(obj is RawS2Object raw))
+        {
           continue;
+        }
 
         byte[] b = raw.Payload;
         // Entity field 0 is a packed 59-byte record, distinct from Building.
         if (b.Length < 67 || I(b, 0) != 0 || I(b, 4) != 59)
+        {
           continue;
+        }
 
         var actor = new ActorPlacement
         {
@@ -50,7 +54,9 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
             int type = I(b, p);
             p += 4;
             if (p > b.Length - 4)
+            {
               break;
+            }
 
             int n = I(b, p);
 
@@ -61,10 +67,14 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
               p += 4 + n;
             }
             else if (!types.TryGetValue(type, out section))
+            {
               break;
+            }
 
             if (p > b.Length - 8)
+            {
               break;
+            }
 
             field = I(b, p);
             p += 4;
@@ -73,7 +83,9 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
           int length = I(b, p);
           p += 4;
           if (length < 0 || length > b.Length - p)
+          {
             break;
+          }
 
           if (section == "Entity" && field == 10000 && length >= 25)
           {
@@ -90,7 +102,9 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
           }
 
           if (section == "S2Actor" && field == 0 && length >= 29)
+          {
             actor.SavedLivery = I(b, p + 25);
+          }
 
           if (obj.Type == "Knight" && section == "Knight" && field == 0 && length == 11)
           {
@@ -129,7 +143,9 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
 
         if (hasActor && Finite(actor.RawX) && Finite(actor.RawY) && Finite(actor.RawZ)
                   && Finite(actor.HeadingDegrees) && Finite(actor.AnimationTime) && Finite(actor.AnimationRate))
+        {
           result.Add(actor);
+        }
       }
 
       ReadWalkingClasses(objects, result);
@@ -141,7 +157,9 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
       foreach (var obj in objects)
       {
         if (obj.Type != "ContextLayer" || !(obj is RawS2Object raw))
+        {
           continue;
+        }
 
         byte[] b = raw.Payload;
         int p = 0;
@@ -155,14 +173,20 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
             int type = I(b, p);
             p += 4;
             if (type != obj.TypeIndex || p > b.Length - 8)
+            {
               break;
+            }
 
             int n = I(b, p);
             if (n > 0 && n <= 64 && p + 4 + n <= b.Length && IsName(b, p + 4, n))
+            {
               p += 4 + n;
+            }
 
             if (p > b.Length - 8)
+            {
               break;
+            }
 
             field = I(b, p);
             p += 4;
@@ -171,7 +195,9 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
           int length = I(b, p);
           p += 4;
           if (length < 0 || length > b.Length - p)
+          {
             break;
+          }
           // Three counted grids of packed class pairs, with a stride independent
           // of playable terrain cropping. Read only the actors' occupied tiles.
           if (field >= 0 && field <= 3 && length >= 12 && (length - 12) % 6 == 0)
@@ -183,8 +209,12 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
                           && I(b, p + stride) == count && I(b, p + stride * 2) == count)
             {
               foreach (var actor in actors)
+              {
                 if (actor.NavigationLayer < 3 && actor.TileX >= 0 && actor.TileX < side && actor.TileZ >= 0 && actor.TileZ < side)
+                {
                   actor.SavedWalkingClass = b[p + stride * actor.NavigationLayer + 4 + (actor.TileZ * side + actor.TileX) * 2];
+                }
+              }
 
               return;
             }
@@ -205,7 +235,9 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
       {
         byte c = b[p + i];
         if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_'))
+        {
           return false;
+        }
       }
 
       return true;

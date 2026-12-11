@@ -27,7 +27,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
       )
     {
       if (data.Wheat.Count == 0)
+      {
         return;
+      }
 
       var root = new GameObject("Wheat Patches");
       root.transform.SetParent(parent, false);
@@ -48,10 +50,14 @@ namespace Assets.Code.Stronghold2.ModelRendering
           float x = (p.RawX + p.WheatOffsets[i]) / 1024f;
           float z = (p.RawZ + p.WheatOffsets[i + 4]) / 1024f;
           if (settings.FlipX)
+          {
             x = data.Map.MapSize - x;
+          }
 
           if (settings.FlipZ)
+          {
             z = data.Map.MapSize - z;
+          }
 
           var anchor = new Vector3(x * settings.HorizontalCellSize, p.RawY * settings.HeightUnitScale, z * settings.HorizontalCellSize);
           // Crossed alpha cards retain the four saved stalk-cluster positions.
@@ -79,7 +85,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
       mesh.SetTriangles(indices, 0);
       var colours = new Color[vertices.Count];
       for (int i = 0; i < colours.Length; i++)
+      {
         colours[i] = Color.white;
+      }
 
       mesh.colors = colours;
       mesh.RecalculateNormals();

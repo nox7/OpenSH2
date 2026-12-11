@@ -38,10 +38,14 @@ namespace Assets.Code.Stronghold2.ModelRendering
     {
       cellSize = horizontalCellSize;
       if (models.Count == 0)
+      {
         return;
+      }
 
       if (models.Count != 6)
+      {
         throw new InvalidOperationException("Six original chopped-log models are required.");
+      }
 
       logTemplates = new GameObject[6];
       for (int i = 0; i < 6; i++)
@@ -66,12 +70,16 @@ namespace Assets.Code.Stronghold2.ModelRendering
     {
       if (!source.Enabled || (source.Kind != SceneryKind.Forest && source.Kind != SceneryKind.Shrubs)
         || Mathf.Abs(instance.localScale.x) < .0001f || Mathf.Abs(instance.localScale.y) < .0001f)
+      {
         return;
+      }
 
       this.flipX = flipX;
       this.flipZ = flipZ;
       if (source.ResourceId < 0)
+      {
         source.ResourceId = nextId++;
+      }
 
       entries.Add(source.ResourceId, new Entry
       {
@@ -86,7 +94,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
     public FoliageResources Initialize(NavigationGrid navigation, WoodcuttingSettings settings)
     {
       if (Resources != null)
+      {
         throw new InvalidOperationException("Foliage harvesting was already initialized.");
+      }
 
       properties = new MaterialPropertyBlock();
       pileScale = settings.LogPileScale * settings.UnitScale * cellSize;
@@ -97,6 +107,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
         float scale = Mathf.Clamp(pair.Value.MapScale, .05f, 8);
         var resource = new FoliageResource(pair.Key, new MapPoint(source.MapX, source.MapZ),
           (source.Kind == SceneryKind.Shrubs ? settings.BushRadius : settings.TreeTrunkRadius) * scale, source.Kind == SceneryKind.Shrubs);
+
         pair.Value.Resource = resource;
         resources.Add(resource);
       }
@@ -113,10 +124,14 @@ namespace Assets.Code.Stronghold2.ModelRendering
       if (resource.State == FoliageState.LogPile)
       {
         if (entry.Logs == null)
+        {
           CreatePile(entry);
+        }
 
         for (int i = 0; i < entry.Logs.Length; i++)
+        {
           entry.Logs[i].SetActive(i < resource.LogsRemaining);
+        }
       }
 
       if (resource.State == FoliageState.Falling)
@@ -136,7 +151,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
         entry.Removed = true;
         ConsumePlacement(entry);
         if (entry.Transform != null)
+        {
           ReleaseInstance(entry.Transform.gameObject);
+        }
 
         active.Remove(entry);
       }
@@ -145,7 +162,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
     private void CreatePile(Entry entry)
     {
       if (logTemplates == null)
+      {
         throw new InvalidOperationException("Original log-pile models were not loaded.");
+      }
 
       var position = entry.Transform.localPosition;
       ReleaseInstance(entry.Transform.gameObject);
@@ -158,6 +177,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
       float x = Mathf.Sin(angle) * (flipX ? -1 : 1), z = Mathf.Cos(angle) * (flipZ ? -1 : 1);
       pile.transform.localRotation = Quaternion.Euler(0, Mathf.Atan2(x, z) * Mathf.Rad2Deg, 0);
       pile.transform.localScale = Vector3.one * pileScale;
+
       entry.Transform = pile.transform;
       entry.Logs = new GameObject[6];
       for (int i = 0; i < 6; i++)
@@ -175,23 +195,31 @@ namespace Assets.Code.Stronghold2.ModelRendering
       }
 
       foreach (var child in pile.GetComponentsInChildren<Transform>(true))
+      {
         child.gameObject.layer = gameObject.layer;
+      }
     }
 
     private static void ConsumePlacement(Entry entry)
     {
       entry.Source.Enabled = false;
       if (entry.Source.ForestSource != null)
+      {
         entry.Source.ForestSource.Variant = 0xFF;
+      }
     }
 
     private static void ReleaseInstance(GameObject instance)
     {
       instance.SetActive(false);
       if (Application.isPlaying)
+      {
         Destroy(instance);
+      }
       else
+      {
         DestroyImmediate(instance);
+      }
     }
 
     public void Synchronize()
@@ -206,9 +234,13 @@ namespace Assets.Code.Stronghold2.ModelRendering
           {
             entry.Transform.gameObject.SetActive(false);
             if (Application.isPlaying)
+            {
               Destroy(entry.Transform.gameObject);
+            }
             else
+            {
               DestroyImmediate(entry.Transform.gameObject);
+            }
           }
 
           active.RemoveAt(i);
@@ -225,7 +257,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
     private void OnDestroy()
     {
       if (Resources != null)
+      {
         Resources.Changed -= Changed;
+      }
     }
   }
 }

@@ -42,7 +42,9 @@ namespace Assets.Code.Simulation.Labor
     public override void CompleteWorkStep()
     {
       if (SlotIndex == 0)
+      {
         Production.CompleteWorkStep();
+      }
     }
 
     protected override void OnWorkerRemoved(WorkerComponent worker)

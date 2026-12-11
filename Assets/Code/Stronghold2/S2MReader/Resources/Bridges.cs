@@ -33,13 +33,19 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
       if (State != 1 || Axis > 1 || Unknown1 != 0 || Unknown2 != 0
         || StartX < 0 || StartZ < 0 || EndX < StartX || EndZ < StartZ
         || EndX >= width || EndZ >= height)
+      {
         return false;
+      }
 
       if (AlongZ ? StartX != EndX : StartZ != EndZ)
+      {
         return false;
+      }
 
       if (AlongZ ? StartX >= width - 1 : StartZ >= height - 1)
+      {
         return false;
+      }
 
       return Length >= 4 && Length % 2 == 0;
     }

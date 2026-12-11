@@ -23,7 +23,9 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
     public BinkTexturePlayer(string path, float playbackSpeed)
     {
       if (float.IsNaN(playbackSpeed) || float.IsInfinity(playbackSpeed) || playbackSpeed < 0)
+      {
         throw new ArgumentOutOfRangeException(nameof(playbackSpeed));
+      }
 
       this.path = path;
       PlaybackSpeed = playbackSpeed;
@@ -33,7 +35,9 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
     public void Tick(float deltaTime)
     {
       if (disposed || Error != null)
+      {
         return;
+      }
 
       if (decoder.Failure != null)
       {
@@ -49,13 +53,19 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
 
       var info = decoder.Info;
       if (info == null)
+      {
         return;
+      }
 
       if (started && !float.IsNaN(deltaTime) && !float.IsInfinity(deltaTime))
+      {
         seconds += Math.Max(0, deltaTime) * PlaybackSpeed;
+      }
 
       if (pending == null && !decoder.TryTake(out pending))
+      {
         return;
+      }
 
       if (!started)
       {
@@ -73,14 +83,18 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
       while (pending != null && pending.Seconds <= seconds)
       {
         if (selected != null)
+        {
           decoder.Recycle(selected);
+        }
 
         selected = pending;
         pending = decoder.TryTake(out var next) ? next : null;
       }
 
       if (selected == null)
+      {
         return;
+      }
 
       Texture.LoadRawTextureData(selected.Pixels);
       Texture.Apply(false, false);
@@ -100,7 +114,9 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
     public void Dispose()
     {
       if (disposed)
+      {
         return;
+      }
 
       disposed = true;
       decoder.Dispose();
@@ -109,9 +125,13 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
       if (Texture != null)
       {
         if (Application.isPlaying)
+        {
           UnityEngine.Object.Destroy(Texture);
+        }
         else
+        {
           UnityEngine.Object.DestroyImmediate(Texture);
+        }
       }
     }
   }

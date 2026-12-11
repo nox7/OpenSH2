@@ -32,8 +32,12 @@ namespace Assets.Code.Simulation.Economy
     public bool HasCapacity(int estate, Goods goods)
     {
       foreach (var store in inventory.Estate(estate).Buildings)
+      {
         if (store.Kind == kind && inventory.CanDeposit(store.BuildingId, estate, goods, 1) && geometry.AccessPoints(store.BuildingId).Count > 0)
+        {
           return true;
+        }
+      }
 
       return false;
     }
@@ -47,11 +51,17 @@ namespace Assets.Code.Simulation.Economy
       foreach (var store in inventory.Estate(estate).Buildings)
       {
         if (store.Kind != kind || !inventory.CanDeposit(store.BuildingId, estate, goods, 1))
+        {
           continue;
+        }
 
         foreach (var point in geometry.AccessPoints(store.BuildingId))
+        {
           if (navigation.CanReach(from, point))
+          {
             return true;
+          }
+        }
       }
 
       return false;
@@ -66,9 +76,15 @@ namespace Assets.Code.Simulation.Economy
     {
       var targets = new List<PathTarget>();
       foreach (var store in inventory.Estate(estate).Buildings)
+      {
         if (store.Kind == kind && inventory.CanDeposit(store.BuildingId, estate, goods, amount))
+        {
           foreach (var point in geometry.AccessPoints(store.BuildingId))
+          {
             targets.Add(new PathTarget(store.BuildingId, point));
+          }
+        }
+      }
 
       return navigation.PathRequests.Request(from, targets);
     }
@@ -88,19 +104,27 @@ namespace Assets.Code.Simulation.Economy
       foreach (var store in inventory.Estate(estate).Buildings)
       {
         if (store.Kind != kind || !inventory.CanDeposit(store.BuildingId, estate, goods, amount))
+        {
           continue;
+        }
 
         foreach (var point in geometry.AccessPoints(store.BuildingId))
         {
           if (MapPoint.Distance(from, point) > best || !navigation.CanReach(from, point) || !navigation.TryFindPath(from, point, out var path))
+          {
             continue;
+          }
 
           float length = 0;
           for (int i = 1; i < path.Count; i++)
+          {
             length += MapPoint.Distance(path[i - 1], path[i]);
+          }
 
           if (length > best || length == best && store.BuildingId >= building)
+          {
             continue;
+          }
 
           best = length;
           building = store.BuildingId;

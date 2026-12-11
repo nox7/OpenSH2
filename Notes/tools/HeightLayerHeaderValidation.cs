@@ -26,7 +26,9 @@ public static class HeightLayerHeaderValidation
       Check(shortHeader.Heights.SequenceEqual(longHeader.Heights), "Header length changed primary heights");
       Check(shortHeader.CornerHeightPlanes.Length == 3 && longHeader.CornerHeightPlanes.Length == 3, "Missing corner planes");
       for (int p = 0; p < 3; p++)
+      {
         Check(shortHeader.CornerHeightPlanes[p].SequenceEqual(longHeader.CornerHeightPlanes[p]), "Header length changed corner heights");
+      }
 
       foreach (int length in new[] { -1, int.MaxValue })
       {
@@ -102,7 +104,9 @@ public static class HeightLayerHeaderValidation
     w.Write(3);
     w.Write(headerLength);
     for (int i = 0; i < headerLength; i++)
+    {
       w.Write((byte)(i + 1));
+    }
 
     w.Write(-15963);
     w.Write(77);
@@ -110,7 +114,9 @@ public static class HeightLayerHeaderValidation
     w.Write(20);
     w.Write(4);
     for (int i = 0; i < 4; i++)
+    {
       w.Write(i * 100f);
+    }
 
     w.Write(2);
     w.Write(3 * (4 + 16 * 4));
@@ -118,7 +124,9 @@ public static class HeightLayerHeaderValidation
     {
       w.Write(4);
       for (int i = 0; i < 16; i++)
+      {
         w.Write(p * 1000f + i);
+      }
     }
 
     w.Write(-57681);
@@ -128,6 +136,8 @@ public static class HeightLayerHeaderValidation
   static void Check(bool ok, string message)
   {
     if (!ok)
+    {
       throw new Exception(message);
+    }
   }
 }

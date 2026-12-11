@@ -46,7 +46,9 @@ namespace Assets.Code.Stronghold2.MapLoading.Labor
       {
         var entry = S2MNavigationBuilder.BuildingPoint(building, slot, -1);
         if (!nav.TryNearest(entry, 3, out var approach))
+        {
           throw new InvalidOperationException($"Iron mine {building.Id} has no approach for worker {slot}.");
+        }
 
         jobs.Add(new IronMinerJob(building.Id, estate, slot, equipment, approach, new MapPoint(building.MapX, building.MapZ), building.RotationDegrees, building.RawY, production));
       }

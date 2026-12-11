@@ -16,7 +16,9 @@ public static class AicBlueprintUnityValidation
   static void Check(bool value, string message)
   {
     if (!value)
+    {
       throw new Exception(message);
+    }
   }
 
   public static void Run()
@@ -43,7 +45,9 @@ public static class AicBlueprintUnityValidation
         }
 
         if (chapter == 6)
+        {
           Check(library.Kingdoms[2].Selected.PrimaryKeep?.KeepKind == AicKeepKind.Wooden, "Native Olaf campaign association incorrect");
+        }
 
         Check(map.BuildingPlacements.Count == count && map.Keeps.Count == keeps, "Blueprint loading changed map buildings");
         report.Add($"Chapter {chapter}: {ai.Length} AI kingdoms; selected=" + string.Join(",", library.Kingdoms.Values.Where(k => k.Selected != null).Select(k => k.EstateId + ":" + k.Selected.Key)));

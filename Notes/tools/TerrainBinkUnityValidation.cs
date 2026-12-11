@@ -31,10 +31,13 @@ public static class TerrainBinkUnityValidation
   static TerrainBinkUnityValidation()
   {
     if (!SessionState.GetBool(Session, false))
+    {
       return;
+    }
 
     started = EditorApplication.timeSinceStartup;
     EditorApplication.update += Tick;
+
     Application.logMessageReceived += Log;
   }
 
@@ -42,10 +45,14 @@ public static class TerrainBinkUnityValidation
   {
     Directory.CreateDirectory(Output);
     if (Directory.Exists("Assets/Cache/Video"))
+    {
       throw new Exception("Remove video cache from scratch project.");
+    }
 
     if (Directory.Exists("Assets/External/ffmpeg-windows"))
+    {
       throw new Exception("Remove external converter from scratch project.");
+    }
 
     EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
     new GameObject("Camera").AddComponent<Camera>();
@@ -68,7 +75,9 @@ public static class TerrainBinkUnityValidation
   static void Check(bool ok, string message)
   {
     if (!ok)
+    {
       throw new Exception(message);
+    }
   }
 
   static void Released(object[] set)
@@ -91,12 +100,15 @@ public static class TerrainBinkUnityValidation
     Graphics.Blit(texture, target);
     var previous = RenderTexture.active;
     RenderTexture.active = target;
+
     var pixels = new Texture2D(256, 256, TextureFormat.RGBA32, false);
     pixels.ReadPixels(new Rect(0, 0, 256, 256), 0, 0);
     pixels.Apply();
     RenderTexture.active = previous;
     if (label != null)
+    {
       File.WriteAllBytes(Output + "/" + label + ".png", pixels.EncodeToPNG());
+    }
 
     using var sha = SHA256.Create();
     string hash = BitConverter.ToString(sha.ComputeHash(pixels.GetRawTextureData()));
@@ -120,13 +132,17 @@ public static class TerrainBinkUnityValidation
     )
   {
     if (text.StartsWith("Embedded Bink") || (!stack.Contains("UnityEditor.Search.") && (type == LogType.Error || type == LogType.Exception || type == LogType.Assert)))
+    {
       Finish(false, text + "\n" + stack);
+    }
   }
 
   static void Tick()
   {
     if (!EditorApplication.isPlaying)
+    {
       return;
+    }
 
     if (EditorApplication.timeSinceStartup - started > 90)
     {
@@ -156,7 +172,9 @@ public static class TerrainBinkUnityValidation
       else if (stage == 1 && Ready(players) && Ready(heldPlayers))
       {
         for (int i = 0; i < 3; i++)
+        {
           Check(materials[MaterialIndices[i]].GetTexture("_SurfaceTexture") == Texture(players[i]), "Material is not bound to decoded Bink texture.");
+        }
 
         initial = players.Select((p, i) => GpuHash(p, "start-" + i)).ToArray();
         heldHashes = heldPlayers.Select(p => GpuHash(p, null)).ToArray();
@@ -166,7 +184,9 @@ public static class TerrainBinkUnityValidation
       else if (stage == 2 && players.All(p => Seconds(p) > 1))
       {
         for (int i = 0; i < 3; i++)
+        {
           Check(GpuHash(players[i], "moving-" + i) != initial[i], "GPU water video did not animate: " + i);
+        }
 
         stage = 3;
       }
@@ -174,7 +194,9 @@ public static class TerrainBinkUnityValidation
       {
         File.WriteAllText(Output + "/loops.txt", string.Join("\n", players.Select((p, i) => $"{Texture(p).name}: loops={Property(p, "CompletedLoops")}, speed={Property(p, "PlaybackSpeed")}, presentedSeconds={Seconds(p)}")));
         for (int i = 0; i < 3; i++)
+        {
           Check(GpuHash(heldPlayers[i], null) == heldHashes[i] && Seconds(heldPlayers[i]) == 0, "Zero-speed water advanced.");
+        }
 
         pausedSeconds = players.Select(Seconds).ToArray();
         Time.timeScale = 0;

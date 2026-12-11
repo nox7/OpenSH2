@@ -16,7 +16,9 @@ namespace OpenSH2.Granny2MeshConverter
       )
     {
       if (fps < 1 || fps > 60)
+      {
         throw new ArgumentOutOfRangeException(nameof(fps));
+      }
 
       IntPtr modelFile = readEntireFile(modelPath), animationFile = IntPtr.Zero;
       IntPtr instance = IntPtr.Zero, local = IntPtr.Zero, world = IntPtr.Zero, control = IntPtr.Zero;
@@ -24,40 +26,54 @@ namespace OpenSH2.Granny2MeshConverter
       try
       {
         if (modelFile == IntPtr.Zero)
+        {
           throw new InvalidDataException("Cannot read actor model.");
+        }
 
         animationFile = readEntireFile(animationPath);
         if (animationFile == IntPtr.Zero)
+        {
           throw new InvalidDataException("Cannot read actor animation.");
+        }
 
         var info = Marshal.PtrToStructure<GrannyFileInfo32>(getFileInfo(modelFile));
         var animations = Marshal.PtrToStructure<GrannyFileInfo32>(getFileInfo(animationFile));
         if (info.ModelCount != 1)
+        {
           throw new InvalidDataException("Actor export requires one model and an animation.");
+        }
 
         IntPtr model = Marshal.ReadIntPtr(info.Models);
         IntPtr skeleton = Marshal.ReadIntPtr(model, 4);
         int bones = Marshal.ReadInt32(skeleton, 4);
         if (bones < 1 || bones > 1024)
+        {
           throw new InvalidDataException("Invalid actor skeleton.");
+        }
 
         IntPtr animation = animations.AnimationCount > 0 ? Marshal.ReadIntPtr(animations.Animations) : IntPtr.Zero;
         float duration = animation != IntPtr.Zero ? Marshal.PtrToStructure<AnimationHeader>(animation).Duration : 1;
         if (!(duration > 0) || duration > 600)
+        {
           throw new InvalidDataException("Invalid clip duration.");
+        }
 
         int frames = animation == IntPtr.Zero ? 2 : Math.Max(2, (int)Math.Ceiling(duration * fps) + 1);
         instance = GetFunction<Pointer1>("_GrannyInstantiateModel@4")(model);
         local = GetFunction<NewPose>("_GrannyNewLocalPose@4")(bones);
         world = GetFunction<NewPose>("_GrannyNewWorldPose@4")(bones);
         if (instance == IntPtr.Zero || local == IntPtr.Zero || world == IntPtr.Zero)
+        {
           throw new InvalidOperationException("Cannot allocate actor pose.");
+        }
 
         if (animation != IntPtr.Zero)
         {
           control = GetFunction<PlayAnimation>("_GrannyPlayControlledAnimation@12")(0, animation, instance);
           if (control == IntPtr.Zero)
+          {
             throw new InvalidDataException("Animation cannot bind to this model.");
+          }
 
           GetFunction<SetLoopCount>("_GrannySetControlLoopCount@8")(control, 0);
         }
@@ -78,12 +94,18 @@ namespace OpenSH2.Granny2MeshConverter
           writer.Write(bones);
           IntPtr boneArray = Marshal.ReadIntPtr(skeleton, 8);
           for (int b = 0; b < bones; b++)
+          {
             writer.Write(ReadString(Marshal.ReadIntPtr(boneArray, b * 152)));
+          }
 
           int drawable = 0;
           for (int m = 0; m < info.MeshCount; m++)
+          {
             if (getMeshIndexCount(Marshal.ReadIntPtr(info.Meshes, m * 4)) > 0)
+            {
               drawable++;
+            }
+          }
 
           writer.Write(drawable);
           IntPtr vertexType = Marshal.ReadIntPtr(GetRequiredExport("GrannyPWNT3432VertexType"));
@@ -94,16 +116,22 @@ namespace OpenSH2.Granny2MeshConverter
           {
             IntPtr mesh = Marshal.ReadIntPtr(info.Meshes, m * 4);
             if (getMeshIndexCount(mesh) == 0)
+            {
               continue;
+            }
 
             int vertices = getMeshVertexCount(mesh);
             var meshInfo = Marshal.PtrToStructure<GrannyMesh32>(mesh);
             if (meshInfo.BoneBindingCount < 1)
+            {
               throw new InvalidDataException("Actor mesh has no bone bindings.");
+            }
 
             IntPtr binding = bindingNew(mesh, skeleton, skeleton);
             if (binding == IntPtr.Zero)
+            {
               throw new InvalidDataException("Cannot bind actor mesh.");
+            }
 
             IntPtr buffer = Marshal.AllocHGlobal(checked(vertices * 40));
             try
@@ -116,7 +144,9 @@ namespace OpenSH2.Granny2MeshConverter
                 // PWNT3432: position, four byte weights, four byte indices, normal, UV.
                 int sum = 0;
                 for (int w = 0; w < 4; w++)
+                {
                   sum += Marshal.ReadByte(buffer, v * 40 + 12 + w);
+                }
 
                 for (int w = 0; w < 4; w++)
                 {
@@ -131,7 +161,9 @@ namespace OpenSH2.Granny2MeshConverter
 
                   int bone = weight == 0 ? 0 : index < meshInfo.BoneBindingCount ? Marshal.ReadInt32(map, index * 4) : -1;
                   if (bone < 0 || bone >= bones)
+                  {
                     throw new InvalidDataException("Actor mesh has an invalid bone binding.");
+                  }
 
                   writer.Write(bone);
                   writer.Write(weight / (float)(sum == 0 ? 255 : sum));
@@ -166,8 +198,12 @@ namespace OpenSH2.Granny2MeshConverter
               // A rigid placed model is already in bind space and needs no native pose evaluation.
               Array.Clear(data, 0, data.Length);
               for (int b = 0; b < bones; b++)
+              {
                 for (int d = 0; d < 4; d++)
+                {
                   data[b * 16 + d * 5] = 1;
+                }
+              }
 
               Array.Copy(data, worldData, data.Length);
             }
@@ -175,7 +211,9 @@ namespace OpenSH2.Granny2MeshConverter
             foreach (float value in data)
             {
               if (float.IsNaN(value) || float.IsInfinity(value))
+              {
                 throw new InvalidDataException("Non-finite actor pose.");
+              }
 
               writer.Write(value);
             }
@@ -183,39 +221,57 @@ namespace OpenSH2.Granny2MeshConverter
             foreach (float value in worldData)
             {
               if (float.IsNaN(value) || float.IsInfinity(value))
+              {
                 throw new InvalidDataException("Non-finite attachment pose.");
+              }
 
               writer.Write(value);
             }
           }
         }
         if (File.Exists(output))
+        {
           File.Delete(output);
+        }
 
         File.Move(temporary, output);
       }
       finally
       {
         if (control != IntPtr.Zero)
+        {
           GetFunction<FreeFileDelegate>("_GrannyFreeControl@4")(control);
+        }
 
         if (instance != IntPtr.Zero)
+        {
           GetFunction<FreeFileDelegate>("_GrannyFreeModelInstance@4")(instance);
+        }
 
         if (local != IntPtr.Zero)
+        {
           GetFunction<FreeFileDelegate>("_GrannyFreeLocalPose@4")(local);
+        }
 
         if (world != IntPtr.Zero)
+        {
           GetFunction<FreeFileDelegate>("_GrannyFreeWorldPose@4")(world);
+        }
 
         if (animationFile != IntPtr.Zero)
+        {
           freeFile(animationFile);
+        }
 
         if (modelFile != IntPtr.Zero)
+        {
           freeFile(modelFile);
+        }
 
         if (File.Exists(temporary))
+        {
           File.Delete(temporary);
+        }
       }
     }
 

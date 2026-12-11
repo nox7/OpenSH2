@@ -13,7 +13,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
     {
       byte[] bytes = File.ReadAllBytes(path);
       if (bytes.Length < 128 || Encoding.ASCII.GetString(bytes, 0, 4) != "DDS ")
+      {
         throw new InvalidDataException($"Invalid DDS texture: {path}");
+      }
 
       int height = BitConverter.ToInt32(bytes, 12);
       int width = BitConverter.ToInt32(bytes, 16);
@@ -25,7 +27,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
       uint blueMask = BitConverter.ToUInt32(bytes, 100);
       uint alphaMask = BitConverter.ToUInt32(bytes, 104);
       if (width <= 0 || height <= 0 || width > 16384 || height > 16384)
+      {
         throw new InvalidDataException($"Invalid DDS dimensions {width}x{height}.");
+      }
 
       Color32[] pixels = fourCc switch
       {
@@ -59,7 +63,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
     {
       int byteCount = checked(width * height * 4);
       if (offset + byteCount > data.Length)
+      {
         throw new EndOfStreamException("DDS BGRA pixel data is truncated.");
+      }
 
       var pixels = new Color32[checked(width * height)];
       for (int i = 0; i < pixels.Length; i++)
@@ -87,7 +93,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
         for (int blockX = 0; blockX < (width + 3) / 4; blockX++)
         {
           if (offset + blockBytes > data.Length)
+          {
             throw new EndOfStreamException("DDS block data is truncated.");
+          }
 
           byte[] alpha = kind == DxtKind.Dxt1 ? null : DecodeAlpha(data, offset, kind);
           int colorOffset = kind == DxtKind.Dxt1 ? offset : offset + 8;
@@ -103,12 +111,16 @@ namespace Assets.Code.Stronghold2.ModelRendering
               int x = blockX * 4 + px;
               int yFromTop = blockY * 4 + py;
               if (x >= width || yFromTop >= height)
+              {
                 continue;
+              }
 
               int sample = py * 4 + px;
               Color32 color = colors[(int)((selectors >> (sample * 2)) & 3)];
               if (alpha != null)
+              {
                 color.a = alpha[sample];
+              }
               // Keeping DDS row zero at Unity pixel row zero compensates for the
               // Direct3D top-origin UV convention used by these assets.
               pixels[yFromTop * width + x] = color;
@@ -134,7 +146,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
       {
         ulong bits = BitConverter.ToUInt64(data, offset);
         for (int i = 0; i < alpha.Length; i++)
+        {
           alpha[i] = (byte)(((bits >> (i * 4)) & 0xF) * 17);
+        }
 
         return alpha;
       }
@@ -148,12 +162,16 @@ namespace Assets.Code.Stronghold2.ModelRendering
       if (a0 > a1)
       {
         for (int i = 1; i <= 6; i++)
+        {
           palette[i + 1] = (byte)(((7 - i) * a0 + i * a1) / 7);
+        }
       }
       else
       {
         for (int i = 1; i <= 4; i++)
+        {
           palette[i + 1] = (byte)(((5 - i) * a0 + i * a1) / 5);
+        }
 
         palette[6] = 0;
         palette[7] = 255;
@@ -161,10 +179,14 @@ namespace Assets.Code.Stronghold2.ModelRendering
 
       ulong selectors = 0;
       for (int i = 0; i < 6; i++)
+      {
         selectors |= (ulong)data[offset + 2 + i] << (i * 8);
+      }
 
       for (int i = 0; i < alpha.Length; i++)
+      {
         alpha[i] = palette[(int)((selectors >> (i * 3)) & 7)];
+      }
 
       return alpha;
     }

@@ -30,16 +30,24 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
       )
     {
       if (CornerHeightPlanes == null)
+      {
         throw new InvalidOperationException("Corner height planes have not been loaded.");
+      }
 
       if (plane < 0 || plane >= CornerHeightPlanes.Length)
+      {
         throw new ArgumentOutOfRangeException(nameof(plane));
+      }
 
       if (cellIndex < 0 || cellIndex >= Width * Height)
+      {
         throw new ArgumentOutOfRangeException(nameof(cellIndex));
+      }
 
       if (corner < 0 || corner >= CornersPerCell)
+      {
         throw new ArgumentOutOfRangeException(nameof(corner));
+      }
 
       return CornerHeightPlanes[plane][cellIndex * CornersPerCell + corner];
     }

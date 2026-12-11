@@ -25,11 +25,15 @@ namespace OpenSH2.Granny2MeshConverter
     public GrannyNative(string dllPath)
     {
       if (IntPtr.Size != 4)
+      {
         throw new PlatformNotSupportedException("The Stronghold 2 Granny runtime requires an x86 converter process.");
+      }
 
       library = LoadLibrary(dllPath);
       if (library == IntPtr.Zero)
+      {
         throw new InvalidOperationException($"Could not load the installed Granny runtime: {dllPath} (Win32 error {Marshal.GetLastWin32Error()}).");
+      }
 
       readEntireFile = GetFunction<ReadEntireFileDelegate>("_GrannyReadEntireFile@4");
       getFileInfo = GetFunction<GetFileInfoDelegate>("_GrannyGetFileInfo@4");
@@ -45,7 +49,9 @@ namespace OpenSH2.Granny2MeshConverter
       IntPtr typeExport = GetRequiredExport("GrannyPNT332VertexType");
       pnt332VertexType = Marshal.ReadIntPtr(typeExport);
       if (pnt332VertexType == IntPtr.Zero)
+      {
         throw new InvalidDataException("The Granny PNT332 vertex type is unavailable.");
+      }
 
       var getVersion = GetFunction<GetVersionStringDelegate>("_GrannyGetVersionString@0");
       Version = ReadString(getVersion());
@@ -55,13 +61,17 @@ namespace OpenSH2.Granny2MeshConverter
     {
       IntPtr file = readEntireFile(filePath);
       if (file == IntPtr.Zero)
+      {
         throw new InvalidDataException($"Granny could not read {filePath}.");
+      }
 
       try
       {
         IntPtr infoPointer = getFileInfo(file);
         if (infoPointer == IntPtr.Zero)
+        {
           throw new InvalidDataException("Granny returned no file information.");
+        }
 
         GrannyFileInfo32 info = Marshal.PtrToStructure<GrannyFileInfo32>(infoPointer);
         ValidateCount(info.MeshCount, "mesh");
@@ -72,7 +82,9 @@ namespace OpenSH2.Granny2MeshConverter
           IntPtr meshPointer = Marshal.ReadIntPtr(info.Meshes, i * IntPtr.Size);
           GrannyMesh mesh = ReadMesh(meshPointer);
           if (mesh != null)
+          {
             model.Meshes.Add(mesh);
+          }
         }
 
         return model;
@@ -87,13 +99,17 @@ namespace OpenSH2.Granny2MeshConverter
     {
       IntPtr file = readEntireFile(filePath);
       if (file == IntPtr.Zero)
+      {
         throw new InvalidDataException($"Granny could not read {filePath}.");
+      }
 
       try
       {
         IntPtr infoPointer = getFileInfo(file);
         if (infoPointer == IntPtr.Zero)
+        {
           throw new InvalidDataException("Granny returned no file information.");
+        }
 
         GrannyFileInfo32 info = Marshal.PtrToStructure<GrannyFileInfo32>(infoPointer);
         ValidateCount(info.SkeletonCount, "skeleton");
@@ -105,7 +121,9 @@ namespace OpenSH2.Granny2MeshConverter
         {
           IntPtr skeleton = Marshal.ReadIntPtr(info.Skeletons, i * 4);
           if (skeleton == IntPtr.Zero)
+          {
             throw new InvalidDataException("A Granny skeleton pointer is null.");
+          }
 
           report.AppendFormat("; skeleton[{0}]={1}, bones={2}", i, ReadString(Marshal.ReadIntPtr(skeleton)), Marshal.ReadInt32(skeleton, 4));
         }
@@ -136,7 +154,9 @@ namespace OpenSH2.Granny2MeshConverter
             report.AppendFormat("; text={0}", ReadString(Marshal.ReadIntPtr(track)));
             IntPtr entries = Marshal.ReadIntPtr(track, 8);
             for (int e = 0; e < count; e++)
+            {
               report.AppendFormat(" [{0:R}:{1}]", Marshal.PtrToStructure<float>(IntPtr.Add(entries, e * 8)), ReadString(Marshal.ReadIntPtr(entries, e * 8 + 4)));
+            }
           }
         }
 
@@ -151,7 +171,9 @@ namespace OpenSH2.Granny2MeshConverter
     private GrannyMesh ReadMesh(IntPtr meshPointer)
     {
       if (meshPointer == IntPtr.Zero)
+      {
         throw new InvalidDataException("A Granny mesh pointer is null.");
+      }
 
       GrannyMesh32 nativeMesh = Marshal.PtrToStructure<GrannyMesh32>(meshPointer);
       int vertexCount = getMeshVertexCount(meshPointer);
@@ -164,13 +186,19 @@ namespace OpenSH2.Granny2MeshConverter
       // Exported helpers/empty submeshes can have no topology and report zero
       // bytes per index. They do not invalidate the drawable meshes in the file.
       if (indexCount == 0)
+      {
         return null;
+      }
 
       if (vertexCount == 0 || indexCount % 3 != 0)
+      {
         throw new InvalidDataException("A Granny drawable mesh has invalid vertex/triangle counts.");
+      }
 
       if (sourceIndexSize != 2 && sourceIndexSize != 4)
+      {
         throw new InvalidDataException($"Unsupported Granny index size {sourceIndexSize}.");
+      }
 
       var mesh = new GrannyMesh
       {
@@ -191,7 +219,9 @@ namespace OpenSH2.Granny2MeshConverter
       {
         GrannyTriangleGroup32 group = Marshal.PtrToStructure<GrannyTriangleGroup32>(IntPtr.Add(groups, i * 12));
         if (group.TriangleFirst < 0 || group.TriangleCount < 0 || (group.TriangleFirst + group.TriangleCount) * 3 > indexCount)
+        {
           throw new InvalidDataException("A Granny triangle group lies outside its mesh index array.");
+        }
 
         mesh.Groups.Add(new GrannyTriangleGroup
         {
@@ -202,12 +232,14 @@ namespace OpenSH2.Granny2MeshConverter
       }
 
       if (mesh.Groups.Count == 0 && indexCount > 0)
+      {
         mesh.Groups.Add(new GrannyTriangleGroup
         {
           MaterialIndex = 0,
           TriangleFirst = 0,
           TriangleCount = indexCount / 3
         });
+      }
 
       return mesh;
     }
@@ -248,7 +280,9 @@ namespace OpenSH2.Granny2MeshConverter
     private static GrannyMaterial ReadMaterial(IntPtr materialPointer)
     {
       if (materialPointer == IntPtr.Zero)
+      {
         return new GrannyMaterial();
+      }
 
       GrannyMaterial32 material = Marshal.PtrToStructure<GrannyMaterial32>(materialPointer);
       return new GrannyMaterial
@@ -261,7 +295,9 @@ namespace OpenSH2.Granny2MeshConverter
     private static string FindTexturePath(IntPtr materialPointer, int depth)
     {
       if (materialPointer == IntPtr.Zero || depth > 8)
+      {
         return string.Empty;
+      }
 
       GrannyMaterial32 material = Marshal.PtrToStructure<GrannyMaterial32>(materialPointer);
 
@@ -270,18 +306,24 @@ namespace OpenSH2.Granny2MeshConverter
         GrannyTexture32 texture = Marshal.PtrToStructure<GrannyTexture32>(material.Texture);
         string path = ReadString(texture.FromFileName);
         if (!string.IsNullOrWhiteSpace(path))
+        {
           return path;
+        }
       }
 
       if (material.MapCount < 0 || material.MapCount > 128 || material.Maps == IntPtr.Zero)
+      {
         return string.Empty;
+      }
 
       for (int i = 0; i < material.MapCount; i++)
       {
         IntPtr childMaterial = Marshal.ReadIntPtr(material.Maps, i * 8 + 4);
         string path = FindTexturePath(childMaterial, depth + 1);
         if (!string.IsNullOrWhiteSpace(path))
+        {
           return path;
+        }
       }
 
       return string.Empty;
@@ -296,7 +338,9 @@ namespace OpenSH2.Granny2MeshConverter
     {
       IntPtr address = GetProcAddress(library, name);
       if (address == IntPtr.Zero)
+      {
         throw new MissingMethodException($"The installed granny2.dll does not export {name}.");
+      }
 
       return address;
     }
@@ -304,7 +348,9 @@ namespace OpenSH2.Granny2MeshConverter
     private static void ValidateCount(int value, string description)
     {
       if (value < 0 || value > 100000000)
+      {
         throw new InvalidDataException($"Invalid Granny {description} count {value}.");
+      }
     }
 
     private static string ReadString(IntPtr value) => value == IntPtr.Zero ? string.Empty : Marshal.PtrToStringAnsi(value) ?? string.Empty;
@@ -312,7 +358,9 @@ namespace OpenSH2.Granny2MeshConverter
     public void Dispose()
     {
       if (library != IntPtr.Zero)
+      {
         FreeLibrary(library);
+      }
     }
 
     [StructLayout(LayoutKind.Sequential, Pack = 4)]

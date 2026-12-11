@@ -37,10 +37,13 @@ public static class CampaignSelectionUnityValidation
   static CampaignSelectionUnityValidation()
   {
     if (!SessionState.GetBool(Session, false))
+    {
       return;
+    }
 
     started = EditorApplication.timeSinceStartup;
     EditorApplication.update += Tick;
+
     Application.logMessageReceived += Log;
   }
 
@@ -60,7 +63,9 @@ public static class CampaignSelectionUnityValidation
   static void Check(bool ok, string text)
   {
     if (!ok)
+    {
       throw new Exception(text);
+    }
   }
 
   static object Field(object o, string name) => o.GetType().GetField(name, Private).GetValue(o);
@@ -79,7 +84,9 @@ public static class CampaignSelectionUnityValidation
     )
   {
     if (text.StartsWith("Embedded Bink playback failed:") || text.StartsWith("Unable to load UI artwork") || (!stack.Contains("UnityEditor.Search.") && (type == LogType.Error || type == LogType.Exception || type == LogType.Assert)))
+    {
       Finish(false, text + "\n" + stack);
+    }
   }
 
   static void Submit(Button button)
@@ -109,6 +116,7 @@ public static class CampaignSelectionUnityValidation
   {
     var previous = RenderTexture.active;
     RenderTexture.active = target;
+
     var image = new Texture2D(target.width, target.height, TextureFormat.RGBA32, false);
     image.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
     image.Apply();
@@ -121,8 +129,12 @@ public static class CampaignSelectionUnityValidation
   {
     var screens = (System.Collections.IDictionary)Field(Field(controller, "screenRouter"), "screens");
     foreach (var page in screens.Values)
+    {
       if (page.GetType().Name == "CampaignSelectionScreen")
+      {
         return page;
+      }
+    }
 
     throw new Exception("Missing campaign page");
   }
@@ -131,7 +143,9 @@ public static class CampaignSelectionUnityValidation
   {
     var path = Output + "/profile-" + Guid.NewGuid().ToString("N") + ".json";
     var store = new Assets.Code.UserData.UserProfileStore(path);
+
     Assets.Code.UserData.CampaignProgress.CompleteAllForLocalTesting = false;
+
     var progress = new Assets.Code.UserData.CampaignProgress(store);
     Check(progress.IsVisible(1) && !progress.IsVisible(2), "Fresh profile visibility");
     store.Profile.playerName = "Test Lord";
@@ -151,7 +165,9 @@ public static class CampaignSelectionUnityValidation
   static void Tick()
   {
     if (!EditorApplication.isPlaying)
+    {
       return;
+    }
 
     if (EditorApplication.timeSinceStartup - started > 120)
     {
@@ -164,7 +180,9 @@ public static class CampaignSelectionUnityValidation
       var controller = UnityEngine.Object.FindAnyObjectByType<Assets.Code.UI.Frontend.FrontendController>();
       var document = UnityEngine.Object.FindAnyObjectByType<UIDocument>();
       if (document == null && stage != 11)
+      {
         return;
+      }
 
       var root = document != null ? document.rootVisualElement : null;
 
@@ -179,13 +197,19 @@ public static class CampaignSelectionUnityValidation
       {
         var intro = Field(controller, "introVideo");
         if (intro == null || root.Q<Image>("intro-video").image == null)
+        {
           return;
+        }
 
         if (stage == 1 && intro == firstIntro)
+        {
           return;
+        }
 
         if (stage == 0)
+        {
           firstIntro = intro;
+        }
 
         using var evt = PointerDownEvent.GetPooled(new Event
         {
@@ -242,6 +266,7 @@ public static class CampaignSelectionUnityValidation
         profile.Profile.completedWarChapters.Clear();
         profile.Profile.completedWarChapters.Add(1);
         profile.Profile.lastAttemptedWarChapter = 2;
+
         Assets.Code.UserData.CampaignProgress.CompleteAllForLocalTesting = false;
         Submit(root.Q<Button>("campaign-back"));
         Submit(root.Q<Button>("war-campaign"));
@@ -251,7 +276,9 @@ public static class CampaignSelectionUnityValidation
       else if (stage == 5 && Time.frameCount > frame + 3)
       {
         for (int chapter = 1; chapter <= 12; chapter++)
+        {
           Check(root.Q<Button>("campaign-chapter-" + chapter).resolvedStyle.display == (chapter <= 2 ? DisplayStyle.Flex : DisplayStyle.None), "Locked chapter visible");
+        }
 
         Check(root.Q<Button>("campaign-chapter-1").Q(className: "chapter-symbol").resolvedStyle.backgroundImage.texture.name == "symbol_red_complete.tga", "Completed icon");
         Check(root.Q<Button>("campaign-chapter-2").Q(className: "chapter-symbol").resolvedStyle.backgroundImage.texture.name == "symbol_red_current.tga", "Current icon");

@@ -34,24 +34,34 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
       var result = new S2MLiveryOwnership();
       var types = new Dictionary<int, string>();
       foreach (var obj in map.S2GameObjects)
+      {
         types[obj.TypeIndex] = obj.Type;
+      }
 
       var playerReferences = new Dictionary<int, Player>();
       foreach (var obj in map.S2GameObjects)
       {
         if (!(obj is RawS2Object raw))
+        {
           continue;
+        }
 
         if (obj.Type == "S2Game")
         {
           foreach (var field in Fields(raw.Payload, "Game", types))
+          {
             if (field.Section == "S2Game" && field.Id == 7 && field.Length == 44)
+            {
               for (int i = 0; i < 11; i++)
               {
                 int color = I(raw.Payload, field.Offset + i * 4);
                 if (color >= 0 && color < 32)
+                {
                   result.ColorOrder[i] = color;
+                }
               }
+            }
+          }
         }
         else if (obj.Type == "S2Estate")
         {
@@ -59,10 +69,14 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
           foreach (var field in Fields(raw.Payload, "Estate", types))
           {
             if (field.Section == "Estate" && field.Id == 0 && field.Length >= 8)
+            {
               estate.Number = I(raw.Payload, field.Offset);
+            }
 
             if (field.Section == "Estate" && field.Id == 2 && field.Length >= 4)
+            {
               estate.PlayerReference = I(raw.Payload, field.Offset);
+            }
 
             if (field.Section == "S2Estate" && field.Id == 8 && field.Length >= 8)
             {
@@ -72,7 +86,9 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
           }
 
           if (estate.Number >= 0 && estate.Number <= 31)
+          {
             result.Estates[estate.Number] = estate;
+          }
         }
         else if (obj.Type == "S2Player")
         {
@@ -95,14 +111,18 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
             {
               int code = I(raw.Payload, field.Offset + 128);
               if (code >= 0 && code < PersonalityLords.Length)
+              {
                 player.Lord = PersonalityLords[code];
+              }
             }
           }
 
           if (player.Number >= 0 && player.Number <= 10)
           {
             if (player.LocalHuman)
+            {
               player.Lord = 1;
+            }
 
             result.Players[player.Number] = player;
             playerReferences[obj.Id] = player;
@@ -114,31 +134,45 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
       {
         byte[] b = obj is Scenario scenario ? scenario.RawPayload : (obj as RawS2Object)?.Payload;
         if (obj.Type != "Scenario" || b == null || b.Length < 4)
+        {
           continue;
+        }
 
         int bytes = I(b, 0);
         if (bytes < 4 || bytes > b.Length - 4)
+        {
           continue;
+        }
 
         foreach (var field in Fields(b, "Scenario", new Dictionary<int, string>(), bytes + 4))
+        {
           if (field.Id == 3 && field.Length % 4 == 0)
+          {
             for (int i = 0; i < Math.Min(32, field.Length / 4); i++)
             {
               int lord = I(b, field.Offset + i * 4);
               if (!result.Estates.TryGetValue(i, out var estate))
+              {
                 result.Estates[i] = estate = new Estate { Number = i };
+              }
 
               if (lord >= 0 && lord <= 10)
+              {
                 estate.Lord = lord;
+              }
             }
+          }
+        }
       }
 
       foreach (var estate in result.Estates.Values)
+      {
         if (playerReferences.TryGetValue(estate.PlayerReference, out var player))
         {
           estate.Lord = player.Lord;
           estate.PlayerNumber = player.Number;
         }
+      }
 
       return result;
     }
@@ -182,7 +216,9 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
           int type = I(b, p);
           p += 4;
           if (p > b.Length - 4)
+          {
             yield break;
+          }
 
           int n = I(b, p);
 
@@ -193,10 +229,14 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
             p += n + 4;
           }
           else if (!types.TryGetValue(type, out section))
+          {
             yield break;
+          }
 
           if (p > b.Length - 8)
+          {
             yield break;
+          }
 
           id = I(b, p);
           p += 4;
@@ -205,7 +245,9 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
         int length = I(b, p);
         p += 4;
         if (length < 0 || length > b.Length - p)
+        {
           yield break;
+        }
 
         yield return new Field(section, id, p, length);
         p += length;
@@ -219,9 +261,13 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
       )
     {
       for (int i = 0; i < n; i++)
+      {
         if (!(b[p + i] >= 'A' && b[p + i] <= 'Z') && !(b[p + i] >= 'a' && b[p + i] <= 'z')
           && !(b[p + i] >= '0' && b[p + i] <= '9') && b[p + i] != '_')
+        {
           return false;
+        }
+      }
 
       return true;
     }

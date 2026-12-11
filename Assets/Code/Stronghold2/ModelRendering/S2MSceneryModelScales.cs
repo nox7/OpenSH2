@@ -26,7 +26,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
     private static void Check(float value, string name)
     {
       if (!(value > 0f) || float.IsInfinity(value))
+      {
         throw new ArgumentOutOfRangeException(name, "Model scale must be finite and positive.");
+      }
     }
 
     internal float For(SceneryKind kind) => kind switch

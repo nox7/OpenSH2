@@ -29,7 +29,9 @@ namespace Assets.Code.Stronghold2.Construction
         foreach (var p in map.BuildingPlacements)
         {
           if (p.Type == "StockPile")
+          {
             points[p.Id] = S2MBuildingNavigation.StockpileAccess(p, navigation, walkableOnly: false);
+          }
           else if (p.Type == "Granary")
           {
             var entrance = S2MBuildingNavigation.Point(p, (float)Math.Floor(S2MNavigationBuilder.UnrotatedWidth(p) / 2) + .5f, -.5f);

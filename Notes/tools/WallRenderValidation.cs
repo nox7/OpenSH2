@@ -65,7 +65,9 @@ public static class WallRenderValidation
         }
         // Walkway material must never be used on an exterior vertical band.
         foreach (int index in mesh.GetTriangles(1))
+        {
           Check(normals[index].y > 0f, "Wall-top material leaked onto a vertical exterior face");
+        }
       }
 
       Physics.SyncTransforms();
@@ -104,7 +106,9 @@ public static class WallRenderValidation
       var pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/Settings/PC_RPAsset.asset");
       Check(pipeline != null, "Missing validation URP asset");
       GraphicsSettings.defaultRenderPipeline = pipeline;
+
       QualitySettings.renderPipeline = pipeline;
+
       RenderSettings.ambientMode = AmbientMode.Flat;
       RenderSettings.ambientLight = new Color(0.55f, 0.55f, 0.55f);
       RenderSettings.ambientIntensity = 1f;
@@ -165,7 +169,9 @@ public static class WallRenderValidation
       for (int i = 0; i < 4; i++)
       {
         for (int c = 0; c < 4; c++)
+        {
           writer.Write(1024f + i * 20 + c);
+        }
 
         writer.Write(new byte[] { 1, 2, 8, 8, 7, 6, 5, 4 });
       }
@@ -215,7 +221,9 @@ public static class WallRenderValidation
     void RenderCells(bool battlements = false)
     {
       if (step != null)
+      {
         UnityEngine.Object.DestroyImmediate(step);
+      }
 
       step = S2MWallRenderer.Render(map, Installation, null, null, new S2MWallRenderSettings { RenderBattlements = battlements });
       Physics.SyncTransforms();
@@ -279,7 +287,9 @@ public static class WallRenderValidation
     finally
     {
       if (step != null)
+      {
         UnityEngine.Object.DestroyImmediate(step);
+      }
 
       Array.Copy(original, cells, cells.Length);
     }
@@ -296,7 +306,9 @@ public static class WallRenderValidation
     void Render()
     {
       if (corner != null)
+      {
         UnityEngine.Object.DestroyImmediate(corner);
+      }
 
       corner = S2MWallRenderer.Render(map, Installation);
       Physics.SyncTransforms();
@@ -340,7 +352,9 @@ public static class WallRenderValidation
               gapSamples++;
             }
             else if (foundGap)
+            {
               break;
+            }
           }
 
           Check(Math.Abs(gapSamples - 150) <= 2, $"Corner arm {axis} has irregular gap: {gapSamples / 1000f}");
@@ -356,20 +370,30 @@ public static class WallRenderValidation
           Vector3[] v = mesh.vertices, n = mesh.normals;
           int[] cap = mesh.GetTriangles(2);
           for (int i = 0; i < cap.Length; i += 3)
+          {
             if (Enumerable.Range(0, 3).All(j => v[cap[i + j]].y > 3.8f
               && v[cap[i + j]].x >= minX - 0.0001f && v[cap[i + j]].x <= maxX + 0.0001f
               && v[cap[i + j]].z >= minZ - 0.0001f && v[cap[i + j]].z <= maxZ + 0.0001f))
+            {
               caps++;
+            }
+          }
 
           foreach (int index in mesh.GetTriangles(0))
+          {
             if (Mathf.Abs(n[index].y) < 0.01f && Mathf.Abs(n[index].x) > 0.3f && Mathf.Abs(n[index].z) > 0.3f)
+            {
               internalFaces++;
+            }
+          }
         }
 
         Check(caps == 4, $"Extended corner cap should have two joined quads, got {caps} triangles");
         Check(internalFaces == 0, "Corner contains an internal diagonal wall face");
         if (turn == 0)
+        {
           Preview(camera, new Vector3(31.2f, 3.6f, 31.2f), new Vector3(-3f, 4f, -4f), 1f, "merged-corner-detail.png");
+        }
       }
 
       // Concave turn using two edge owners on opposite sides of X=32, with
@@ -387,7 +411,9 @@ public static class WallRenderValidation
     finally
     {
       if (corner != null)
+      {
         UnityEngine.Object.DestroyImmediate(corner);
+      }
 
       Array.Copy(original, cells, cells.Length);
     }
@@ -402,11 +428,13 @@ public static class WallRenderValidation
     float closest = float.PositiveInfinity;
     y = 0f;
     foreach (MeshCollider collider in root.GetComponentsInChildren<MeshCollider>())
+    {
       if (collider.Raycast(ray, out RaycastHit hit, 50f) && hit.distance < closest)
       {
         closest = hit.distance;
         y = hit.point.y;
       }
+    }
 
     return !float.IsPositiveInfinity(closest);
   }
@@ -432,11 +460,14 @@ public static class WallRenderValidation
       solar.transform.localPosition = new Vector3(building.MapX, building.RawY / 1024f, building.MapZ);
       solar.transform.localRotation = Quaternion.Euler(0f, building.RotationDegrees, 0f);
       foreach (Granny2MeshData mesh in model.Meshes)
+      {
         foreach (Granny2TriangleGroup group in mesh.TriangleGroups)
         {
           string path = mesh.Materials[group.MaterialIndex].TexturePath.Replace('\\', '/');
           if (!path.EndsWith("/walltop.DDS", StringComparison.OrdinalIgnoreCase))
+          {
             continue;
+          }
 
           for (int tri = group.TriangleFirst; tri < group.TriangleFirst + group.TriangleCount; tri++)
           {
@@ -450,11 +481,15 @@ public static class WallRenderValidation
             point = solar.transform.TransformPoint(point);
             int x = Mathf.FloorToInt(point.x), z = Mathf.FloorToInt(point.z);
             if (x < 0 || z < 0 || x >= map.MapSize || z >= map.MapSize)
+            {
               continue;
+            }
 
             WallCell cell = map.WallLayer.GetCell(x, z);
             if (!cell.HasWall)
+            {
               continue;
+            }
 
             float tx = point.x - x, tz = point.z - z;
             float saved = Mathf.Lerp(Mathf.Lerp(cell.GetHeight(2), cell.GetHeight(3), tx),
@@ -471,6 +506,7 @@ public static class WallRenderValidation
             }
           }
         }
+      }
 
       Vector3 target = solar.transform.TransformPoint(new Vector3(2f, 3.25f, 2f));
       Preview(camera, target, new Vector3(-7f, 4f, -8f), 4.2f, $"bedchamber-join-{preview}.png");
@@ -493,11 +529,13 @@ public static class WallRenderValidation
     camera.transform.position = target + offset;
     camera.transform.LookAt(target);
     camera.orthographicSize = size;
+
     var render = new RenderTexture(1200, 900, 24);
     // Initialize URP's renderer/material state before capturing the first view.
     RenderPipeline.SubmitRenderRequest(camera, new UniversalRenderPipeline.SingleCameraRequest { destination = render });
     RenderPipeline.SubmitRenderRequest(camera, new UniversalRenderPipeline.SingleCameraRequest { destination = render });
     RenderTexture.active = render;
+
     var image = new Texture2D(1200, 900, TextureFormat.RGB24, false);
     image.ReadPixels(new Rect(0, 0, 1200, 900), 0, 0);
     image.Apply();
@@ -510,7 +548,9 @@ public static class WallRenderValidation
   private static void Check(bool condition, string reason)
   {
     if (!condition)
+    {
       throw new Exception(reason);
+    }
   }
 
   private static bool ShortHit(

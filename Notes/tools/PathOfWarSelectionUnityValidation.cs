@@ -48,10 +48,13 @@ public static class PathOfWarSelectionUnityValidation
   static PathOfWarSelectionUnityValidation()
   {
     if (!SessionState.GetBool(Session, false))
+    {
       return;
+    }
 
     started = EditorApplication.timeSinceStartup;
     EditorApplication.update += Tick;
+
     Application.logMessageReceived += Log;
   }
 
@@ -71,7 +74,9 @@ public static class PathOfWarSelectionUnityValidation
   static void Check(bool ok, string text)
   {
     if (!ok)
+    {
       throw new Exception(text);
+    }
   }
 
   static object Field(object o, string name) => o.GetType().GetField(name, Private).GetValue(o);
@@ -90,7 +95,9 @@ public static class PathOfWarSelectionUnityValidation
     )
   {
     if (text.StartsWith("Embedded Bink playback failed:") || text.StartsWith("Unable to load UI artwork") || (!stack.Contains("UnityEditor.Search.") && (type == LogType.Error || type == LogType.Exception || type == LogType.Assert)))
+    {
       Finish(false, text + "\n" + stack);
+    }
   }
 
   static void Submit(Button button)
@@ -120,6 +127,7 @@ public static class PathOfWarSelectionUnityValidation
   {
     var previous = RenderTexture.active;
     RenderTexture.active = target;
+
     var image = new Texture2D(target.width, target.height, TextureFormat.RGBA32, false);
     image.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
     image.Apply();
@@ -133,15 +141,21 @@ public static class PathOfWarSelectionUnityValidation
     Check(root.Q<Label>("war-selection-description").text == Texts[index], "Wrong war description: " + index);
     var preview = root.Q<Image>("war-selection-preview");
     if (index < Previews.Length)
+    {
       Check(preview.image != null && preview.image.name == Previews[index] && preview.resolvedStyle.display == DisplayStyle.Flex, "Wrong preview: " + index);
+    }
     else
+    {
       Check(preview.image == null && preview.resolvedStyle.display == DisplayStyle.None, "Back retained preview.");
+    }
   }
 
   static void Tick()
   {
     if (!EditorApplication.isPlaying)
+    {
       return;
+    }
 
     if (EditorApplication.timeSinceStartup - started > 120)
     {
@@ -154,7 +168,9 @@ public static class PathOfWarSelectionUnityValidation
       var controller = UnityEngine.Object.FindAnyObjectByType<Assets.Code.UI.Frontend.FrontendController>();
       var document = UnityEngine.Object.FindAnyObjectByType<UIDocument>();
       if (document == null && stage != 11)
+      {
         return;
+      }
 
       var root = document != null ? document.rootVisualElement : null;
 
@@ -169,13 +185,19 @@ public static class PathOfWarSelectionUnityValidation
       {
         var intro = Field(controller, "introVideo");
         if (intro == null || root.Q<Image>("intro-video").image == null)
+        {
           return;
+        }
 
         if (stage == 1 && intro == firstIntro)
+        {
           return;
+        }
 
         if (stage == 0)
+        {
           firstIntro = intro;
+        }
 
         using var evt = PointerDownEvent.GetPooled(new Event
         {
@@ -210,7 +232,9 @@ public static class PathOfWarSelectionUnityValidation
         Check(root.Q<Button>(Names[index]).Q(className: "highlight-art").resolvedStyle.opacity > .99, "Highlight not shown.");
         Capture("war-" + Names[index]);
         if (index == 0)
+        {
           previewTexture = (Texture2D)root.Q<Image>("war-selection-preview").image;
+        }
 
         if (++index < Names.Length)
         {

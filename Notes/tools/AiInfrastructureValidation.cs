@@ -15,7 +15,9 @@ public static class AiInfrastructureValidation
   static void Check(bool v, string why)
   {
     if (!v)
+    {
       throw new Exception(why);
+    }
   }
 
   static readonly AiFaction Owner = new("test", 1);
@@ -32,12 +34,16 @@ public static class AiInfrastructureValidation
       Seen |= e.Changes;
       int units = 0;
       while (e.Budget.TrySpend())
+      {
         units++;
+      }
 
       Check(units == 128, "Work budget changed");
       Check(!e.Budget.TrySpend(), "Work budget overrun");
       if (Fail && e.Territory.Id == 1)
+      {
         throw new InvalidOperationException("controlled planner failure");
+      }
     }
   }
 
@@ -103,7 +109,9 @@ public static class AiInfrastructureValidation
     using var s = new AiScheduler(w, null, planner: p);
     Check(s.RegisteredTerritories == 1, "Human kingdom registered for autonomous work");
     for (int i = 0; i < 10000; i++)
+    {
       w.Notify(1, AiChange.Resources);
+    }
 
     Check(s.PendingWakeups == 1, "Event storm created unbounded queue entries");
     var clock = new SimulationClock { IsPaused = true };
@@ -129,14 +137,18 @@ public static class AiInfrastructureValidation
     Check(s.PendingWakeups == 0 && s.EvaluationCount == before, "Disposed scheduler still subscribed");
     var w2 = new AiWorld();
     for (int i = 1; i <= 100; i++)
+    {
       w2.Add(T(i));
+    }
 
     var p2 = new Planner();
     using var s2 = new AiScheduler(w2, null, new AiSettings { MaximumEvaluationsPerAdvance = 8 }, p2);
     for (int frame = 0; frame < 100; frame++)
     {
       foreach (var t in w2.Territories.Values)
+      {
         w2.Notify(t.Id, AiChange.Threats);
+      }
 
       s2.Advance(.1);
       Check(s2.LastAdvanceEvaluations <= 8, "Evaluation budget exceeded");
@@ -152,7 +164,9 @@ public static class AiInfrastructureValidation
   {
     var w = new AiWorld();
     for (int i = 1; i <= 10000; i++)
+    {
       w.Add(T(i));
+    }
 
     var p = new Planner();
     using var s = new AiScheduler(w, null, planner: p);
@@ -204,17 +218,23 @@ public static class AiInfrastructureValidation
         b.Write(3);
         b.Write(84);
         foreach (int lord in new[] { 0, 1, 1, 10, 10, 0, 0 }.Concat(Enumerable.Repeat(0, 14)))
+        {
           b.Write(lord);
+        }
 
         b.Write(4);
         b.Write(84);
         for (int i = 0; i < 21; i++)
+        {
           b.Write(i == 4 ? 5 : 0);
+        }
 
         b.Write(5);
         b.Write(21);
         for (int i = 0; i < 21; i++)
+        {
           b.Write((byte)(i == 4 ? 1 : 0));
+        }
       })
     };
     Set(scenario, "Type", "Scenario");

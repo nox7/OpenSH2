@@ -60,14 +60,22 @@ namespace Assets.Code.Stronghold2.MapLoading
       )
     {
       if (wood < 0)
+      {
         throw new ArgumentOutOfRangeException(nameof(wood));
+      }
       // A saved simulation already owns its resources; startup grants only belong to new maps.
       if (!string.IsNullOrEmpty(map.SourcePath) && !string.Equals(Path.GetExtension(map.SourcePath), ".s2m", StringComparison.OrdinalIgnoreCase))
+      {
         return;
+      }
 
       foreach (var territory in world.Territories.Values)
+      {
         if (territory.Kind == AiTerritoryKind.Estate)
+        {
           inventory.TryGrantInitialWood(territory.Id, wood);
+        }
+      }
     }
   }
 
@@ -81,12 +89,16 @@ namespace Assets.Code.Stronghold2.MapLoading
     public void Evaluate(in AiEvaluation evaluation)
     {
       if (policies.Length == 0)
+      {
         return;
+      }
 
       evaluationCursor.TryGetValue(evaluation.Territory.Id, out int first);
       // Each territory rotates policy order, sharing the same work budget without starvation.
       for (int i = 0; i < policies.Length; i++)
+      {
         policies[(first + i) % policies.Length].Evaluate(evaluation);
+      }
 
       evaluationCursor[evaluation.Territory.Id] = (first + 1) % policies.Length;
     }
@@ -98,7 +110,9 @@ namespace Assets.Code.Stronghold2.MapLoading
       {
         int next = (commitCursor + i) % policies.Length;
         if (policies[next].PendingCount == 0)
+        {
           continue;
+        }
 
         policies[next].CommitPending(now);
         commitCursor = (next + 1) % policies.Length;

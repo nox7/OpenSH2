@@ -37,15 +37,22 @@ namespace Assets.Code.Stronghold2.ModelRendering
       )
     {
       if (this.orchards != null)
+      {
         throw new InvalidOperationException("Orchard view already initialized.");
+      }
 
       this.orchards = orchards;
+
       orchards.Changed += OnChanged;
       if (orchards.Trees.Count == 0)
+      {
         return;
+      }
 
       if (data.AppleTreeModels.Count != 5)
+      {
         throw new InvalidOperationException("Five native apple tree growth models are required.");
+      }
 
       foreach (var tree in orchards.Trees)
       {
@@ -79,7 +86,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
         {
           var materials = filter.GetComponent<MeshRenderer>().sharedMaterials;
           foreach (var material in materials)
+          {
             material.enableInstancing = true;
+          }
 
           parts[stage].Add(new Part
           {
@@ -91,7 +100,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
 
         templates[stage].SetActive(false);
         for (int i = 0; i < orchards.Trees.Count; i += 1023)
+        {
           matrices[stage].Add(new Matrix4x4[Math.Min(1023, orchards.Trees.Count - i)]);
+        }
       }
     }
 
@@ -104,7 +115,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
       foreach (var tree in orchards.Trees)
       {
         if (!tree.Active || tree.Stage < 0)
+        {
           continue;
+        }
 
         int stage = tree.Stage == 5 ? 1 : tree.Stage, index = counts[stage]++;
         matrices[stage][index / 1023][index % 1023] = transform.localToWorldMatrix * placements[tree.Id];
@@ -120,12 +133,17 @@ namespace Assets.Code.Stronghold2.ModelRendering
     public void Draw(Camera camera = null)
     {
       if (orchards == null || orchards.Trees.Count == 0)
+      {
         return;
+      }
 
       if (dirty || transform.hasChanged)
+      {
         Rebuild();
+      }
 
       for (int stage = 0; stage < 5; stage++)
+      {
         foreach (var part in parts[stage])
         {
           for (int start = 0; start < counts[stage]; start += 1023)
@@ -136,21 +154,28 @@ namespace Assets.Code.Stronghold2.ModelRendering
             if (part.Local != Matrix4x4.identity)
             {
               for (int i = 0; i < count; i++)
+              {
                 scratch[i] = chunk[i] * part.Local;
+              }
 
               chunk = scratch;
             }
 
             for (int sub = 0; sub < part.Mesh.subMeshCount; sub++)
+            {
               Graphics.DrawMeshInstanced(part.Mesh, sub, part.Materials[sub], chunk, count, null, ShadowCastingMode.On, true, gameObject.layer, camera, LightProbeUsage.Off);
+            }
           }
         }
+      }
     }
 
     private void OnDestroy()
     {
       if (orchards != null)
+      {
         orchards.Changed -= OnChanged;
+      }
     }
   }
 }

@@ -62,7 +62,9 @@ namespace Assets.Code.Simulation.Labor
     internal bool TryReserve(int actorId)
     {
       if (WorkerId.HasValue)
+      {
         return false;
+      }
 
       WorkerId = actorId;
       StaffingChanged?.Invoke(this);
@@ -85,7 +87,9 @@ namespace Assets.Code.Simulation.Labor
     internal void RemoveWorker(WorkerComponent worker)
     {
       if (WorkerId != worker.ActorId)
+      {
         return;
+      }
 
       WorkerId = null;
       IsOccupied = false;

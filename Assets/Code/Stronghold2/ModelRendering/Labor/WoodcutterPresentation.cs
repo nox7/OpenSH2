@@ -26,20 +26,28 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
     {
       var wood = (WoodcutterJob)job;
       if (!wood.HarvestEnabled)
+      {
         return;
+      }
 
       float fell = 0, chop = 0;
       foreach (var batch in data.Batches)
       {
         if (batch.Asset.Variant == S2MWoodcutterAssets.Felling)
+        {
           fell = batch.Motion.Duration;
+        }
 
         if (batch.Asset.Variant == S2MWoodcutterAssets.Chopping)
+        {
           chop = batch.Motion.Duration;
+        }
       }
 
       if (!(fell > 0) || !(chop > 0))
+      {
         throw new System.InvalidOperationException("Woodcutter harvesting clips are unavailable.");
+      }
 
       wood.SetClipDurations(fell, chop);
     }
@@ -54,6 +62,7 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
         "JobWoodcutterChop",
         "JobWoodcutterSaw"
       })
+      {
         yield return new ActorPlacement
         {
           Id = actor.Id,
@@ -64,6 +73,7 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
           EstateId = actor.EstateId,
           AnimationLoops = true
         };
+      }
     }
 
     public override IEnumerable<ActorPlacement> EquipmentPlacements(LaborJob job)
@@ -79,6 +89,7 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
         S2MWoodcutterAssets.PlankCart,
         S2MWoodcutterAssets.PlankIdleCart
       })
+      {
         yield return new ActorPlacement
         {
           Id = wood.CartActorId,
@@ -91,6 +102,7 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
           EstateId = wood.EstateId,
           AnimationLoops = true
         };
+      }
     }
 
     public override IEnumerable<LaborEquipment> Equipment(LaborJob job)
@@ -110,7 +122,9 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
       }
 
       if (index != 0)
+      {
         throw new System.ArgumentOutOfRangeException(nameof(index));
+      }
 
       var woodcutter = (WoodcutterJob)job;
       string variant = woodcutter.CarryingPlanks ? woodcutter.IsCartMoving ? S2MWoodcutterAssets.PlankCart : S2MWoodcutterAssets.PlankIdleCart
@@ -126,10 +140,14 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
     {
       var wood = (WoodcutterJob)worker.Job;
       if (worker.State == WorkerState.Traveling)
+      {
         return TravelingVariant;
+      }
 
       if (!wood.HarvestEnabled || wood.WorkerOnCart)
+      {
         return WorkingVariant;
+      }
 
       return wood.Phase == WoodcuttingPhase.Sawing ? S2MWoodcutterAssets.Sawing
               : wood.Phase == WoodcuttingPhase.Chopping ? S2MWoodcutterAssets.Chopping
@@ -143,7 +161,9 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
     {
       var wood = (WoodcutterJob)worker.Job;
       if (wood.Phase == WoodcuttingPhase.Falling || wood.WaitingForPath)
+      {
         return 0;
+      }
 
       return wood.WorkerOnCart && wood.IsCartMoving ? wood.CartAnimationRate : Variant(worker) == TravelingVariant ? walkSpeed : 1;
     }
@@ -152,7 +172,9 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
     {
       var wood = (WoodcutterJob)worker.Job;
       if (wood.HarvestEnabled && wood.WorkerOnCart && wood.IsCartMoving)
+      {
         return wood.CartAnimationTime;
+      }
 
       return !wood.HarvestEnabled || worker.State == WorkerState.Traveling ? worker.StateTime * rate
               : wood.Phase == WoodcuttingPhase.Falling ? wood.FellClipSeconds : wood.PhaseTime * rate;

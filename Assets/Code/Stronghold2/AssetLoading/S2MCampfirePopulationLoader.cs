@@ -43,7 +43,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
     {
       var result = new List<ActorPlacement>();
       foreach (var plan in plans)
+      {
         foreach (var p in plan)
+        {
           foreach (string type in new[]
           {
             "CampfirePeasant"+(-p.Id-1)%3,
@@ -52,6 +54,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
             "RunningRecruit",
             "WaitingRecruit"
           })
+          {
             result.Add(new ActorPlacement
             {
               Id = p.Id,
@@ -62,32 +65,53 @@ namespace Assets.Code.Stronghold2.AssetLoading
               OnMap = true,
               AnimationLoops = true
             });
+          }
+        }
+      }
 
       if (includeRuntimeWoodcutters || jobs != null && jobs.Count > 0)
       {
         var catalog = new LaborPresentationCatalog(assembly);
         var roles = new HashSet<LaborRole>();
         if (jobs != null)
+        {
           foreach (var job in jobs)
+          {
             roles.Add(job.Role);
+          }
+        }
 
         if (includeRuntimeWoodcutters)
+        {
           roles.Add(LaborRole.Woodcutter);
+        }
 
         foreach (var role in roles)
+        {
           foreach (var plan in plans)
+          {
             foreach (var p in plan)
+            {
               result.AddRange(catalog.Get(role).WorkerPlacements(p));
+            }
+          }
+        }
 
         if (jobs != null)
+        {
           foreach (var job in jobs)
+          {
             result.AddRange(catalog.Get(job.Role).EquipmentPlacements(job));
+          }
+        }
       }
 
       if (includeRuntimeWoodcutters)
       {
         if (result.Exists(p => p.Id == RuntimeCartTemplateId || p.Id == RuntimeSawLogTemplateId))
+        {
           throw new System.InvalidOperationException("Runtime equipment template ID collision.");
+        }
 
         var sample = new WoodcutterJob(0, 0, RuntimeCartTemplateId, default, default, 0, 0);
         result.AddRange(new WoodcutterPresentation(assembly).EquipmentPlacements(sample));
@@ -112,11 +136,14 @@ namespace Assets.Code.Stronghold2.AssetLoading
     {
       var actors = new List<ActorPlacement>();
       foreach (var camp in S2MCampfireLayout.Create(map))
+      {
         foreach (var seat in camp.Population.Seats)
         {
           float x = camp.Center.x + seat.X, z = camp.Center.y + seat.Z;
           if (x < 0 || z < 0 || x >= map.MapSize || z >= map.MapSize)
+          {
             continue;
+          }
 
           actors.Add(new ActorPlacement
           {
@@ -130,6 +157,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
             AnimationLoops = true
           });
         }
+      }
 
       return actors;
     }
@@ -137,6 +165,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
     public static IEnumerable<S2MActorOverride> Overrides(HorseCartAssemblySettings assembly = null)
     {
       for (int i = 0; i < 3; i++)
+      {
         yield return new S2MActorOverride
         {
           ObjectType = "CampfirePeasant" + i,
@@ -145,6 +174,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
           LocalEulerAngles = new UnityEngine.Vector3(0, 180, 0),
           AnimationPath = $"meshes/units/animations/worker/peasant_campfire{i + 1}.GR2"
         };
+      }
 
       foreach (var pair in new[]
       {
@@ -153,6 +183,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
         ("RunningRecruit",RunClip),
         ("WaitingRecruit",WaitClip)
       })
+      {
         yield return new S2MActorOverride
         {
           ObjectType = pair.Item1,
@@ -160,10 +191,15 @@ namespace Assets.Code.Stronghold2.AssetLoading
           AnimationPath = pair.Item2,
           LocalEulerAngles = new UnityEngine.Vector3(0, 180, 0)
         };
+      }
 
       foreach (var definition in new LaborPresentationCatalog(assembly).Definitions)
+      {
         foreach (var asset in definition.AssetOverrides())
+        {
           yield return asset;
+        }
+      }
     }
   }
 }

@@ -14,7 +14,9 @@ namespace Assets.Code.Stronghold2.Construction
     public BuildingCost(Goods goods, int amount)
     {
       if (amount < 0)
+      {
         throw new ArgumentOutOfRangeException(nameof(amount));
+      }
 
       Goods = goods;
       Amount = amount;
@@ -44,10 +46,14 @@ namespace Assets.Code.Stronghold2.Construction
     public static S2MBuildingDefinition Load(string installation, string type)
     {
       if (type != "StockPile" && type != "Granary" && type != "Hovel" && type != "SawPit")
+      {
         throw new NotSupportedException("Register explicit construction rules for " + type + " before placing it.");
+      }
 
       if (!S2MBuildingAssetCatalog.TryGetDescriptor(new BuildingPlacement { Type = type, HovelAppearance = 0 }, null, out var path, out var error))
+      {
         throw new ArgumentException(error);
+      }
 
       return new S2MBuildingDefinition(type, S2MBuildingDescriptorReader.Read(installation, path),
                       type == "Hovel" ? new[] { new BuildingCost(Goods.Wood, 6) } : type == "SawPit" ? new[] { new BuildingCost(Goods.Wood, 3) } : Array.Empty<BuildingCost>(),

@@ -23,29 +23,39 @@ namespace Assets.Code.Stronghold2.TerrainRendering
     private void OnEnable()
     {
       if (mapLoader != null)
+      {
         mapLoader.MapLoaded += OnMapLoaded;
+      }
     }
 
     private void Start()
     {
       if (renderWhenMapLoaded && mapLoader != null && mapLoader.IsLoaded && RenderedMap != mapLoader.LoadedMap)
+      {
         RenderWater(mapLoader.LoadedMap);
+      }
     }
 
     private void OnDisable()
     {
       if (mapLoader != null)
+      {
         mapLoader.MapLoaded -= OnMapLoaded;
+      }
     }
 
     [ContextMenu("Render Loaded S2M Water")]
     public void RenderWater()
     {
       if (mapLoader == null)
+      {
         throw new InvalidOperationException("Assign an S2MMapLoader before rendering water.");
+      }
 
       if (!mapLoader.IsLoaded)
+      {
         throw new InvalidOperationException("Load the S2M map before rendering water.");
+      }
 
       RenderWater(mapLoader.LoadedMap);
     }
@@ -53,16 +63,22 @@ namespace Assets.Code.Stronghold2.TerrainRendering
     public void RenderWater(S2MFile map)
     {
       if (map == null)
+      {
         throw new ArgumentNullException(nameof(map));
+      }
 
       GameObject newWater = S2MWaterRenderer.Render(map, transform, settings);
 
       if (RenderedWater != null)
       {
         if (Application.isPlaying)
+        {
           Destroy(RenderedWater);
+        }
         else
+        {
           DestroyImmediate(RenderedWater);
+        }
       }
 
       RenderedWater = newWater;
@@ -72,7 +88,9 @@ namespace Assets.Code.Stronghold2.TerrainRendering
     private void OnMapLoaded(S2MFile map)
     {
       if (renderWhenMapLoaded)
+      {
         RenderWater(map);
+      }
     }
   }
 }

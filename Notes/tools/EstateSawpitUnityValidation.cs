@@ -24,7 +24,9 @@ public static class EstateSawpitUnityValidation
   static void Check(bool v, string message)
   {
     if (!v)
+    {
       throw new Exception(message);
+    }
   }
 
   public static void Run()
@@ -46,7 +48,9 @@ public static class EstateSawpitUnityValidation
       {
         var desired = new MapPoint(flag.MapX + 10, flag.MapZ + 10);
         if (nav.TryNearest(desired, 20, out var tree))
+        {
           trees.Add(new FoliageResource(100000 + trees.Count, tree, .15f));
+        }
       }
 
       var resources = new FoliageResources(trees, nav, woodSettings);
@@ -68,24 +72,32 @@ public static class EstateSawpitUnityValidation
       int actorTransforms = renderer.GetComponentsInChildren<Transform>(true).Length;
       using var granaries = new S2MEstateGranaryConstruction(map, runtime.World, inventory, Install, nav, controller.Labor);
       using var hovels = new S2MEstateHovelConstruction(map, runtime.World, inventory, Install, nav, controller.Labor);
+
       granaries.PreparePresentation = presentation.Prepare;
+
       hovels.PreparePresentation = presentation.Prepare;
+
       granaries.AdditionalPlacementRule = controller.PreservesRecruitmentSeats;
+
       hovels.AdditionalPlacementRule = controller.PreservesRecruitmentSeats;
       hovels.BuildingCompleted += controller.AuthorizeHovel;
+
       granaries.ConstructionFailed += (estate, error) =>
       {
         throw new Exception("Granary " + estate, error);
       };
+
       hovels.ConstructionFailed += (estate, error) =>
       {
         throw new Exception("Hovel " + estate, error);
       };
+
       using var sawpits = new S2MEstateSawpitConstruction(map, runtime.World, inventory, Install, nav, controller.Labor, foliage: resources);
       sawpits.PreparePresentation = presentation.Prepare;
       sawpits.AdditionalPlacementRule = controller.PreservesRecruitmentSeats;
       sawpits.PrepareLabor = p => controller.PrepareSawpit(p, resources, woodSettings, inventory);
       sawpits.ConstructionFailed += (estate, error) => Debug.LogWarning("Sawpit " + estate + ": " + error.Message);
+
       var planner = new EstateConstructionPlanner(granaries, hovels, sawpits);
       runtime.Scheduler.SetPlanner(planner);
       for (int i = 0; i < 6000; i++)
@@ -127,14 +139,20 @@ public static class EstateSawpitUnityValidation
 
       int grown = renderer.DrawBatchCount;
       foreach (int id in clones)
+      {
         Check(renderer.RemoveClonedActor(id), "Clone removal");
+      }
 
       foreach (int id in clones)
+      {
         renderer.CloneActor(S2MCampfirePopulationLoader.RuntimeCartTemplateId, id, 4);
+      }
 
       Check(renderer.DrawBatchCount == grown, "Freed draw slots not reused");
       foreach (int id in clones)
+      {
         renderer.RemoveClonedActor(id);
+      }
 
       Check(renderer.ActorCount == originalActors && renderer.GetComponentsInChildren<Transform>(true).Length == actorTransforms, "Clone scale test leaked actors/objects");
       var made = map.BuildingPlacements.Where(b => b.RuntimeEstateId.HasValue && b.Type == "SawPit").ToArray();
@@ -150,9 +168,11 @@ public static class EstateSawpitUnityValidation
       var light = new GameObject("Sun").AddComponent<Light>();
       light.type = LightType.Directional;
       light.transform.rotation = Quaternion.Euler(45, -30, 0);
+
       RenderSettings.sun = light;
       RenderSettings.ambientMode = AmbientMode.Flat;
       RenderSettings.ambientLight = Color.gray;
+
       var target = new RenderTexture(800, 800, 24);
       var image = new Texture2D(800, 800, TextureFormat.RGB24, false);
       RenderPipeline.SubmitRenderRequest(camera, new UniversalRenderPipeline.SingleCameraRequest { destination = target });

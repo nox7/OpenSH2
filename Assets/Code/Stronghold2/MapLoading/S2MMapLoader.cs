@@ -23,7 +23,9 @@ namespace Assets.Code.Stronghold2.MapLoading
     private void Start()
     {
       if (loadOnStart)
+      {
         LoadMap();
+      }
     }
 
     [ContextMenu("Load S2M Map")]
@@ -42,7 +44,9 @@ namespace Assets.Code.Stronghold2.MapLoading
     private static string ResolvePath(string path)
     {
       if (string.IsNullOrWhiteSpace(path))
+      {
         throw new InvalidOperationException("Set an S2M file path before loading the map.");
+      }
 
       return Path.IsPathRooted(path)
         ? Path.GetFullPath(path)

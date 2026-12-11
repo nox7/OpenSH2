@@ -27,10 +27,14 @@ namespace Assets.Code.Stronghold2.MapLoading.Labor
       )
     {
       if (!nav.TryNearest(S2MNavigationBuilder.BuildingPoint(b, .5f, -.5f), 3, out var entry))
+      {
         throw new InvalidOperationException($"Apple farm {b.Id} has no entrance.");
+      }
 
       if (!nav.TryNearest(S2MNavigationBuilder.BuildingPoint(b, .5f, .5f), 3, out var center))
+      {
         center = entry;
+      }
 
       return new AppleFarmerJob(b.Id, S2MCampfireLayout.EstateAtBuilding(map, b), entry, center, b.RotationDegrees, b.RawY, nav, settings);
     }

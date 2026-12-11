@@ -26,7 +26,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
       )
     {
       if (map == null)
+      {
         throw new ArgumentNullException(nameof(map));
+      }
 
       int width = map.HeightLayer?.Width ?? 0;
       int height = map.HeightLayer?.Height ?? 0;
@@ -38,29 +40,43 @@ namespace Assets.Code.Stronghold2.AssetLoading
         ReplacedTerrainCells = new bool[checked(width * height)]
       };
       if (map.Bridges == null)
+      {
         return result;
+      }
 
       foreach (BridgeSpan span in map.Bridges.Spans)
       {
         if (span.CanRender(width, height))
+        {
           spans.Add(span);
+        }
         else
+        {
           result.UnsupportedSpanCount++;
+        }
       }
 
       if (spans.Count == 0)
+      {
         return result;
+      }
 
       string[] paths = { "meshes/buildings/bridge_end.GR2", "meshes/buildings/bridge_middle.GR2" };
       var models = Granny2AssetConverter.LoadOrConvertMany(gameInstallPath, paths, converterPath, cacheDirectory);
       foreach (string path in paths)
+      {
         if (models[path].Error != null)
+        {
           throw models[path].Error;
+        }
+      }
 
       result.EndModel = models[paths[0]].Model;
       result.MiddleModel = models[paths[1]].Model;
       if (result.EndModel.Meshes.Count == 0 || result.MiddleModel.Meshes.Count == 0)
+      {
         throw new InvalidOperationException("Bridge replacement meshes contain no geometry.");
+      }
 
       foreach (BridgeSpan span in spans)
       {

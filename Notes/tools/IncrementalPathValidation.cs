@@ -12,7 +12,9 @@ public static class IncrementalPathValidation
   static void Check(bool value, string message)
   {
     if (!value)
+    {
       throw new Exception(message);
+    }
   }
 
   static NavigationGrid Grid(int size = 128) => new(size, size, 1, Enumerable.Repeat(true, size * size).ToArray(), new float[size * size], 1);
@@ -27,8 +29,12 @@ public static class IncrementalPathValidation
 
     Check(request.Status != PathRequestStatus.Pending, "Search never finished");
     if (request.Status == PathRequestStatus.Succeeded)
+    {
       for (int i = 1; i < request.Path.Count; i++)
+      {
         Check(grid.CanTravel(request.Path[i - 1], request.Path[i]), "Invalid smoothed segment");
+      }
+    }
   }
 
   sealed class Access : IStorageAccessProvider
@@ -146,7 +152,9 @@ public static class IncrementalPathValidation
       using (var manager = new LaborManager(jobs, new[] { recruits }, peopleGrid, populationSettings))
       {
         for (int i = 0; i < 5000 && jobs.Any(j => !j.IsOccupied); i++)
+        {
           manager.Advance(.1f);
+        }
 
         Check(jobs.All(j => j.IsOccupied) && people.Select(p => p.Job).Distinct().Count() == 3, "Queued recruitment/staffing lost workers or stalled");
         peopleGrid.SetRectangularObstacle(78, 0, 40, 30, 41);

@@ -26,7 +26,9 @@ public static class LaborValidation
   static void Check(bool condition, string message)
   {
     if (!condition)
+    {
       throw new Exception(message);
+    }
   }
 
   public static void Run()
@@ -54,8 +56,12 @@ public static class LaborValidation
       Check(nav.CanTravel(new MapPoint(38.5f, 31.5f), new MapPoint(44.5f, 31.5f)), "Cannot cross saved stockpile passage");
       var routeIssues = new List<string>();
       foreach (var p in plans.SelectMany(p => p))
+      {
         if (!nav.CanReach(p.Exit, p.Seat))
+        {
           routeIssues.Add($"Recruit {p.Id}");
+        }
+      }
 
       File.WriteAllLines(Output + "/recruit-routes.txt", routeIssues.Prepend($"{200 - routeIssues.Count}/200 reachable"));
       // Lowered rendered portcullises may isolate some hovels. They must wait rather than cross walls.
@@ -105,10 +111,14 @@ public static class LaborValidation
       Check(Visible(renderer, woodJobs.Select(j => j.CartActorId)) == reachableJobs.Count(j => j is WoodcutterJob) * 3, "Cart assembly parts not visible together");
       // Render one staffed cart with its worker to inspect axes and assembly alignment.
       foreach (var p in controller.Kingdoms.SelectMany(k => k.Peasants))
+      {
         renderer.HideActor(p.Id);
+      }
 
       foreach (var j in woodJobs)
+      {
         renderer.HideActor(j.CartActorId);
+      }
 
       var worker = workers.First(p => p.Job is WoodcutterJob);
       renderer.SetVariant(worker.Id, S2MWoodcutterAssets.Riding);
@@ -124,17 +134,21 @@ public static class LaborValidation
       var light = new GameObject("Sun").AddComponent<Light>();
       light.type = LightType.Directional;
       light.transform.rotation = Quaternion.Euler(45, -25, 0);
+
       RenderSettings.ambientLight = Color.gray;
       typeof(S2MActorRenderer).GetMethod("LateUpdate", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(renderer, null);
       var target = new RenderTexture(1000, 800, 24);
+
       camera.targetTexture = target;
       camera.Render();
       RenderTexture.active = target;
+
       var image = new Texture2D(1000, 800, TextureFormat.RGB24, false);
       image.ReadPixels(new Rect(0, 0, 1000, 800), 0, 0);
       image.Apply();
       File.WriteAllBytes(Output + "/cart.png", image.EncodeToPNG());
       RenderTexture.active = null;
+
       camera.targetTexture = null;
       UnityEngine.Object.DestroyImmediate(root);
       UnityEngine.Object.DestroyImmediate(camera.gameObject);
@@ -156,14 +170,18 @@ public static class LaborValidation
     var actors = (System.Collections.IDictionary)typeof(S2MActorRenderer).GetField("actors", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(renderer);
     int count = 0;
     foreach (int id in ids)
+    {
       foreach (var piece in (System.Collections.IEnumerable)actors[id])
       {
         var type = piece.GetType();
         var batch = type.GetField("Item1").GetValue(piece);
         int index = (int)type.GetField("Item2").GetValue(piece);
         if (((bool[])batch.GetType().GetField("Visible").GetValue(batch))[index])
+        {
           count++;
+        }
       }
+    }
 
     return count;
   }
@@ -223,7 +241,9 @@ public static class LaborValidation
     {
       int first = vertices.Count / 8;
       foreach (var p in new[] { a, b, c, d })
+      {
         vertices.AddRange(new[] { p.x * 204.8f, p.z * 204.8f, p.y * 204.8f, 0f, 0f, 1f, 0f, 0f });
+      }
 
       indices.AddRange(new[] { first, first + 1, first + 2, first, first + 2, first + 3 });
     }
@@ -254,10 +274,14 @@ public static class LaborValidation
     Check(!nav.IsWalkable(new MapPoint(6.5f, 9.5f)), "Saved floor class reopened a map wall");
     Check(nav.TryFindPath(new MapPoint(6, 6), new MapPoint(6, 10.5f), out var path) && path.Any(p => p.Z < 4), "Treasury route failed to return through doorway");
     foreach (var p in path)
+    {
       Check(!(p.X > 4.2f && p.X < 7.8f && p.Z > 7.8f && p.Z < 8.2f), "Smoothed route crossed rear wall");
+    }
     // A decorative leaf across an authored doorway may be clipped; saved blocked tiles and map walls may not.
     for (int x = 4; x < 8; x++)
+    {
       layers[0][8 * size + x] = 1;
+    }
 
     var authored = S2MNavigationBuilder.Build(map, new PopulationSettings(), data);
     Check(authored.CanTravel(new MapPoint(4.1f, 3.5f), new MapPoint(4.1f, 5.5f)), "Decorative building wall overrode authored open cells");
@@ -278,12 +302,16 @@ public static class LaborValidation
       float width = S2MNavigationBuilder.UnrotatedWidth(building);
       float depth = Math.Abs((int)Math.Round(building.RotationDegrees / 90)) % 2 == 0 ? building.FootprintHeight : building.FootprintWidth;
       for (float z = -1.875f; z < depth + 2; z += .25f)
+      {
         for (float x = -1.875f; x < width + 2; x += .25f)
         {
           var point = S2MNavigationBuilder.BuildingPoint(building, x, z);
           if (nav.IsWalkable(point) && !legacy.IsWalkable(point))
+          {
             report.Add($"Blacksmith {building.Id}: {point.X},{point.Z} saved class={map.WalkingLayer.GetClass((int)point.X, (int)point.Z)}; decorative mesh ignored");
+          }
         }
+      }
     }
 
     File.WriteAllLines(Output + "/saved-building-surfaces.txt", report);

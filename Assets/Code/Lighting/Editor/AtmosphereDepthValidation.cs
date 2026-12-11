@@ -15,17 +15,23 @@ namespace Assets.Code.Lighting.Editor
     public static void Run()
     {
       if (EditorApplication.isPlayingOrWillChangePlaymode)
+      {
         throw new InvalidOperationException("Run atmosphere validation outside Play mode.");
+      }
 
       var pcPipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/Settings/PC_RPAsset.asset");
       if (GraphicsSettings.currentRenderPipeline != pcPipeline)
+      {
         throw new InvalidOperationException("Select the PC quality level to validate the SSAO depth/normal prepass.");
+      }
 
       var resources = new List<UnityEngine.Object>();
       AtmosphereController original = AtmosphereController.Active;
       bool restoreController = original != null && original.enabled;
       if (restoreController)
+      {
         original.enabled = false;
+      }
 
       var root = new GameObject("Atmosphere depth validation") { hideFlags = HideFlags.HideAndDontSave };
       resources.Add(root);
@@ -41,6 +47,7 @@ namespace Assets.Code.Lighting.Editor
         settings.MaxFogOpacity = 1f;
         settings.MaxDistance = 100f;
         settings.SunRayIntensity = 2f;
+
         controller.TimeOfDay = 12f;
 
         var cameraObject = new GameObject("Validation camera");
@@ -108,14 +115,18 @@ namespace Assets.Code.Lighting.Editor
         {
           Shader shader = Shader.Find(shaderName);
           if (shader == null)
+          {
             throw new Exception("Missing shader " + shaderName);
+          }
 
           var material = new Material(shader);
           resources.Add(material);
           material.enableInstancing = true;
           bool actor = shaderName.Contains("Actor");
           if (shaderName.Contains("Foliage"))
+          {
             material.EnableKeyword("_ALPHATEST_ON");
+          }
 
           if (actor)
           {
@@ -125,22 +136,32 @@ namespace Assets.Code.Lighting.Editor
           }
 
           if (material.FindPass("DepthNormals") < 0)
+          {
             throw new Exception(shaderName + " has no DepthNormals pass");
+          }
 
           if (material.HasProperty("_BaseMap"))
+          {
             material.SetTexture("_BaseMap", mask);
+          }
 
           if (material.HasProperty("_TerrainTextureArray"))
+          {
             material.SetTexture("_TerrainTextureArray", terrainTexture);
+          }
 
           for (int p = 0; p < material.passCount; p++)
+          {
             ShaderUtil.CompilePass(material, p, true);
+          }
 
           material.EnableKeyword("_GBUFFER_NORMALS_OCT");
           ShaderUtil.CompilePass(material, material.FindPass("DepthNormals"), true);
           material.DisableKeyword("_GBUFFER_NORMALS_OCT");
           if (ShaderUtil.ShaderHasError(shader))
+          {
             throw new Exception("Shader compile failed: " + shaderName);
+          }
 
           card.GetComponent<Renderer>().sharedMaterial = material;
 
@@ -160,13 +181,19 @@ namespace Assets.Code.Lighting.Editor
               Color delta = actual[128 * 256 + 128] - baseline[128 * 256 + 128];
               float error = Mathf.Max(Mathf.Abs(delta.r), Mathf.Abs(delta.g), Mathf.Abs(delta.b));
               if (error > 0.015f)
+              {
                 throw new Exception($"{shaderName}: near surface washed out (error={error}, ortho={orthographic}, fog={mode.Fog}, rays={mode.Rays})");
+              }
               // Negative control: prove fog ran, rather than silently skipping the effect.
               if (mode.Fog && actual[128 * 256 + 12].r < 0.5f)
+              {
                 throw new Exception("Fog background control failed; the atmosphere pass may not be running.");
+              }
 
               if (mode.Fog && orthographic && (shaderName.Contains("Foliage") || actor) && actual[128 * 256 + 60].r < 0.5f)
+              {
                 throw new Exception("Foliage alpha holes incorrectly wrote depth.");
+              }
             }
           }
           // Reproduce the original bug: removing this pass must wash out the near card.
@@ -174,7 +201,9 @@ namespace Assets.Code.Lighting.Editor
           Color[] missingDepth = Render(camera, controller, target, readback, true, false);
           material.SetShaderPassEnabled("DepthNormals", true);
           if (missingDepth[128 * 256 + 128].r < 0.5f)
+          {
             throw new Exception("Missing-depth negative control failed; check that PC SSAO uses DepthNormals.");
+          }
 
           Debug.Log("PASS atmosphere preserves nearby opaque coverage: " + shaderName);
 
@@ -186,12 +215,15 @@ namespace Assets.Code.Lighting.Editor
             settings.AmbientIntensity = 0;
             settings.SunAzimuth = 180;
             settings.SunColor = Constant(Color.white);
+
             controller.TimeOfDay = 15;
             Color white = Render(camera, controller, target, readback, false, false)[128 * 256 + 128];
             settings.SunColor = Constant(new Color(1, .3f, .1f));
             Color warm = Render(camera, controller, target, readback, false, false)[128 * 256 + 128];
             if (white.r < .05f || white.g < .05f || white.b < .05f || warm.r < warm.g * 2 || warm.g < warm.b * 2)
+            {
               throw new Exception($"Actor sunlight failed: white={white}, warm={warm}");
+            }
 
             Debug.Log($"PASS actor clustered sunlight: white={white}, warm={warm}");
           }
@@ -205,11 +237,17 @@ namespace Assets.Code.Lighting.Editor
         // Destroy the controller first so it restores the scene's lighting.
         UnityEngine.Object.DestroyImmediate(root);
         foreach (UnityEngine.Object resource in resources)
+        {
           if (resource != null)
+          {
             UnityEngine.Object.DestroyImmediate(resource);
+          }
+        }
 
         if (restoreController)
+        {
           original.enabled = true;
+        }
       }
     }
 

@@ -16,13 +16,17 @@ namespace Assets.Code.Utilities
     public IReadOnlyList<ZLibDecompressedSegment> DecompressAll(BinaryReader reader)
     {
       if (reader == null)
+      {
         throw new ArgumentNullException(nameof(reader));
+      }
 
       Stream input = reader.BaseStream;
       long firstOffset = input.Position;
       long remaining = input.Length - firstOffset;
       if (remaining > int.MaxValue)
+      {
         throw new InvalidDataException("S2M file is too large to decompress in memory.");
+      }
 
       byte[] source = reader.ReadBytes((int)remaining);
       var segments = new List<ZLibDecompressedSegment>();
@@ -48,7 +52,9 @@ namespace Assets.Code.Utilities
     private static bool HasZlibHeader(byte[] source, int offset)
     {
       if (offset < 0 || offset + 1 >= source.Length)
+      {
         return false;
+      }
 
       byte cmf = source[offset];
       byte flg = source[offset + 1];
@@ -73,13 +79,16 @@ namespace Assets.Code.Utilities
       try
       {
         if (!HasZlibHeader(source, zlibOffset))
+        {
           return false;
+        }
 
         // DeflateStream expects the raw DEFLATE body and may buffer far beyond its
         // endpoint. Locate the trailer by its checksum, then verify the candidate
         // again with a stream bounded to the exact DEFLATE body.
         using var compressed = new MemoryStream(source, writable: false);
         compressed.Position = zlibOffset + 2;
+
         using var inflater = new DeflateStream(compressed, CompressionMode.Decompress, leaveOpen: true);
         using var output = new MemoryStream();
         inflater.CopyTo(output);
@@ -117,10 +126,14 @@ namespace Assets.Code.Utilities
       for (int offset = bodyOffset; offset <= source.Length - 4; offset++)
       {
         if (ReadUInt32BigEndian(source, offset) != adler32)
+        {
           continue;
+        }
 
         if (InflatesTo(source, bodyOffset, offset - bodyOffset, expectedBytes))
+        {
           return offset;
+        }
       }
 
       return -1;
@@ -144,13 +157,17 @@ namespace Assets.Code.Utilities
         inflater.CopyTo(output);
 
         if (output.Length != expectedBytes.Length)
+        {
           return false;
+        }
 
         byte[] actualBytes = output.ToArray();
         for (int i = 0; i < actualBytes.Length; i++)
         {
           if (actualBytes[i] != expectedBytes[i])
+          {
             return false;
+          }
         }
 
         return true;
@@ -182,11 +199,15 @@ namespace Assets.Code.Utilities
       {
         a += value;
         if (a >= Adler32Modulus)
+        {
           a -= Adler32Modulus;
+        }
 
         b += a;
         if (b >= Adler32Modulus)
+        {
           b -= Adler32Modulus;
+        }
       }
 
       return (b << 16) | a;

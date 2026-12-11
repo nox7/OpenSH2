@@ -121,6 +121,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
       {
         var parts = new List<S2MActorPart> { CartBody(mode.Item1), CartWheels(mode.Item1) };
         if (mode.Item2)
+        {
           parts.Add(new S2MActorPart
           {
             ModelPath = "meshes/units/animals/" + (mode.Item1 == PlankCart || mode.Item1 == PlankIdleCart ? "cart_horse_planks.GR2" : "cart_horse_wood_1.GR2"),
@@ -130,6 +131,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
             LocalOffset = assembly.LogLoadOffset,
             LocalEulerAngles = new Vector3(0, 180, 0)
           });
+        }
 
         yield return new S2MActorOverride
         {

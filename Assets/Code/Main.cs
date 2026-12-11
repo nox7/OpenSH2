@@ -25,7 +25,9 @@ public class Main : MonoBehaviour
     set
     {
       if (float.IsNaN(value) || float.IsInfinity(value) || value < 0)
+      {
         throw new System.ArgumentOutOfRangeException(nameof(value));
+      }
 
       gameSpeed = value;
     }
@@ -162,10 +164,14 @@ public class Main : MonoBehaviour
   void Start()
   {
     if (GetComponent<AtmosphereController>() == null)
+    {
       gameObject.AddComponent<AtmosphereController>();
+    }
 
     if (Game.GetInstance() == null)
+    {
       Game.Initialize();
+    }
 
     gameObject.AddComponent<FrontendController>().Begin(Game.GetInstance(),
           chapter => LoadMapAsync(WarCampaignMaps.GetPath(chapter)));
@@ -176,19 +182,27 @@ public class Main : MonoBehaviour
   {
     var game = Game.GetInstance();
     if (game == null || game.State != GameState.PLAYING)
+    {
       return;
+    }
 #if ENABLE_INPUT_SYSTEM
     if (UnityEngine.InputSystem.Keyboard.current?.pKey.wasPressedThisFrame == true)
+    {
       game.IsPaused = !game.IsPaused;
+    }
 #else
     if (Input.GetKeyDown(KeyCode.P))
+    {
       game.IsPaused = !game.IsPaused;
+    }
 #endif
     game.Simulation.Speed = float.IsNaN(gameSpeed) || float.IsInfinity(gameSpeed) ? 1 : Mathf.Max(0, gameSpeed);
     game.Simulation.Advance(Time.unscaledDeltaTime);
     game.AI?.Scheduler.Advance(game.Simulation.DeltaTime);
     if (game.Simulation.DeltaTime > 0 && aiSettings.Enabled)
+    {
       constructionPlanner?.CommitPending(game.Simulation.ElapsedSeconds);
+    }
   }
 
   [Tooltip("Startup keeps and estate flagpole/store placement. Applied when the map loads.")]
@@ -211,10 +225,14 @@ public class Main : MonoBehaviour
   public async Task LoadMapAsync(string mapPath)
   {
     if (IsLoadingMap)
+    {
       throw new System.InvalidOperationException("A map is already loading.");
+    }
 
     if (!System.IO.File.Exists(mapPath))
+    {
       throw new System.IO.FileNotFoundException("The selected map was not found.", mapPath);
+    }
 
     var game = Game.GetInstance() ?? throw new System.InvalidOperationException("Game is not initialized.");
     IsLoadingMap = true;
@@ -240,14 +258,20 @@ public class Main : MonoBehaviour
       loadingBlueprints = S2MAiRuntime.PrepareCastleBlueprints(mapFile, gameInstallPath, castleBlueprintSettings);
       S2MStartupBuildings.Apply(mapFile, gameInstallPath, startupBuildingSettings, loadingBlueprints);
       foreach (var issue in mapFile.StartupPlacementIssues)
+      {
         Debug.LogWarning(issue);
+      }
 
       RecordStage("startup buildings");
       if (gameScale <= 0f)
+      {
         throw new System.InvalidOperationException("Game scale must be positive.");
+      }
 
       if (!(treeModelScale > 0f) || float.IsInfinity(treeModelScale))
+      {
         throw new System.InvalidOperationException("Tree model scale must be finite and positive.");
+      }
 
       var sceneryScales = new S2MSceneryModelScales
       {
@@ -288,10 +312,14 @@ public class Main : MonoBehaviour
       RecordStage("terrain materials");
       S2MBuildingRenderer.Render(buildingData, mapWorld.transform, terrainSettings, buildingRenderSettings);
       foreach (var animation in mapWorld.GetComponentsInChildren<S2MBuildingAmbientAnimation>())
+      {
         animation.Clock = Game.GetInstance().Simulation;
+      }
 
       foreach (var fire in mapWorld.GetComponentsInChildren<S2MCampfireRenderer>())
+      {
         fire.Clock = Game.GetInstance().Simulation;
+      }
 
       RecordStage("building geometry/materials/colliders");
       S2MWallRenderer.Render(mapFile, gameInstallPath, mapWorld.transform, terrainSettings, wallRenderSettings);
@@ -302,7 +330,9 @@ public class Main : MonoBehaviour
       {
         string message = $"{issue.ObjectType}: {issue.Reason}";
         if (reportedBuildingIssues.Add(message))
+        {
           Debug.LogWarning(message);
+        }
       }
 
       GameObject water = S2MWaterRenderer.Render(mapFile, mapWorld.transform, new()
@@ -338,35 +368,51 @@ public class Main : MonoBehaviour
       var stockpiles = new Assets.Code.Simulation.Economy.StockpileLocator(inventory, navigation, new S2MStorageAccessProvider(mapFile, navigation));
       laborPlan.OxHauling.ConfigureStorage(inventory, stockpiles);
       foreach (var job in laborPlan.Jobs)
+      {
         if (job is Assets.Code.Simulation.Labor.PitchWorkerJob pitch)
+        {
           pitch.ConfigureStorage(inventory, stockpiles);
+        }
+      }
 
       var granaries = new Assets.Code.Simulation.Economy.StorageLocator(inventory, navigation, new S2MStorageAccessProvider(mapFile, navigation), Assets.Code.Simulation.Economy.StorageKind.Granary);
       foreach (var job in laborPlan.Jobs)
+      {
         if (job is Assets.Code.Simulation.Labor.AppleFarmerJob farmer)
+        {
           farmer.ConfigureStorage(inventory, granaries);
+        }
+      }
 
       vegetation.AddComponent<S2MAppleOrchardView>().Initialize(laborPlan.AppleOrchards, vegetationData, vegetationRenderSettings, treeModelScale, sceneryScales);
       if (stockpileVisualSettings.Enabled)
+      {
         S2MStockpileRenderer.Create(mapFile, inventory, S2MStockpileAssets.Load(gameInstallPath, settings: stockpileVisualSettings), mapWorld.transform, terrainSettings);
+      }
 
       foreach (var job in laborPlan.Jobs)
+      {
         if (job is Assets.Code.Simulation.Labor.WoodcutterJob woodcutter)
         {
           woodcutter.ConfigureHarvest(harvestResources, woodcuttingSettings);
           woodcutter.ConfigureStorage(inventory, stockpiles);
         }
+      }
 
       S2MActorData actorData = await new S2MActorAssetLoader().LoadAsync(mapFile, gameInstallPath,
               actorRenderSettings.Overrides, actorRenderSettings.AnimationSamplesPerSecond, placements: laborPlan.StartupActors, assembly: horseCartSettings);
       if (this == null || mapWorld == null)
+      {
         throw new System.OperationCanceledException("Map loading was interrupted.");
+      }
 
       S2MActorRenderer.Render(actorData, mapWorld.transform, terrainSettings, actorRenderSettings, unitModelScale).Clock = Game.GetInstance().Simulation;
       var populationData = await S2MCampfirePopulationLoader.LoadRecruitsAsync(mapFile, gameInstallPath,
         recruitmentPlans, actorRenderSettings.AnimationSamplesPerSecond, jobs: laborPlan.Jobs, assembly: horseCartSettings, includeRuntimeWoodcutters: estateSawpitSettings.Enabled);
       if (this == null || mapWorld == null)
+      {
         throw new System.OperationCanceledException("Map loading was interrupted.");
+      }
 
       var populationRoot = new GameObject("Estate Population");
       populationRoot.transform.SetParent(mapWorld.transform, false);
@@ -399,20 +445,24 @@ public class Main : MonoBehaviour
         estateConstruction.PreparePresentation = presentation.BeginPreparation;
         estateConstruction.AdditionalPlacementRule = populationController.PreservesRecruitmentSeats;
         estateConstruction.ConstructionFailed += (estate, error) => Debug.LogWarning($"Estate {estate} granary construction failed: {error.Message}");
+
         estateHousing = new S2MEstateHovelConstruction(mapFile, aiRuntime.World, inventory, gameInstallPath, navigation, Labor, startupBuildingSettings, estateHovelSettings, construction: buildingConstruction);
         estateHousing.PreparePresentation = presentation.BeginPreparation;
         estateHousing.AdditionalPlacementRule = populationController.PreservesRecruitmentSeats;
         estateHousing.BuildingCompleted += populationController.AuthorizeHovel;
         estateHousing.ConstructionFailed += (estate, error) => Debug.LogWarning($"Estate {estate} hovel construction failed: {error.Message}");
+
         estateSawpits = new S2MEstateSawpitConstruction(mapFile, aiRuntime.World, inventory, gameInstallPath, navigation, Labor, startupBuildingSettings, estateSawpitSettings, foliage: harvestResources, construction: buildingConstruction);
         estateSawpits.PreparePresentation = presentation.BeginPreparation;
         estateSawpits.AdditionalPlacementRule = populationController.PreservesRecruitmentSeats;
         estateSawpits.PrepareLabor = p => populationController.PrepareSawpit(p, harvestResources, woodcuttingSettings, inventory, stockpiles);
         estateSawpits.ConstructionFailed += (estate, error) => Debug.LogWarning($"Estate {estate} sawpit construction failed: {error.Message}");
+
         kingdomStockpiles = new S2MKingdomStockpileConstruction(mapFile, aiRuntime.World, inventory, gameInstallPath, navigation, Labor, startupBuildingSettings, kingdomStockpileSettings, buildingConstruction);
         kingdomStockpiles.PreparePresentation = presentation.BeginPreparation;
         kingdomStockpiles.AdditionalPlacementRule = populationController.PreservesRecruitmentSeats;
         kingdomStockpiles.ConstructionFailed += (territory, error) => Debug.LogWarning($"Kingdom {territory} stockpile construction failed: {error.Message}");
+
         var estates = new BuildingConstructionPlanner(estateConstruction, estateHousing, estateSawpits);
         var kingdoms = new GeneralKingdomPlanner(kingdomStockpiles);
         constructionPlanner = new BuildingConstructionPlanner(estateConstruction, estateHousing, estateSawpits, kingdomStockpiles);
@@ -422,23 +472,32 @@ public class Main : MonoBehaviour
       RecordStage("placed actors and animations");
       Debug.Log($"Rendered {actorData.PlacedCount}/{mapFile.Actors.Count} placed actors ({actorData.InactiveCount} inactive).");
       foreach (string issue in actorData.Issues)
+      {
         Debug.LogWarning("Actor: " + issue);
+      }
 
       Debug.Log($"Map loaded in {loadTimer.Elapsed.TotalSeconds:F3}s: {string.Join(", ", loadStages)}.");
 
       Debug.Log($"Read S2M header: author={mapFile.Author}, type={mapFile.MapType}, balanced={mapFile.Balanced}, maxPlayers={mapFile.MaxPlayers}, version={mapFile.Version}; rendered {vegetationData.SupportedInstanceCount} scenery placements including {vegetationData.Grass.Count} grass cards ({vegetationData.InactiveInstanceCount} inactive, {vegetationData.UnsupportedInstanceCount} unsupported records).");
       foreach (string issue in vegetationData.Issues)
+      {
         Debug.LogWarning(issue);
+      }
 
       var cameraBounds = new Bounds(mapWorld.transform.TransformPoint(new Vector3(mapFile.MapSize * .5f, 0, mapFile.MapSize * .5f)),
               new Vector3(mapFile.MapSize * gameScale, 0, mapFile.MapSize * gameScale));
       foreach (var surface in mapWorld.GetComponentsInChildren<CameraSurface>())
+      {
         foreach (var renderer in surface.GetComponentsInChildren<Renderer>())
+        {
           cameraBounds.Encapsulate(renderer.bounds);
+        }
+      }
 
       previousBuildingViewCamera = buildingRenderSettings.ViewCamera;
       localPlayer = new LocalPlayerSession(mapWorld.transform, cameraBounds,
         S2MPlayerCameraStart.Resolve(mapFile, terrainSettings, mapWorld.transform), gameScale, playerCameraSettings);
+
       buildingRenderSettings.ViewCamera = localPlayer.Camera;
       RecordStage("local player camera/controls");
       LoadedMapPath = System.IO.Path.GetFullPath(mapPath);
@@ -479,7 +538,9 @@ public class Main : MonoBehaviour
     if (game != null)
     {
       if (game.AI == aiRuntime)
+      {
         game.AI = null;
+      }
 
       game.Inventory = null;
     }

@@ -15,7 +15,9 @@ public static class BlueprintPlacementValidation
   static void Check(bool value, string message)
   {
     if (!value)
+    {
       throw new Exception(message);
+    }
   }
 
   static AicCastleBlueprint Blueprint(
@@ -51,6 +53,7 @@ public static class BlueprintPlacementValidation
     try
     {
       for (int own = 0; own < 4; own++)
+      {
         for (int global = 0; global < 4; global++)
         {
           var bp = Blueprint(20, 48, 40, own);
@@ -60,61 +63,73 @@ public static class BlueprintPlacementValidation
           // Independently rotate every occupied native cell and compare the resulting rectangle.
           var cells = new List<(int X, int Z)>();
           for (int z = 40; z < 40 + d; z++)
+          {
             for (int x = 48; x < 48 + w; x++)
             {
               var p = global switch { 0 => (x, z), 1 => (z, -x), 2 => (-x, -z), _ => (-z, x) };
               cells.Add((layout.OriginX + p.Item1, layout.OriginZ + p.Item2));
             }
+          }
 
           Check(site.TileX == cells.Min(p => p.X) && site.TileZ == cells.Min(p => p.Z) && site.RotationQuarterTurns == (own + global) % 4, "Rotated blueprint rectangle incorrect");
           var def = S2MBuildingDefinition.Load(Install, "Hovel");
           using var search = new BlueprintBuildingSiteStrategy(layout, 20).Begin(new BuildingSiteContext(2, def, new MapPoint(0, 0), 0));
           Check(search.Step(out var candidate) == BuildingSiteStep.Candidate && candidate.BlueprintItemIndex == 0 && candidate.BlueprintKey == bp.Key, "Blueprint site provenance missing");
         }
+      }
 
       using (var f = new EstateSawpitValidation.Fixture())
-      using (var build = new S2MEstateGranaryConstruction(f.Map, f.World, f.Inventory, Install, f.Nav, f.Labor))
       {
-        f.Clock.Dispose();
-        var layout = new AicCastleLayout(Blueprint(6, 8, 8), 0, 0, 0);
-        build.UseBlueprintPlacement(2, layout, 6, false);
-        BuildingSiteCandidate provenance = default;
-        build.SiteCompleted += (_, site) => provenance = site;
-        using var clock = new AiScheduler(f.World, null, planner: build);
-        for (int i = 0; i < 200; i++)
+        using (var build = new S2MEstateGranaryConstruction(f.Map, f.World, f.Inventory, Install, f.Nav, f.Labor))
         {
-          clock.Advance(.1);
-          build.CommitPending(clock.Now);
-        }
+          f.Clock.Dispose();
+          var layout = new AicCastleLayout(Blueprint(6, 8, 8), 0, 0, 0);
+          build.UseBlueprintPlacement(2, layout, 6, false);
+          BuildingSiteCandidate provenance = default;
+          build.SiteCompleted += (_, site) => provenance = site;
 
-        var granary = f.Map.BuildingPlacements.Single(p => p.Type == "Granary");
-        Check(granary.MapX == 8 && granary.MapZ == 8 && provenance.BlueprintItemIndex == 0, "Blueprint-only goal did not use exact site");
+          using var clock = new AiScheduler(f.World, null, planner: build);
+          for (int i = 0; i < 200; i++)
+          {
+            clock.Advance(.1);
+            build.CommitPending(clock.Now);
+          }
+
+          var granary = f.Map.BuildingPlacements.Single(p => p.Type == "Granary");
+          Check(granary.MapX == 8 && granary.MapZ == 8 && provenance.BlueprintItemIndex == 0, "Blueprint-only goal did not use exact site");
+        }
       }
       using (var f = new EstateSawpitValidation.Fixture())
-      using (var build = new S2MEstateGranaryConstruction(f.Map, f.World, f.Inventory, Install, f.Nav, f.Labor))
       {
-        f.Clock.Dispose();
-        var layout = new AicCastleLayout(Blueprint(6, 20, 20), 0, 0, 0);
-        build.UseBlueprintPlacement(2, layout, 6, true);
-        string provenance = "uncommitted";
-        build.SiteCompleted += (_, site) => provenance = site.BlueprintKey;
-        using var clock = new AiScheduler(f.World, null, planner: build);
-        for (int i = 0; i < 200; i++)
+        using (var build = new S2MEstateGranaryConstruction(f.Map, f.World, f.Inventory, Install, f.Nav, f.Labor))
         {
-          clock.Advance(.1);
-          build.CommitPending(clock.Now);
-        }
+          f.Clock.Dispose();
+          var layout = new AicCastleLayout(Blueprint(6, 20, 20), 0, 0, 0);
+          build.UseBlueprintPlacement(2, layout, 6, true);
+          string provenance = "uncommitted";
+          build.SiteCompleted += (_, site) => provenance = site.BlueprintKey;
 
-        Check(build.CompletedCount == 1 && provenance == null, "Occupied blueprint slot did not fall back to ordinary placement");
+          using var clock = new AiScheduler(f.World, null, planner: build);
+          for (int i = 0; i < 200; i++)
+          {
+            clock.Advance(.1);
+            build.CommitPending(clock.Now);
+          }
+
+          Check(build.CompletedCount == 1 && provenance == null, "Occupied blueprint slot did not fall back to ordinary placement");
+        }
       }
       using (var f = new EstateSawpitValidation.Fixture())
       {
         var layout = new AicCastleLayout(Blueprint(2, 8, 8), 0, 0, 0);
         f.Build.UseBlueprintPlacement(2, layout, 2, false);
         var view = new View();
+
         f.Build.PreparePresentation = _ => view;
         for (int i = 0; i < 200 && f.Build.PendingCount == 0; i++)
+        {
           f.Clock.Advance(.1);
+        }
 
         f.Build.CommitPending(f.Clock.Now);
         Check(f.Inventory.AvailableAmount(2, Goods.Wood) == 29, "Preparation did not reserve cost");
@@ -127,38 +142,43 @@ public static class BlueprintPlacementValidation
         Check(f.Build.CompletedCount == 1 && f.Inventory.Amount(2, Goods.Wood) == 29, "General strategy did not resume or charged twice");
       }
       using (var f = new EstateSawpitValidation.Fixture())
-      using (var build = new S2MEstateGranaryConstruction(f.Map, f.World, f.Inventory, Install, f.Nav, f.Labor))
       {
-        f.Clock.Dispose();
-        build.UseBlueprintPlacement(2, new AicCastleLayout(Blueprint(6, 20, 20), 0, 0, 0), 6, false);
-        using var clock = new AiScheduler(f.World, null, planner: build);
-        for (int i = 0; i < 200; i++)
+        using (var build = new S2MEstateGranaryConstruction(f.Map, f.World, f.Inventory, Install, f.Nav, f.Labor))
         {
-          clock.Advance(.1);
-          build.CommitPending(clock.Now);
-        }
+          f.Clock.Dispose();
+          build.UseBlueprintPlacement(2, new AicCastleLayout(Blueprint(6, 20, 20), 0, 0, 0), 6, false);
+          using var clock = new AiScheduler(f.World, null, planner: build);
+          for (int i = 0; i < 200; i++)
+          {
+            clock.Advance(.1);
+            build.CommitPending(clock.Now);
+          }
 
-        Check(build.CompletedCount == 0, "Strict blueprint mode silently placed elsewhere");
-        build.SetPlacementStrategy(2, null);
-        for (int i = 0; i < 200; i++)
-        {
-          clock.Advance(.1);
-          build.CommitPending(clock.Now);
-        }
+          Check(build.CompletedCount == 0, "Strict blueprint mode silently placed elsewhere");
+          build.SetPlacementStrategy(2, null);
+          for (int i = 0; i < 200; i++)
+          {
+            clock.Advance(.1);
+            build.CommitPending(clock.Now);
+          }
 
-        Check(build.CompletedCount == 1, "Strict-to-general switch stalled");
+          Check(build.CompletedCount == 1, "Strict-to-general switch stalled");
+        }
       }
       using (var f = new EstateSawpitValidation.Fixture())
       {
         f.Build.UseBlueprintPlacement(2, new AicCastleLayout(Blueprint(2, 8, 8), 0, 0, 0), 2, false);
         var view = new View();
+
         f.Build.PreparePresentation = _ =>
         {
           f.Build.SetPlacementStrategy(2, null);
           return view;
         };
         for (int i = 0; i < 200 && f.Build.PendingCount == 0; i++)
+        {
           f.Clock.Advance(.1);
+        }
 
         f.Build.CommitPending(f.Clock.Now);
         Check(view.Disposed && f.Build.CompletedCount == 0 && f.Inventory.AvailableAmount(2, Goods.Wood) == 32, "Reentrant preparation switch leaked state or costs");
@@ -169,7 +189,9 @@ public static class BlueprintPlacementValidation
         f.World.Changed += (estate, change) =>
         {
           if (estate == 2 && f.World.Territories[2].BuildingCount("SawPit") > 0)
+          {
             f.Build.SetPlacementStrategy(2, null);
+          }
         };
         f.Tick();
         Check(f.Build.CompletedCount == 1 && f.Inventory.Amount(2, Goods.Wood) == 29, "Switch during publication interrupted atomic cost commit");

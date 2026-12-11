@@ -18,17 +18,23 @@ namespace Assets.Code.Stronghold2.MapLoading
     public static IReadOnlyList<S2MCampfireLayout> Create(S2MFile map, PopulationSettings settings = null)
     {
       if (map == null)
+      {
         throw new ArgumentNullException(nameof(map));
+      }
 
       var hovels = new Dictionary<int, int>();
       foreach (var building in map.BuildingPlacements)
       {
         if (building.Type != "Hovel")
+        {
           continue;
+        }
 
         int estate = EstateAtBuilding(map, building);
         if (estate >= 0)
+        {
           hovels[estate] = hovels.TryGetValue(estate, out int count) ? count + 1 : 1;
+        }
       }
 
       var result = new List<S2MCampfireLayout>();
@@ -54,10 +60,14 @@ namespace Assets.Code.Stronghold2.MapLoading
     public static int EstateAtBuilding(S2MFile map, BuildingPlacement building)
     {
       if (building.RuntimeEstateId.HasValue)
+      {
         return building.RuntimeEstateId.Value;
+      }
 
       if (building.StartupEstateId.HasValue)
+      {
         return building.StartupEstateId.Value;
+      }
       // Model origins can sit exactly on an estate boundary. Sample inside the reserved footprint.
       int turns = ((int)Math.Round(building.RotationDegrees / 90) % 4 + 4) % 4;
       float x = building.MapX + (turns == 2 || turns == 3 ? -.5f : .5f) * building.FootprintWidth;
@@ -65,7 +75,9 @@ namespace Assets.Code.Stronghold2.MapLoading
       var layer = map.RadarEstateLayer;
       int ix = (int)Math.Floor(x), iz = (int)Math.Floor(z);
       if (layer?.EstateIds == null || ix < 0 || iz < 0 || ix >= layer.Width || iz >= layer.Height)
+      {
         return -1;
+      }
 
       int id = layer.EstateIds[iz * layer.Width + ix];
       return id > 0 && id <= 31 ? id : -1;
@@ -79,7 +91,9 @@ namespace Assets.Code.Stronghold2.MapLoading
     {
       var h = map.HeightLayer;
       if (h?.Heights == null)
+      {
         return 0;
+      }
 
       int ix = Mathf.Clamp(Mathf.FloorToInt(x), 0, h.Width - 1), iz = Mathf.Clamp(Mathf.FloorToInt(z), 0, h.Height - 1);
       return h.Heights[iz * h.Width + ix];

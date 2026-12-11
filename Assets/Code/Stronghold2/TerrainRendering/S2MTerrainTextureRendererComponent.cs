@@ -19,53 +19,73 @@ namespace Assets.Code.Stronghold2.TerrainRendering
     private void OnEnable()
     {
       if (terrainRenderer != null)
+      {
         terrainRenderer.TerrainRendered += OnTerrainRendered;
+      }
 
       if (textureLoader != null)
+      {
         textureLoader.TerrainTexturesLoaded += OnTerrainTexturesLoaded;
+      }
     }
 
     private void Start()
     {
       if (renderWhenReady)
+      {
         TryApply();
+      }
     }
 
     private void OnDisable()
     {
       if (terrainRenderer != null)
+      {
         terrainRenderer.TerrainRendered -= OnTerrainRendered;
+      }
 
       if (textureLoader != null)
+      {
         textureLoader.TerrainTexturesLoaded -= OnTerrainTexturesLoaded;
+      }
     }
 
     [ContextMenu("Apply Loaded S2M Terrain Textures")]
     public void Apply()
     {
       if (!TryApply())
+      {
         throw new InvalidOperationException("Load both the S2M terrain mesh and its terrain textures before applying them.");
+      }
     }
 
     private void OnTerrainRendered(GameObject _)
     {
       if (renderWhenReady)
+      {
         TryApply();
+      }
     }
 
     private void OnTerrainTexturesLoaded(S2MTerrainTextureData _)
     {
       if (renderWhenReady)
+      {
         TryApply();
+      }
     }
 
     private bool TryApply()
     {
       if (terrainRenderer?.RenderedTerrain == null || textureLoader?.LoadedTerrainTextures == null)
+      {
         return false;
+      }
 
       if (terrainRenderer.RenderedMap != textureLoader.LoadedTerrainTextures.Map)
+      {
         return false;
+      }
 
       S2MTerrainTextureRenderer.Apply(terrainRenderer.RenderedTerrain, textureLoader.LoadedTerrainTextures, settings);
       return true;

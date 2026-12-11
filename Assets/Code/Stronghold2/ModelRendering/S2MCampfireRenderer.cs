@@ -96,7 +96,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
     {
       time += Clock?.DeltaTime ?? Time.deltaTime;
       if (material != null)
+      {
         material.SetFloat("_FireTime", time);
+      }
     }
 
     private void OnDestroy()
@@ -111,9 +113,13 @@ namespace Assets.Code.Stronghold2.ModelRendering
       if (value != null)
       {
         if (Application.isPlaying)
+        {
           Destroy(value);
+        }
         else
+        {
           DestroyImmediate(value);
+        }
       }
     }
   }

@@ -21,17 +21,23 @@ namespace Assets.Code.Stronghold2.ModelRendering
       )
     {
       if (vegetation == null)
+      {
         throw new ArgumentNullException(nameof(vegetation));
+      }
 
       if (!(treeModelScale > 0f) || float.IsInfinity(treeModelScale))
+      {
         throw new ArgumentOutOfRangeException(nameof(treeModelScale), "Tree model scale must be finite and positive.");
+      }
 
       settings ??= new S2MVegetationRenderSettings();
       settings.TreeSway?.Validate();
       modelScales ??= new S2MSceneryModelScales();
       modelScales.Validate();
       if (!(naturalStoneTextureBrightness >= 0f) || float.IsInfinity(naturalStoneTextureBrightness))
+      {
         throw new ArgumentOutOfRangeException(nameof(naturalStoneTextureBrightness), "Texture brightness must be finite and nonnegative.");
+      }
 
       if (settings.AssetScaleMultiplier <= 0f)
       {
@@ -42,7 +48,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
 
       var root = new GameObject(objectName);
       if (parent != null)
+      {
         root.transform.SetParent(parent, false);
+      }
 
       var harvesting = root.AddComponent<S2MFoliageHarvestView>();
       harvesting.PrepareLogs(vegetation.LogModels, settings.HorizontalCellSize);
@@ -53,12 +61,20 @@ namespace Assets.Code.Stronghold2.ModelRendering
       {
         var farmRefs = new HashSet<uint>();
         foreach (var b in vegetation.Map.BuildingPlacements)
+        {
           if (b.Type == "AppleFarm")
+          {
             farmRefs.Add(b.SavedBuildingReference);
+          }
+        }
 
         foreach (var p in vegetation.Map.PlantActors)
+        {
           if (p.Kind == SceneryKind.AppleTree && p.FarmReference != 0 && farmRefs.Contains(p.FarmReference))
+          {
             ownedApples.Add(p.Id);
+          }
+        }
       }
 
       foreach (S2MVegetationBatch batch in vegetation.Batches)
@@ -69,12 +85,18 @@ namespace Assets.Code.Stronghold2.ModelRendering
         {
           var retained = new List<SceneryInstance>();
           foreach (var instance in instances)
+          {
             if (!ownedApples.Contains(instance.ResourceId))
+            {
               retained.Add(instance);
+            }
+          }
 
           instances = retained;
           if (instances.Count == 0)
+          {
             continue;
+          }
         }
 
         var transforms = new List<Granny2ModelInstance>(instances.Count);
@@ -111,7 +133,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
         };
         if (rocks && instances[0].Kind == SceneryKind.NaturalStone
           && modelSettings.OpaqueShader == null && modelSettings.FallbackMaterial == null)
+        {
           throw new InvalidOperationException("Stronghold 2 natural stone shader is missing.");
+        }
 
         GameObject renderedBatch = Granny2ModelRenderer.RenderInstances(
                   batch.Model,
@@ -120,10 +144,14 @@ namespace Assets.Code.Stronghold2.ModelRendering
                   modelSettings,
                   batch.AssetRelativePath.Replace('\\', '/'));
         for (int i = 0; i < instances.Count; i++)
+        {
           harvesting.Register(instances[i], renderedBatch.transform.GetChild(i), settings.FlipX, settings.FlipZ, modelSettings.UnitScale / settings.HorizontalCellSize);
+        }
 
         if (vegetation.Map != null)
+        {
           for (int i = 0; i < instances.Count; i++)
+          {
             if (instances[i].Kind == SceneryKind.NaturalStone || instances[i].Kind == SceneryKind.IronOre
               || (instances[i].Kind == SceneryKind.Rocks && instances[i].Family == 8))
             {
@@ -135,6 +163,8 @@ namespace Assets.Code.Stronghold2.ModelRendering
 
               stoneVisibility.Register(instances[i], renderedBatch.transform.GetChild(i).gameObject);
             }
+          }
+        }
       }
 
       S2MGrassRenderer.Render(vegetation, root.transform, settings, modelScales.Grass);
@@ -190,7 +220,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
     {
       if (settings == null || !settings.Enabled || settings.Strength == 0f
         || (source.Kind != SceneryKind.Forest && source.Kind != SceneryKind.Shrubs))
+      {
         return Vector4.zero;
+      }
       // Position-based avalanche hash: stable across loads and independent of batch order.
       uint seed = unchecked((uint)Mathf.RoundToInt(source.RawX) * 73856093u
         ^ (uint)Mathf.RoundToInt(source.RawZ) * 19349663u ^ (uint)source.Family * 83492791u);
@@ -214,7 +246,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
     {
       HeightLayer layer = map?.HeightLayer;
       if (layer?.Heights == null)
+      {
         throw new InvalidOperationException("Scenery requires loaded terrain heights.");
+      }
 
       int cx = Mathf.Clamp(Mathf.FloorToInt(x), 0, layer.Width - 1);
       int cz = Mathf.Clamp(Mathf.FloorToInt(z), 0, layer.Height - 1);

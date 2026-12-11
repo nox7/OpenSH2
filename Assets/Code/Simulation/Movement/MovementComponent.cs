@@ -20,7 +20,9 @@ namespace Assets.Code.Simulation.Movement
       for (int i = waypoint; path != null && i < path.Count; i++)
       {
         if (navigation.ChangedNear(from, path[i], sinceRevision))
+        {
           return true;
+        }
 
         from = path[i];
       }
@@ -34,7 +36,9 @@ namespace Assets.Code.Simulation.Movement
       for (int i = waypoint; path != null && i < path.Count; i++)
       {
         if (!navigation.CanTravel(from, path[i]))
+        {
           return false;
+        }
 
         from = path[i];
       }
@@ -51,7 +55,9 @@ namespace Assets.Code.Simulation.Movement
     public void Follow(IReadOnlyList<MapPoint> route)
     {
       if (route == null || route.Count == 0)
+      {
         throw new ArgumentException("A movement route must contain a start point.", nameof(route));
+      }
 
       path = route;
       waypoint = 1;
@@ -71,11 +77,15 @@ namespace Assets.Code.Simulation.Movement
       while (IsFollowingPath)
       {
         if (!MoveTo(path[waypoint], ref remaining, speed))
+        {
           return;
+        }
 
         waypoint++;
         if (remaining <= 0 && IsFollowingPath)
+        {
           return;
+        }
       }
     }
 
@@ -95,7 +105,9 @@ namespace Assets.Code.Simulation.Movement
       }
 
       if (remaining <= 0)
+      {
         return false;
+      }
 
       float step = Math.Min(distance, speed * remaining), t = step / distance;
       Heading = (float)(Math.Atan2(goal.X - Position.X, goal.Z - Position.Z) * 180 / Math.PI);
@@ -115,7 +127,9 @@ namespace Assets.Code.Simulation.Movement
     private static void Validate(float speed)
     {
       if (!(speed > 0) || float.IsInfinity(speed))
+      {
         throw new ArgumentOutOfRangeException(nameof(speed));
+      }
     }
   }
 }

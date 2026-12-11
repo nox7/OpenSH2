@@ -43,13 +43,19 @@ namespace Assets.Code.Simulation.Labor
         UnitScale,
         LogPileScale
       })
+      {
         if (!(value > 0) || float.IsInfinity(value))
+        {
           throw new ArgumentOutOfRangeException(nameof(WoodcuttingSettings));
+        }
+      }
 
       if (!(SearchRadiusCells >= 0) || float.IsInfinity(SearchRadiusCells) || FellingCycles < 1 || ChoppingCycles < 1
               || LogsPerTree < 1 || LogsPerTree > 6 || LogsPerBush < 1 || LogsPerBush > 6
               || CartParkingDistance <= ChopDistance)
+      {
         throw new ArgumentOutOfRangeException(nameof(WoodcuttingSettings));
+      }
     }
   }
 }

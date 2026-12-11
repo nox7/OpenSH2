@@ -51,9 +51,15 @@ namespace Assets.Code.Stronghold2.AssetLoading
       result.BoneIndices.AddRange(BoneIndices);
       result.BoneWeights.AddRange(BoneWeights);
       for (int frame = 0; frame < 2; frame++)
+      {
         for (int bone = 0; bone < Bones; bone++)
+        {
           for (int axis = 0; axis < 4; axis++)
+          {
             result.Matrices[(frame * Bones + bone) * 16 + axis * 5] = 1;
+          }
+        }
+      }
 
       return result;
     }
@@ -62,7 +68,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
     {
       using var r = new BinaryReader(File.OpenRead(path));
       if (Encoding.ASCII.GetString(r.ReadBytes(8)) != "OSH2ACT\0" || r.ReadInt32() != 2)
+      {
         throw new InvalidDataException("Unsupported actor cache.");
+      }
 
       var motion = new Granny2ActorMotion
       {
@@ -71,21 +79,29 @@ namespace Assets.Code.Stronghold2.AssetLoading
         Frames = Count(r, 36001)
       };
       if (!(motion.Duration > 0) || motion.Duration > 600 || motion.Bones == 0 || motion.Frames < 2)
+      {
         throw new InvalidDataException("Invalid actor clip dimensions.");
+      }
 
       int names = Count(r, 1024);
       if (names * 2 != motion.Bones)
+      {
         throw new InvalidDataException("Invalid attachment palette.");
+      }
 
       for (int i = 0; i < names; i++)
+      {
         motion.BoneNames.Add(r.ReadString());
+      }
 
       int meshes = Count(r, 10000);
       for (int m = 0; m < meshes; m++)
       {
         int vertices = Count(r, 1000000);
         if ((long)vertices * 32 > r.BaseStream.Length - r.BaseStream.Position)
+        {
           throw new EndOfStreamException();
+        }
 
         var indices = new Vector4[vertices];
         var weights = new Vector4[vertices];
@@ -97,7 +113,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
             int bone = r.ReadInt32();
             float weight = r.ReadSingle();
             if (bone < 0 || bone >= motion.Bones || !(weight >= 0 && weight <= 1))
+            {
               throw new InvalidDataException("Invalid actor weight.");
+            }
 
             indices[v][w] = bone;
             weights[v][w] = weight;
@@ -105,7 +123,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
           }
 
           if (Math.Abs(sum - 1) > .001f)
+          {
             throw new InvalidDataException("Unnormalized actor weights.");
+          }
         }
 
         motion.BoneIndices.Add(indices);
@@ -114,14 +134,18 @@ namespace Assets.Code.Stronghold2.AssetLoading
 
       int count = checked(motion.Bones * motion.Frames * 16);
       if (count > 64000000 || (long)count * 4 != r.BaseStream.Length - r.BaseStream.Position)
+      {
         throw new InvalidDataException("Truncated actor matrix cache.");
+      }
 
       motion.Matrices = new float[count];
       for (int i = 0; i < count; i++)
       {
         float value = r.ReadSingle();
         if (float.IsNaN(value) || float.IsInfinity(value))
+        {
           throw new InvalidDataException("Non-finite actor matrix.");
+        }
 
         motion.Matrices[i] = value;
       }
@@ -133,7 +157,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
     {
       int n = r.ReadInt32();
       if (n < 0 || n > max)
+      {
         throw new InvalidDataException("Invalid actor cache count.");
+      }
 
       return n;
     }
@@ -172,7 +198,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
     {
       // Prevent concurrent loaders from writing the same native cache temporary file.
       lock (Granny2AnimationAssetLoader.ConversionGate)
+      {
         return LoadCore(map, installation, overrides, samplesPerSecond, converterPath, cacheDirectory, placements, assembly);
+      }
     }
 
     private S2MActorData LoadCore(
@@ -187,10 +215,14 @@ namespace Assets.Code.Stronghold2.AssetLoading
       )
     {
       if (map == null)
+      {
         throw new ArgumentNullException(nameof(map));
+      }
 
       if (samplesPerSecond < 1 || samplesPerSecond > 60)
+      {
         throw new ArgumentOutOfRangeException(nameof(samplesPerSecond));
+      }
 
       converterPath ??= Granny2AssetConverter.DefaultConverterPath;
       cacheDirectory ??= Path.Combine(Application.persistentDataPath, "OpenSH2", "Cache", "Actors");
@@ -212,7 +244,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
           foreach (var asset in catalog.ResolveParts(actor))
           {
             if (!batches.TryGetValue(asset.Key, out var batch))
+            {
               batches[asset.Key] = batch = new S2MActorBatchData { Asset = asset };
+            }
 
             batch.Placements.Add(actor);
             batch.Scales.Add(asset.Scale);
@@ -229,18 +263,26 @@ namespace Assets.Code.Stronghold2.AssetLoading
       {
         paths.Add(batch.Asset.ModelPath);
         foreach (var attachment in batch.Asset.Attachments)
+        {
           paths.Add(attachment.ModelPath);
+        }
       }
 
       string installationKey;
       using (var sha = SHA256.Create())
+      {
         installationKey = BitConverter.ToString(sha.ComputeHash(
                 Encoding.UTF8.GetBytes(Path.GetFullPath(installation).ToUpperInvariant())), 0, 8).Replace("-", "");
+      }
       var models = Granny2AssetConverter.LoadOrConvertMany(installation, paths, converterPath, Path.Combine(cacheDirectory, "Meshes", installationKey));
       var requests = new List<Granny2AnimationRequest>();
       foreach (var batch in batches.Values)
+      {
         if (models[batch.Asset.ModelPath].Error == null)
+        {
           requests.Add(new Granny2AnimationRequest(batch.Asset.ModelPath, batch.Asset.AnimationPath));
+        }
+      }
 
       var motions = Granny2AnimationAssetLoader.LoadOrConvertMany(installation, requests, samplesPerSecond, converterPath, cacheDirectory);
       var loadedIds = new HashSet<int>();
@@ -251,11 +293,15 @@ namespace Assets.Code.Stronghold2.AssetLoading
           var batch = pair.Value;
           var modelResult = models[batch.Asset.ModelPath];
           if (modelResult.Error != null)
+          {
             throw new InvalidDataException(modelResult.Error.Message, modelResult.Error);
+          }
 
           var animation = motions[new Granny2AnimationRequest(batch.Asset.ModelPath, batch.Asset.AnimationPath).Key];
           if (animation.Error != null)
+          {
             throw new InvalidDataException(animation.Error.Message, animation.Error);
+          }
 
           batch.Model = modelResult.Model;
           batch.Motion = batch.Asset.UseBindPose ? animation.Motion.CreateBindPose() : animation.Motion;
@@ -263,14 +309,20 @@ namespace Assets.Code.Stronghold2.AssetLoading
           {
             var model = models[attachment.ModelPath];
             if (model.Error != null)
+            {
               issues.Add(attachment.ModelPath + ": " + model.Error.Message);
+            }
             else
+            {
               batch.Attachments.Add((model.Model, attachment.Point, attachment.BoneName));
+            }
           }
 
           result.Batches.Add(batch);
           foreach (var placement in batch.Placements)
+          {
             loadedIds.Add(placement.Id);
+          }
         }
         catch (Exception e) when (e is IOException || e is InvalidDataException)
         {

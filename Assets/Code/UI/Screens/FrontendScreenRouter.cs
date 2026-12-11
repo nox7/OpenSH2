@@ -22,7 +22,9 @@ namespace Assets.Code.UI.Screens
       }
 
       if (current == next)
+      {
         return;
+      }
 
       current?.Hide();
       current = next;
@@ -42,7 +44,9 @@ namespace Assets.Code.UI.Screens
     public void Dispose()
     {
       foreach (var screen in screens.Values)
+      {
         screen.Dispose();
+      }
 
       screens.Clear();
       factories.Clear();

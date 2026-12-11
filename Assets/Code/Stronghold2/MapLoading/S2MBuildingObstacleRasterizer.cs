@@ -40,7 +40,9 @@ namespace Assets.Code.Stronghold2.MapLoading
           Vector3 normal = Vector3.Cross(b - a, c - a).normalized;
           // Walking ramps and short stair risers are surfaces to traverse, not walls to slice.
           if (Math.Abs(normal.y) > .65f || Math.Max(a.y, Math.Max(b.y, c.y)) - Math.Min(a.y, Math.Min(b.y, c.y)) <= maximumStepHeight)
+          {
             continue;
+          }
 
           foreach (float height in SliceHeights)
           {
@@ -52,7 +54,9 @@ namespace Assets.Code.Stronghold2.MapLoading
             Intersect(b, c, y, ref first, ref second, ref count);
             Intersect(c, a, y, ref first, ref second, ref count);
             if (count >= 2)
+            {
               BlockSegment(first, second, blocked, size, resolution);
+            }
           }
         }
       }
@@ -68,16 +72,24 @@ namespace Assets.Code.Stronghold2.MapLoading
       )
     {
       if ((a.y < y && b.y < y) || (a.y > y && b.y > y) || Math.Abs(a.y - b.y) < .000001f)
+      {
         return;
+      }
 
       Vector3 point = Vector3.LerpUnclamped(a, b, (y - a.y) / (b.y - a.y));
       if (count > 0 && (point - first).sqrMagnitude < .00000001f)
+      {
         return;
+      }
 
       if (count == 0)
+      {
         first = point;
+      }
       else
+      {
         second = point;
+      }
 
       count++;
     }
@@ -97,13 +109,17 @@ namespace Assets.Code.Stronghold2.MapLoading
       Vector2 start = new(a.x, a.z), delta = new(b.x - a.x, b.z - a.z);
       float length = delta.sqrMagnitude;
       for (int z = minZ; z <= maxZ; z++)
+      {
         for (int x = minX; x <= maxX; x++)
         {
           Vector2 point = new((x + .5f) / resolution, (z + .5f) / resolution);
           float t = length > 0 ? Mathf.Clamp01(Vector2.Dot(point - start, delta) / length) : 0;
           if ((point - start - delta * t).sqrMagnitude <= Clearance * Clearance)
+          {
             blocked[z * size + x] = true;
+          }
         }
+      }
     }
   }
 }

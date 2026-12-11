@@ -35,11 +35,15 @@ namespace Assets.Code.Stronghold2.ModelRendering
     {
       settings.Validate();
       if (!SystemInfo.supportsInstancing || !SystemInfo.SupportsTextureFormat(TextureFormat.RGBAFloat))
+      {
         throw new NotSupportedException("Building animation requires instancing and RGBAFloat vertex textures.");
+      }
 
       Material template = Resources.Load<Material>("InstancedActor");
       if (template == null || !template.shader.isSupported)
+      {
         throw new NotSupportedException("Animated model shader is unavailable.");
+      }
 
       var root = Granny2ModelRenderer.RenderInstances(model, placements, parent, new Granny2ModelRenderSettings
       {
@@ -55,19 +59,27 @@ namespace Assets.Code.Stronghold2.ModelRendering
         Transform prototype = root.transform.GetChild(0);
         var filters = prototype.GetComponentsInChildren<MeshFilter>(true);
         if (filters.Length != motion.BoneIndices.Count)
+        {
           throw new InvalidOperationException("Building animation mesh/skin mismatch.");
+        }
 
         for (int i = 0; i < filters.Length; i++)
+        {
           Granny2AnimationRendering.ApplySkin(filters[i].sharedMesh, motion, motion.BoneIndices[i], motion.BoneWeights[i], modelSettings.UnitScale);
+        }
 
         var unique = new HashSet<Material>();
         foreach (var r in prototype.GetComponentsInChildren<MeshRenderer>(true))
+        {
           foreach (var material in r.sharedMaterials)
+          {
             if (unique.Add(material))
             {
               Granny2AnimationRendering.ConfigureMaterial(material, motion, texture, modelSettings.UnitScale);
               material.SetFloat("_ActorReceiveShadows", 1);
             }
+          }
+        }
 
         var clock = root.AddComponent<S2MBuildingAmbientAnimation>();
         clock.properties = new MaterialPropertyBlock();
@@ -91,9 +103,13 @@ namespace Assets.Code.Stronghold2.ModelRendering
       catch
       {
         if (Application.isPlaying)
+        {
           Destroy(root);
+        }
         else
+        {
           DestroyImmediate(root);
+        }
 
         throw;
       }
@@ -102,10 +118,14 @@ namespace Assets.Code.Stronghold2.ModelRendering
     public bool SetPlaying(int buildingId, bool playing)
     {
       if (!instances.TryGetValue(buildingId, out var instance))
+      {
         return false;
+      }
 
       if (instance.Playing == playing)
+      {
         return true;
+      }
 
       instance.Offset += playing ? -AnimationTime : AnimationTime;
       instance.Playing = playing;
@@ -117,9 +137,15 @@ namespace Assets.Code.Stronghold2.ModelRendering
     {
       var unique = new HashSet<Material>();
       foreach (var instance in instances.Values)
+      {
         foreach (var renderer in instance.Renderers)
+        {
           foreach (var material in renderer.sharedMaterials)
+          {
             unique.Add(material);
+          }
+        }
+      }
 
       materials = new Material[unique.Count];
       unique.CopyTo(materials);
@@ -139,20 +165,28 @@ namespace Assets.Code.Stronghold2.ModelRendering
     public void SetTime(float seconds)
     {
       if (float.IsNaN(seconds) || float.IsInfinity(seconds))
+      {
         throw new ArgumentOutOfRangeException(nameof(seconds));
+      }
 
       AnimationTime = seconds;
       foreach (var material in materials)
+      {
         material.SetFloat("_ActorClock", AnimationTime);
+      }
     }
 
     public void Advance(float seconds)
     {
       if (!(seconds >= 0) || float.IsInfinity(seconds))
+      {
         throw new ArgumentOutOfRangeException(nameof(seconds));
+      }
 
       if (settings.Enabled)
+      {
         SetTime(AnimationTime + seconds * settings.PlaybackSpeed);
+      }
     }
 
     public Assets.Code.Simulation.SimulationClock Clock { get; set; }
@@ -160,7 +194,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
     private void LateUpdate()
     {
       if (settings != null)
+      {
         Advance(Clock?.DeltaTime ?? Time.deltaTime);
+      }
     }
   }
 }

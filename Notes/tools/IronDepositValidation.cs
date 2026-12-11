@@ -33,12 +33,18 @@ public static class IronDepositValidation
         int cells = features.Count(v => v == 35);
         total += cells;
         for (int i = 0; i < features.Length; i++)
+        {
           if (features[i] == 35 && original[i] != 39)
+          {
             Check(effective[i] == 35, "Iron texture missing");
+          }
+        }
 
         Check(original.SequenceEqual(map.WaterLayer.SurfaceMaterialIds) && features.SequenceEqual(map.WaterLayer.LandscapeFeatureValues), "Source grids mutated");
         if (chapter != 8 && chapter != 10 && chapter != 5)
+        {
           continue;
+        }
 
         const string install = "C:/Steam/steamapps/common/Stronghold 2";
         var loader = new S2MVegetationAssetLoader();
@@ -68,12 +74,14 @@ public static class IronDepositValidation
         var world = new GameObject("Iron validation");
         var rocks = S2MVegetationRenderer.Render(subset, world.transform, modelScales: new S2MSceneryModelScales { Rocks = .5f });
         foreach (var mr in rocks.GetComponentsInChildren<MeshRenderer>())
+        {
           foreach (var material in mr.sharedMaterials)
           {
             Check(!material.IsKeywordEnabled("_ALPHATEST_ON"), "Ore uses cutout foliage materials");
             Check(material.GetTexture("_BaseMap") != null, "Ore texture missing");
             Check(!ShaderUtil.ShaderHasError(material.shader), "Ore shader error");
           }
+        }
 
         var textures = new S2MTerrainTextureAssetLoader().Load(map, install);
         Check(textures.Textures.ContainsKey(35) && !textures.UnsupportedMaterialIds.Contains((byte)35), "Iron DDS not loaded");
@@ -83,7 +91,9 @@ public static class IronDepositValidation
         Check(array.depth == 28 && S2MTerrainTextureAssetCatalog.GetMaterialIdForSlice(27) == 35, "Iron array slice missing");
         Check(!ShaderUtil.ShaderHasError(terrain.GetComponentInChildren<MeshRenderer>().sharedMaterial.shader), "Terrain shader error");
         if (chapter == 8)
+        {
           Preview(world, placements[0], map);
+        }
 
         var state = world.GetComponent<S2MSceneryOcclusion>().Occupancy;
         var building = new BuildingPlacement();
@@ -119,7 +129,9 @@ public static class IronDepositValidation
   {
     var pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/Settings/PC_RPAsset.asset");
     GraphicsSettings.defaultRenderPipeline = pipeline;
+
     QualitySettings.renderPipeline = pipeline;
+
     RenderSettings.ambientMode = AmbientMode.Flat;
     RenderSettings.ambientLight = Color.gray;
     var light = new GameObject("Sun").AddComponent<Light>();
@@ -130,14 +142,19 @@ public static class IronDepositValidation
     camera.gameObject.AddComponent<UniversalAdditionalCameraData>();
     camera.orthographic = true;
     camera.orthographicSize = 7;
+
     var target = new Vector3(first.MapX, map.HeightLayer.Heights[(int)first.MapZ * map.MapSize + (int)first.MapX] / 1024f, first.MapZ);
+
     camera.transform.position = target + new Vector3(-8, 12, -8);
     camera.transform.LookAt(target);
     var rt = new RenderTexture(900, 700, 24);
     for (int i = 0; i < 2; i++)
+    {
       RenderPipeline.SubmitRenderRequest(camera, new UniversalRenderPipeline.SingleCameraRequest { destination = rt });
+    }
 
     RenderTexture.active = rt;
+
     var image = new Texture2D(900, 700, TextureFormat.RGB24, false);
     image.ReadPixels(new Rect(0, 0, 900, 700), 0, 0);
     image.Apply();
@@ -158,6 +175,8 @@ public static class IronDepositValidation
   static void Check(bool ok, string message)
   {
     if (!ok)
+    {
       throw new Exception(message);
+    }
   }
 }

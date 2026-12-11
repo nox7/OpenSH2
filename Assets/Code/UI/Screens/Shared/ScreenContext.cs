@@ -48,7 +48,9 @@ namespace Assets.Code.UI.Screens.Shared
     private void Leave(PointerLeaveEvent evt)
     {
       if (hovered == evt.currentTarget)
+      {
         hovered = null;
+      }
 
       Refresh();
     }
@@ -62,7 +64,9 @@ namespace Assets.Code.UI.Screens.Shared
     private void Blur(FocusOutEvent evt)
     {
       if (focused == evt.currentTarget)
+      {
         focused = null;
+      }
 
       Refresh();
     }
@@ -73,7 +77,9 @@ namespace Assets.Code.UI.Screens.Shared
       bool hasContext = shown && active != null && entries.ContainsKey(active);
       description.text = hasContext ? entries[active].Text : defaultText;
       if (preview == null)
+      {
         return;
+      }
 
       preview.image = hasContext ? entries[active].Preview : null;
       preview.style.display = preview.image == null ? DisplayStyle.None : DisplayStyle.Flex;

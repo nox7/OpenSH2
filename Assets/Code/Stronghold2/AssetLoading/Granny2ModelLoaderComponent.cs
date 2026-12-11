@@ -21,7 +21,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
     private void Start()
     {
       if (loadOnStart)
+      {
         Load();
+      }
     }
 
     [ContextMenu("Load Stronghold 2 GR2 Model")]

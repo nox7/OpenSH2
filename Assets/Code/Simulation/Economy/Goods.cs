@@ -86,9 +86,15 @@ namespace Assets.Code.Simulation.Economy
     public GoodsCatalog(StorageSettings settings = null)
     {
       if (settings?.PalletCapacities != null)
+      {
         foreach (var item in settings.PalletCapacities)
+        {
           if (item != null && (!Enum.IsDefined(typeof(Goods), item.Goods) || item.Capacity <= 0))
+          {
             throw new ArgumentException("Invalid pallet capacity override.");
+          }
+        }
+      }
 
       foreach (Goods goods in Enum.GetValues(typeof(Goods)))
       {
@@ -96,14 +102,20 @@ namespace Assets.Code.Simulation.Economy
         var kind = id <= 11 ? StorageKind.Stockpile : id <= 18 ? StorageKind.Pantry : id <= 24 ? StorageKind.Granary : StorageKind.Armory;
         int capacity = goods switch { Goods.Wood or Goods.Iron => 36, Goods.Stone => 96, Goods.Wheat or Goods.Flour => 32, Goods.Grapes => 15, Goods.Cloth => 25, _ => 16 };
         if (settings?.PalletCapacities != null)
+        {
           foreach (var item in settings.PalletCapacities)
+          {
             if (item != null && item.Goods == goods)
             {
               if (item.Capacity <= 0)
+              {
                 throw new ArgumentOutOfRangeException(nameof(settings));
+              }
 
               capacity = item.Capacity;
             }
+          }
+        }
 
         entries[id] = new GoodsDefinition(goods, kind, kind == StorageKind.Stockpile ? capacity : 0);
         all.Add(entries[id]);

@@ -18,7 +18,9 @@ public static class EstateHousingValidation
   static void Check(bool v, string why)
   {
     if (!v)
+    {
       throw new Exception(why);
+    }
   }
 
   static void Set(
@@ -95,7 +97,9 @@ public static class EstateHousingValidation
       World.Add(new AiTerritory(2, kind, AiController.Autonomous, new AiFaction("test", 1), production, policy));
       World.UpsertBuilding(new AiBuilding(1, 2, "StockPile"));
       for (int i = 0; i < workers; i++)
+      {
         Jobs.Add(new Job(100 + i, 2));
+      }
 
       var settings = new PopulationSettings();
       var people = Enumerable.Range(0, 24).Select(i => new Peasant(-1 - i, 0, true, new MapPoint(6, 6), new MapPoint(6, 5), new MapPoint(6, 4), 0, 0, 2, true)).ToArray();
@@ -104,7 +108,9 @@ public static class EstateHousingValidation
       Labor = new LaborManager(Jobs, population ? new[] { Residents } : Array.Empty<PeasantRecruitment>(), Nav, settings);
       Build = new S2MEstateHovelConstruction(Map, World, Inventory, Install, Nav, Labor, settings: new EstateHovelSettings { SearchRadius = 16, RetrySeconds = 1 });
       if (population)
+      {
         Build.BuildingCompleted += _ => Residents.SetSpawnLimit(Residents.SpawnLimit + 8);
+      }
 
       Clock = new AiScheduler(World, new AiInventoryView(Inventory), planner: Build);
       S2MEstateHovelConstruction.InitializeEstateResources(Map, World, Inventory);
@@ -156,12 +162,14 @@ public static class EstateHousingValidation
         (Code:15,Workers:9,Count:2),
         (Code:15,Workers:17,Count:3)
       })
+      {
         using (var f = new Fixture(item.Code, item.Workers))
         {
           f.Tick(300);
           Check(f.Build.CompletedCount == item.Count, $"Demand/ceiling code={item.Code} workers={item.Workers}");
           Check(f.Inventory.Amount(2, Goods.Wood) == 32 - 6 * item.Count, "Hovel cost not exactly six");
         }
+      }
 
       using (var f = new Fixture(workers: 8, population: true))
       {
@@ -180,11 +188,13 @@ public static class EstateHousingValidation
         Check(f.Build.CompletedCount == 2 && f.Residents.SpawnLimit == 16, "Actual housing supply did not grow for ninth worker");
       }
       foreach (var policy in new[] { AiConstructionPolicy.Unknown, AiConstructionPolicy.UseMapBuildings })
+      {
         using (var f = new Fixture(policy: policy))
         {
           f.Tick();
           Check(f.Build.CompletedCount == 0, "Map AI placement policy ignored");
         }
+      }
 
       using (var f = new Fixture(kind: AiTerritoryKind.Kingdom))
       {
@@ -214,21 +224,23 @@ public static class EstateHousingValidation
         Check(f.Build.CompletedCount == 0 && f.Inventory.Amount(2, Goods.Wood) == 32 && f.Inventory.AvailableAmount(2, Goods.Wood) == 32 && f.Map.BuildingPlacements.Count == 1, "Failed construction spent/reserved wood or left building");
       }
       using (var f = new Fixture())
-      using (var blockedGranary = new S2MEstateGranaryConstruction(f.Map, f.World, f.Inventory, Install, f.Nav, f.Labor, settings: new EstateGranarySettings { SearchRadius = 128 }))
       {
-        blockedGranary.AdditionalPlacementRule = _ => false;
-        f.Clock.Dispose();
-        var planner = new EstateConstructionPlanner(blockedGranary, f.Build);
-        using var scheduler = new AiScheduler(f.World, new AiInventoryView(f.Inventory), new AiSettings { WorkUnitsPerEvaluation = 1 }, planner);
-        for (int i = 0; i < 100; i++)
+        using (var blockedGranary = new S2MEstateGranaryConstruction(f.Map, f.World, f.Inventory, Install, f.Nav, f.Labor, settings: new EstateGranarySettings { SearchRadius = 128 }))
         {
-          long before = f.Build.CandidateTests + blockedGranary.CandidateTests;
-          scheduler.Advance(.1);
-          Check(f.Build.CandidateTests + blockedGranary.CandidateTests - before <= 1, "Combined search exceeded budget");
-          planner.CommitPending(scheduler.Now);
-        }
+          blockedGranary.AdditionalPlacementRule = _ => false;
+          f.Clock.Dispose();
+          var planner = new EstateConstructionPlanner(blockedGranary, f.Build);
+          using var scheduler = new AiScheduler(f.World, new AiInventoryView(f.Inventory), new AiSettings { WorkUnitsPerEvaluation = 1 }, planner);
+          for (int i = 0; i < 100; i++)
+          {
+            long before = f.Build.CandidateTests + blockedGranary.CandidateTests;
+            scheduler.Advance(.1);
+            Check(f.Build.CandidateTests + blockedGranary.CandidateTests - before <= 1, "Combined search exceeded budget");
+            planner.CommitPending(scheduler.Now);
+          }
 
-        Check(f.Build.CompletedCount == 1 && blockedGranary.CompletedCount == 0, "No-site granary search starved housing");
+          Check(f.Build.CompletedCount == 1 && blockedGranary.CompletedCount == 0, "No-site granary search starved housing");
+        }
       }
       Reservations();
       Staffing();

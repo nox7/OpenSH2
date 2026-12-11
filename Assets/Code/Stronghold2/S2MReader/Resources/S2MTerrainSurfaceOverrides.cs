@@ -19,10 +19,14 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
       )
     {
       if (materialId == 0)
+      {
         throw new ArgumentOutOfRangeException(nameof(materialId));
+      }
 
       if (textureRotation > 3)
+      {
         throw new ArgumentOutOfRangeException(nameof(textureRotation));
+      }
 
       ObjectId = objectId;
       MaterialId = materialId;
@@ -48,10 +52,14 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
       )
     {
       if (width <= 0)
+      {
         throw new ArgumentOutOfRangeException(nameof(width));
+      }
 
       if (height <= 0)
+      {
         throw new ArgumentOutOfRangeException(nameof(height));
+      }
 
       Width = width;
       Height = height;
@@ -59,14 +67,18 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
       rotations = new byte[materialIds.Length];
       var retained = new List<S2MBuildingSurfacePatch>(patches);
       foreach (S2MBuildingSurfacePatch patch in retained)
+      {
         foreach (int index in patch.CellIndices)
         {
           if (index < 0 || index >= materialIds.Length)
+          {
             throw new ArgumentException("Surface patch cell is outside the map.", nameof(patches));
+          }
 
           materialIds[index] = patch.MaterialId;
           rotations[index] = patch.TextureRotation;
         }
+      }
 
       Patches = retained.AsReadOnly();
     }

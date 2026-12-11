@@ -36,21 +36,28 @@ namespace Assets.Code.UI.Video.EmbeddedFFmpeg
       )
     {
       if (withAudio && loop)
+      {
         throw new ArgumentException("Looped audio is not supported; menu loops are silent.", nameof(loop));
+      }
 
       this.image = image;
+
       image.image = null;
       image.scaleMode = ScaleMode.ScaleToFit;
       playRequested = autoplay;
       decoder = new BinkFrameDecoder(path, loop);
       if (withAudio)
+      {
         audio = new BinkAudioPlayback(audioParent, path);
+      }
     }
 
     public void Play()
     {
       if (!playRequested)
+      {
         preparation.Restart();
+      }
 
       playRequested = true;
     }
@@ -58,7 +65,9 @@ namespace Assets.Code.UI.Video.EmbeddedFFmpeg
     public void Tick()
     {
       if (disposed || IsFinished)
+      {
         return;
+      }
 
       if (decoder.Failure != null)
       {
@@ -80,12 +89,16 @@ namespace Assets.Code.UI.Video.EmbeddedFFmpeg
 
       var info = decoder.Info;
       if (info == null || !playRequested || (texture == null && audio != null && !audio.IsReady))
+      {
         return;
+      }
 
       if (pending == null && !decoder.TryTake(out pending))
       {
         if (firstFrame && decoder.HasEnded && PlaybackSeconds >= lastSeconds + info.FrameSeconds && (audio == null || audio.IsFinished))
+        {
           IsFinished = true;
+        }
 
         return;
       }
@@ -105,7 +118,9 @@ namespace Assets.Code.UI.Video.EmbeddedFFmpeg
       while (pending != null && pending.Seconds <= PlaybackSeconds)
       {
         if (selected != null)
+        {
           decoder.Recycle(selected);
+        }
 
         selected = pending;
         pending = decoder.TryTake(out var next) ? next : null;
@@ -129,7 +144,9 @@ namespace Assets.Code.UI.Video.EmbeddedFFmpeg
       }
 
       if (pending == null && decoder.HasEnded && PlaybackSeconds >= lastSeconds + info.FrameSeconds && (audio == null || audio.IsFinished))
+      {
         IsFinished = true;
+      }
     }
 
     private double PlaybackSeconds => audio != null && audio.HasAudio ? audio.PlaybackSeconds : clock.Elapsed.TotalSeconds;
@@ -146,17 +163,23 @@ namespace Assets.Code.UI.Video.EmbeddedFFmpeg
     public void Dispose()
     {
       if (disposed)
+      {
         return;
+      }
 
       disposed = true;
       audio?.Dispose();
       decoder.Dispose();
       pending = null;
       if (image.image == texture)
+      {
         image.image = null;
+      }
 
       if (texture != null)
+      {
         UnityEngine.Object.Destroy(texture);
+      }
 
       clock.Stop();
     }

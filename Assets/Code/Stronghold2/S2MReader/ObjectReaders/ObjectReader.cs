@@ -55,7 +55,9 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
         byte value = reader.ReadByte();
         payload.Add(value);
         if (windowCount < 4)
+        {
           window[windowCount++] = value;
+        }
         else
         {
           window[0] = window[1];

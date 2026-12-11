@@ -39,11 +39,15 @@ namespace Assets.Code.Player
     {
       if (!Finite(Pitch) || !Finite(Yaw) || !Finite(FieldOfView) || !Finite(MinSurfaceDistance) ||
           !Finite(MaxSurfaceDistance) || !Finite(InitialSurfaceDistance) || !Finite(InitialMoveSpeed) || !Finite(MaxMoveSpeed) || !Finite(MoveSpeedInterpolationTime) || !Finite(ZoomSpeed) || !Finite(KeyboardRotationSpeed) || !Finite(MouseRotationSensitivity))
+      {
         throw new ArgumentOutOfRangeException(nameof(PlayerCameraSettings));
+      }
 
       if (Pitch < 15 || Pitch > 85 || FieldOfView < 15 || FieldOfView > 75 || MinSurfaceDistance < 1 ||
                 MaxSurfaceDistance < MinSurfaceDistance || InitialSurfaceDistance < 1 || InitialMoveSpeed < 0 || MaxMoveSpeed < InitialMoveSpeed || MoveSpeedInterpolationTime < 0 || ZoomSpeed < 0 || KeyboardRotationSpeed < 0 || MouseRotationSensitivity < 0)
+      {
         throw new ArgumentOutOfRangeException(nameof(PlayerCameraSettings));
+      }
     }
   }
 }

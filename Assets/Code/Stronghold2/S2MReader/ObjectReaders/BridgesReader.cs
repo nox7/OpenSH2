@@ -13,17 +13,23 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
     {
       byte[] payload = ReadPayloadToTrailer(reader);
       if (payload.Length == 0)
+      {
         return new Bridges();
+      }
 
       if (payload.Length < 8)
+      {
         throw new InvalidDataException("Bridges array header is incomplete.");
+      }
 
       using var stream = new MemoryStream(payload, writable: false);
       using var data = new BinaryReader(stream);
       int length = data.ReadInt32();
       int count = data.ReadInt32();
       if (length != payload.Length - 4 || count < 0 || (long)count * 26 != payload.Length - 8)
+      {
         throw new InvalidDataException("Bridges length/count does not match its 26-byte records.");
+      }
 
       var spans = new List<BridgeSpan>(count);
       for (int i = 0; i < count; i++)

@@ -75,8 +75,12 @@ namespace Assets.Code.Simulation.Labor
     public void SetDurations(float picking, float planting)
     {
       foreach (float value in new[] { picking, planting })
+      {
         if (!(value > 0) || float.IsInfinity(value))
+        {
           throw new ArgumentOutOfRangeException();
+        }
+      }
 
       PickingSeconds = picking;
       PlantingSeconds = planting;
@@ -125,7 +129,9 @@ namespace Assets.Code.Simulation.Labor
     {
       Moving = false;
       if (Orchards == null)
+      {
         return;
+      }
 
       float remaining = seconds;
       int searchBudget = Settings.TreeSearchWorkUnitsPerFrame;
@@ -138,10 +144,14 @@ namespace Assets.Code.Simulation.Labor
           remaining -= wait;
           PhaseTime += wait;
           if (Phase == AppleFarmerPhase.Idle)
+          {
             idleSeconds += wait;
+          }
 
           if (remaining <= 0)
+          {
             return;
+          }
         }
 
         switch (Phase)
@@ -149,22 +159,28 @@ namespace Assets.Code.Simulation.Labor
           case AppleFarmerPhase.Searching:
             // Plant this worker's own farm before joining the estate-wide harvest pool.
             foreach (var tree in Orchards.FarmTrees(BuildingId))
+            {
               if (tree.Active && tree.Stage == -1 && !tree.PickerId.HasValue && navigation.CanReach(worker.Movement.Position, tree.Approach))
               {
                 Target = tree;
                 plantingTarget = true;
                 break;
               }
+            }
 
             if (Target == null)
             {
               plantingTarget = false;
               search ??= Orchards.FindNearest(EstateId, worker.Movement.Position);
               while (!search.Complete && searchBudget-- > 0)
+              {
                 search.Step();
+              }
 
               if (!search.Complete)
+              {
                 return;
+              }
 
               Target = search.Result;
               search = null;
@@ -182,7 +198,9 @@ namespace Assets.Code.Simulation.Labor
               // Re-query the remaining trees without treating a reservation race as an empty orchard.
               Target = null;
               if (searchBudget > 0)
+              {
                 continue;
+              }
 
               return;
             }
@@ -211,7 +229,9 @@ namespace Assets.Code.Simulation.Labor
             }
 
             if (!Travel(worker, Target.Approach, ref remaining))
+            {
               return;
+            }
 
             worker.Movement.Place(worker.Movement.Position, 135);
             Change(plantingTarget ? AppleFarmerPhase.Planting : AppleFarmerPhase.Picking);
@@ -230,15 +250,21 @@ namespace Assets.Code.Simulation.Labor
             PhaseTime += step;
             remaining -= step;
             if (PhaseTime + 1e-6f < duration)
+            {
               return;
+            }
 
             if (Phase == AppleFarmerPhase.Planting)
+            {
               Orchards.Plant(Target, worker.ActorId);
+            }
             else if (Orchards.Harvest(Target, worker.ActorId))
             {
               PickedTrees++;
               if (PickedTrees == TreesPerLoad)
+              {
                 Cargo = ApplesPerLoad;
+              }
             }
 
             Release(worker.ActorId);
@@ -258,7 +284,9 @@ namespace Assets.Code.Simulation.Labor
             {
               request ??= granaries.RequestNearest(EstateId, Goods.Apples, worker.Movement.Position);
               if (request.Status == PathRequestStatus.Pending)
+              {
                 return;
+              }
 
               var result = request;
               request = null;
@@ -284,7 +312,9 @@ namespace Assets.Code.Simulation.Labor
             break;
           case AppleFarmerPhase.Delivering:
             if (!Travel(worker, default, ref remaining))
+            {
               return;
+            }
 
             Change(AppleFarmerPhase.Unloading);
             break;
@@ -310,7 +340,9 @@ namespace Assets.Code.Simulation.Labor
             PhaseTime += deposit;
             remaining -= deposit;
             if (depositTime + 1e-6f < Settings.GranaryDepositSecondsPerApple)
+            {
               return;
+            }
 
             if (inventory.TryDeposit(GranaryId.Value, EstateId, Goods.Apples, 1))
             {
@@ -328,10 +360,14 @@ namespace Assets.Code.Simulation.Labor
             {
               search ??= Orchards.FindNearest(EstateId, worker.Movement.Position);
               while (!search.Complete && searchBudget-- > 0)
+              {
                 search.Step();
+              }
 
               if (!search.Complete)
+              {
                 return;
+              }
 
               var ripe = search.Result;
               search = null;
@@ -348,7 +384,9 @@ namespace Assets.Code.Simulation.Labor
             }
 
             if (!Travel(worker, WorkPosition, ref remaining))
+            {
               return;
+            }
 
             worker.Movement.Place(worker.Movement.Position, WorkHeading);
             Change(AppleFarmerPhase.Searching);
@@ -391,7 +429,9 @@ namespace Assets.Code.Simulation.Labor
         {
           request ??= navigation.PathRequests.Request(worker.Movement.Position, new[] { new PathTarget(BuildingId, goal) });
           if (request.Status == PathRequestStatus.Pending)
+          {
             return false;
+          }
 
           var result = request;
           request = null;

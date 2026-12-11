@@ -26,7 +26,9 @@ public static class IronMineValidation
   static void Check(bool value, string message)
   {
     if (!value)
+    {
       throw new Exception(message);
+    }
   }
 
   public static void Run()
@@ -69,7 +71,9 @@ public static class IronMineValidation
     public void Tick(float seconds)
     {
       foreach (var w in Workers)
+      {
         w.Advance(seconds, 1);
+      }
 
       Jobs[0].CompleteWorkStep();
     }
@@ -152,7 +156,9 @@ public static class IronMineValidation
     {
       handler.Advance(.01f, 1);
       if (ox.CargoIron == 8)
+      {
         full = true;
+      }
 
       Check(ox.CargoStone == 0, "Mixed stone into iron cargo");
     }
@@ -211,7 +217,9 @@ public static class IronMineValidation
       S2MIronMineAssets.Molten,
       S2MOxHaulingAssets.OxVariant(false,8,Goods.Iron)
     })
+    {
       Check(data.Batches.Any(b => b.Asset.Variant == name), "Missing native variant " + name);
+    }
 
     var root = new GameObject("Iron mine validation");
     S2MBuildingRenderer.Render(buildings, root.transform);
@@ -229,12 +237,16 @@ public static class IronMineValidation
       {
         string stage = mine.Production.NativeTime < 3.5f ? "Lever" : mine.Production.NativeTime < 14.35f ? "Down" : mine.Production.NativeTime < 20.675f ? "Up" : mine.Production.NativeTime < 31.2f ? "Carry" : "Molten";
         if (captured.Add(stage))
+        {
           Capture(root, renderer, mine, clock, stage);
+        }
       }
 
       delivered = labor.Jobs.OfType<OxHandlerJob>().Any(j => j.DeliveredIron >= 8);
       if (delivered && captured.Count == 5)
+      {
         break;
+      }
     }
 
     File.WriteAllLines(Output + "/result.txt", mines.Select(j => $"mine={j.BuildingId} estate={j.EstateId} staffing={j.Building.ArrivedWorkers}/2 stored={j.Production.StoredIron} work={j.Production.WorkSeconds}").Concat(labor.Jobs.OfType<OxHandlerJob>().Select(j => $"handler={j.BuildingId} estate={j.EstateId} cargo={j.CargoCount} {j.CargoGoods} deliveredIron={j.DeliveredIron} deliveredStone={j.DeliveredStone} phase={j.Phase}")));
@@ -243,7 +255,9 @@ public static class IronMineValidation
     Check(delivered, "No iron delivered in the installed map");
     var full = mines.First(j => j.Building.IsCrewReady);
     foreach (var j in full.Production.Jobs)
+    {
       controller.Kingdoms.SelectMany(k => k.Peasants).First(p => p.Id == j.WorkerId).Worker.Advance(1000, 1);
+    }
 
     full.CompleteWorkStep();
     clock.Advance(0);
@@ -263,7 +277,9 @@ public static class IronMineValidation
     )
   {
     foreach (var t in root.GetComponentsInChildren<Transform>(true))
+    {
       t.gameObject.layer = 30;
+    }
 
     var camera = new GameObject().AddComponent<Camera>();
     camera.cullingMask = 1 << 30;
@@ -275,9 +291,13 @@ public static class IronMineValidation
     var sun = new GameObject().AddComponent<Light>();
     sun.type = LightType.Directional;
     sun.transform.rotation = Quaternion.Euler(45, -25, 0);
+
     RenderSettings.ambientLight = Color.gray;
+
     var target = new RenderTexture(1000, 800, 24);
+
     camera.targetTexture = target;
+
     var image = new Texture2D(1000, 800, TextureFormat.RGB24, false);
     typeof(WoodcuttingValidation).GetMethod("SubmitPreview", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, new object[] { renderer, camera, clock.DeltaTime });
     camera.Render();

@@ -36,19 +36,27 @@ public static class TreeSwayValidation
       foreach (bool alpha in new[] { false, true })
       {
         if (alpha)
+        {
           material.EnableKeyword("_ALPHATEST_ON");
+        }
         else
+        {
           material.DisableKeyword("_ALPHATEST_ON");
+        }
 
         var dark = Capture(mesh, material, matrices, properties, "ForwardLit", 0, 0);
         var lit = Capture(mesh, material, matrices, properties, "ForwardLit", 0, 1);
         foreach (int x in new[] { 183, 330 })
+        {
           Check(lit[256 * 512 + x].r > dark[256 * 512 + x].r + 70, "Forward+ sunlight missing for " + (alpha ? "leaves" : "bark") + ": dark=" + dark[256 * 512 + x] + ", lit=" + lit[256 * 512 + x]);
+        }
       }
 
       var probes = new UnityEngine.Rendering.SphericalHarmonicsL2[2];
       for (int channel = 0; channel < 3; channel++)
+      {
         probes[1][channel, 0] = 4f;
+      }
 
       properties.CopySHCoefficientArraysFrom(probes);
       var ambient = Capture(mesh, material, matrices, properties, "ForwardLit", 0, 0);
@@ -87,7 +95,9 @@ public static class TreeSwayValidation
         bool sways = batch.name.Contains("/tree_") || batch.name.Contains("/forest_tree_")
           || batch.name.Contains("/winter_tree_") || batch.name.Contains("/marsh_tree_") || batch.name.Contains("/shrub_");
         if (batch.name == "Grass Billboards")
+        {
           continue;
+        }
 
         foreach (Transform placement in batch)
         {
@@ -100,7 +110,9 @@ public static class TreeSwayValidation
             var sway = block.GetVector("_ModelSway");
             Check((sway.y > 0) == sways, "Wrong sway category: " + batch.name);
             if (!sways)
+            {
               continue;
+            }
 
             if (i == 0)
             {
@@ -159,7 +171,9 @@ public static class TreeSwayValidation
         int delta = a.Zip(b, (x, y) => x.Equals(y) ? 0 : 1).Sum();
         int cycle = a.Zip(c, (x, y) => x.Equals(y) ? 0 : 1).Sum();
         if (pass == "DepthOnly" || pass == "DepthNormals")
+        {
           Check(delta > 50 && cycle < 5, pass + " did not sway/repeat: " + delta + "/" + cycle);
+        }
 
         differences += delta;
       }
@@ -215,14 +229,19 @@ public static class TreeSwayValidation
     Graphics.ExecuteCommandBuffer(commands);
     commands.Dispose();
     RenderTexture.active = rt;
+
     var texture = new Texture2D(512, 512, TextureFormat.RGBA32, false);
     texture.ReadPixels(new Rect(0, 0, 512, 512), 0, 0);
     texture.Apply();
     if (pass == "DepthNormals")
+    {
       File.WriteAllBytes(Output + "/sway-time-" + time + ".png", texture.EncodeToPNG());
+    }
 
     if (sunIntensity >= 0)
+    {
       File.WriteAllBytes(Output + "/lighting-sun-" + sunIntensity + ".png", texture.EncodeToPNG());
+    }
 
     Color32[] pixels = texture.GetPixels32();
     RenderTexture.active = null;
@@ -234,6 +253,8 @@ public static class TreeSwayValidation
   static void Check(bool ok, string message)
   {
     if (!ok)
+    {
       throw new Exception(message);
+    }
   }
 }

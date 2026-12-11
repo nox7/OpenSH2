@@ -23,26 +23,34 @@ namespace Assets.Code.Stronghold2.AssetLoading
     private void OnEnable()
     {
       if (mapLoader != null)
+      {
         mapLoader.MapLoaded += OnMapLoaded;
+      }
     }
 
     private void Start()
     {
       if (loadWhenMapLoaded && mapLoader != null && mapLoader.IsLoaded)
+      {
         Load(mapLoader.LoadedMap);
+      }
     }
 
     private void OnDisable()
     {
       if (mapLoader != null)
+      {
         mapLoader.MapLoaded -= OnMapLoaded;
+      }
     }
 
     [ContextMenu("Load S2M Terrain Textures")]
     public void Load()
     {
       if (mapLoader == null || !mapLoader.IsLoaded)
+      {
         throw new InvalidOperationException("Assign an S2M map loader and load the map first.");
+      }
 
       Load(mapLoader.LoadedMap);
     }
@@ -56,7 +64,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
     private void OnMapLoaded(S2MFile map)
     {
       if (loadWhenMapLoaded)
+      {
         Load(map);
+      }
     }
   }
 }

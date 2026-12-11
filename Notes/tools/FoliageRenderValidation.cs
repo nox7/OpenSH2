@@ -132,9 +132,15 @@ public static class FoliageRenderValidation
         && data.InactiveInstanceCount == 197, "Active/inactive coverage");
       Check(data.Batches.Sum(b => b.Instances.Count) == 1917, "Model placement total");
       for (ushort f = 0; f < 14; f++)
+      {
         for (ushort v = 0; v < 8; v++)
+        {
           if (S2MVegetationAssetCatalog.TryGetTreeAsset(f, v, true, out string path))
+          {
             Check(File.Exists(Path.Combine(Install, path)), "Low detail fallback: " + path);
+          }
+        }
+      }
 
       var missingShader = (Shader)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(typeof(Shader));
       Check(!ReferenceEquals(missingShader, null) && missingShader == null, "Unity missing-shader fixture");
@@ -142,17 +148,23 @@ public static class FoliageRenderValidation
       renderSettings.Model.OpaqueShader = missingShader;
       var render = S2MVegetationRenderer.Render(data, settings: renderSettings, treeModelScale: .5f, naturalStoneTextureBrightness: 2f);
       foreach (Transform batch in render.transform)
+      {
         if (batch.name.Contains("rock_natural_stone"))
+        {
           Check(batch.GetComponentsInChildren<MeshRenderer>().SelectMany(r => r.sharedMaterials)
             .All(m => m.shader.name == "OpenSH2/Stronghold 2 Natural Stone" && m.GetFloat("_TextureBrightness") == 2f), "Natural-stone shader/brightness selection failed");
+        }
+      }
 
       MeshFilter[] filters = render.GetComponentsInChildren<MeshFilter>();
       foreach (MeshRenderer mr in render.GetComponentsInChildren<MeshRenderer>())
+      {
         foreach (Material m in mr.sharedMaterials)
         {
           Check((m.HasProperty("_BaseMap") ? m.GetTexture("_BaseMap") : m.mainTexture) != null, "Missing texture " + m.name);
           Check(!ShaderUtil.ShaderHasError(m.shader), "Shader error: " + m.shader.name);
         }
+      }
 
       int grassVertices = filters.Where(f => f.name.StartsWith("Grass ")).Sum(f => f.sharedMesh.vertexCount);
       Check(grassVertices == 2430 * 4, "Grass geometry count");
@@ -161,7 +173,9 @@ public static class FoliageRenderValidation
 
       var pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/Settings/PC_RPAsset.asset");
       GraphicsSettings.defaultRenderPipeline = pipeline;
+
       QualitySettings.renderPipeline = pipeline;
+
       RenderSettings.ambientMode = AmbientMode.Flat;
       RenderSettings.ambientLight = Color.gray;
       var sun = new GameObject("Sun").AddComponent<Light>();
@@ -220,8 +234,12 @@ public static class FoliageRenderValidation
       var galleryRoot = S2MVegetationRenderer.Render(gallery);
       Preview(camera, new Vector3(15, 0, 10), new Vector3(-25, 35, -35), 25, "asset-gallery.png");
       foreach (Transform child in galleryRoot.transform)
+      {
         if (child.name != "Grass Billboards")
+        {
           child.gameObject.SetActive(false);
+        }
+      }
 
       Preview(camera, new Vector3(12, 0, -2), new Vector3(0, 7, -14), 5, "grass-front.png");
       Preview(camera, new Vector3(12, 0, -2), new Vector3(14, 7, 0), 5, "grass-side.png");
@@ -248,6 +266,7 @@ public static class FoliageRenderValidation
       SceneryKind.Hops,
       SceneryKind.Wheat
     })
+    {
       for (int stage = 0; stage < (kind == SceneryKind.AppleTree ? 5 : kind == SceneryKind.Hops ? 7 : 6); stage++)
       {
         var p = new PlantActor();
@@ -258,6 +277,7 @@ public static class FoliageRenderValidation
         Set(p, "WheatOffsets", new float[] { 100, 300, 500, 700, 100, 300, 500, 700 });
         plants.Add(p);
       }
+    }
 
     Set(map, "PlantActors", plants);
     var data = new S2MVegetationAssetLoader().Load(map, Install, Converter, Output + "/Cache");
@@ -265,8 +285,12 @@ public static class FoliageRenderValidation
     var render = S2MVegetationRenderer.Render(data);
     Preview(camera, new Vector3(16, 0, 8), new Vector3(-20, 35, -35), 23, "crop-stages.png");
     foreach (var mr in render.GetComponentsInChildren<MeshRenderer>())
+    {
       foreach (var m in mr.sharedMaterials)
+      {
         Check(!ShaderUtil.ShaderHasError(m.shader), "Crop shader error");
+      }
+    }
 
     UnityEngine.Object.DestroyImmediate(render);
   }
@@ -301,7 +325,9 @@ public static class FoliageRenderValidation
   static void Check(bool condition, string message)
   {
     if (!condition)
+    {
       throw new Exception(message);
+    }
   }
 
   static void Preview(
@@ -315,11 +341,15 @@ public static class FoliageRenderValidation
     camera.transform.position = target + offset;
     camera.transform.LookAt(target);
     camera.orthographicSize = size;
+
     var rt = new RenderTexture(1200, 900, 24);
     for (int i = 0; i < 2; i++)
+    {
       RenderPipeline.SubmitRenderRequest(camera, new UniversalRenderPipeline.SingleCameraRequest { destination = rt });
+    }
 
     RenderTexture.active = rt;
+
     var image = new Texture2D(1200, 900, TextureFormat.RGB24, false);
     image.ReadPixels(new Rect(0, 0, 1200, 900), 0, 0);
     image.Apply();

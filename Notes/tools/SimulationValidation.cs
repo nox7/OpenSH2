@@ -115,19 +115,23 @@ public static class SimulationValidation
       var light = new GameObject("Sun").AddComponent<Light>();
       light.type = LightType.Directional;
       light.transform.rotation = Quaternion.Euler(45, -25, 0);
+
       RenderSettings.ambientLight = Color.gray;
       // Hide duplicate fire bases used by pause tests.
       fire.gameObject.SetActive(false);
       var target = new RenderTexture(900, 700, 24);
+
       camera.targetTexture = target;
       tick.Invoke(renderer, null);
       camera.Render();
       RenderTexture.active = target;
+
       var image = new Texture2D(900, 700, TextureFormat.RGB24, false);
       image.ReadPixels(new Rect(0, 0, 900, 700), 0, 0);
       image.Apply();
       File.WriteAllBytes(Output + "/campfire.png", image.EncodeToPNG());
       RenderTexture.active = null;
+
       camera.targetTexture = null;
       UnityEngine.Object.DestroyImmediate(keepRoot);
       UnityEngine.Object.DestroyImmediate(renderer.gameObject);
@@ -149,6 +153,8 @@ public static class SimulationValidation
   static void Check(bool condition, string message)
   {
     if (!condition)
+    {
       throw new Exception(message);
+    }
   }
 }

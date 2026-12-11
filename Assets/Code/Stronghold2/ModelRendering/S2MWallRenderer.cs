@@ -77,7 +77,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
       )
     {
       if (map == null)
+      {
         throw new ArgumentNullException(nameof(map));
+      }
 
       terrainSettings ??= new S2MTerrainSettings();
       settings ??= new S2MWallRenderSettings();
@@ -87,56 +89,81 @@ namespace Assets.Code.Stronghold2.ModelRendering
         || !Nonnegative(settings.StoneCapSlope) || !Nonnegative(settings.WoodSpikeHeight)
         || !Nonnegative(settings.WoodParapetHeight)
         || !Nonnegative(settings.StoneParapetHeight) || !Nonnegative(settings.StoneMerlonHeight))
+      {
         throw new ArgumentOutOfRangeException(nameof(settings), "Invalid wall render dimensions.");
+      }
 
       var root = new GameObject("S2M Walls");
       root.AddComponent<Assets.Code.Player.CameraSurface>();
       if (parent != null)
+      {
         root.transform.SetParent(parent, false);
+      }
 
       if (map.WallLayer == null)
+      {
         return root;
+      }
 
       try
       {
         HeightLayer heights = map.HeightLayer ?? throw new InvalidDataException("Walls require a ground height grid.");
         if (heights.Width > map.WallLayer.Width || heights.Height > map.WallLayer.Height)
+        {
           throw new InvalidDataException("Wall backing grid is smaller than playable terrain.");
+        }
 
         int count = 0, unsupported = 0;
         for (int z = 0; z < heights.Height; z++)
+        {
           for (int x = 0; x < heights.Width; x++)
           {
             WallCell cell = map.WallLayer.GetCell(x, z);
             if (cell.HasWall)
+            {
               count++;
+            }
             else if (cell.Shape != 0)
+            {
               unsupported++;
+            }
           }
+        }
 
         if (unsupported > 0)
+        {
           Debug.LogWarning($"Skipped {unsupported} wall cells with undecoded shapes.");
+        }
 
         if (count == 0)
+        {
           return root; // Do not load assets for an empty layer.
+        }
 
         var resources = root.AddComponent<Granny2GeneratedModelResources>();
         Material[] materials = CreateMaterials(gameInstallPath, resources);
         var parapets = settings.RenderBattlements ? new ParapetLayout(map.WallLayer, heights, terrainSettings, settings) : null;
         for (int z = 0; z < heights.Height; z += terrainSettings.CellsPerChunk)
+        {
           for (int x = 0; x < heights.Width; x += terrainSettings.CellsPerChunk)
           {
             var mesh = new WallMesh();
             for (int cz = z; cz < Math.Min(z + terrainSettings.CellsPerChunk, heights.Height); cz++)
+            {
               for (int cx = x; cx < Math.Min(x + terrainSettings.CellsPerChunk, heights.Width); cx++)
               {
                 WallCell cell = map.WallLayer.GetCell(cx, cz);
                 if (cell.HasWall)
+                {
                   AddCell(mesh, cell, map.WallLayer, heights, cx, cz, terrainSettings, settings, parapets);
+                }
               }
+            }
 
             if (mesh.Vertices.Count == 0)
+            {
               continue;
+            }
 
             Mesh generated = mesh.Build($"Wall chunk {x},{z}");
             resources.Add(generated);
@@ -145,8 +172,11 @@ namespace Assets.Code.Stronghold2.ModelRendering
             chunk.AddComponent<MeshFilter>().sharedMesh = generated;
             chunk.AddComponent<MeshRenderer>().sharedMaterials = materials;
             if (terrainSettings.GenerateMeshColliders)
+            {
               chunk.AddComponent<MeshCollider>().sharedMesh = generated;
+            }
           }
+        }
         // Same playable bounds and axis reflection as terrain/buildings/bridges.
         root.transform.localPosition = new Vector3(
           terrainSettings.FlipX ? heights.Width * terrainSettings.HorizontalCellSize : 0f, 0f,
@@ -158,9 +188,13 @@ namespace Assets.Code.Stronghold2.ModelRendering
       catch
       {
         if (Application.isPlaying)
+        {
           UnityEngine.Object.Destroy(root);
+        }
         else
+        {
           UnityEngine.Object.DestroyImmediate(root);
+        }
 
         throw;
       }
@@ -170,7 +204,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
     {
       Shader shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
       if (shader == null)
+      {
         throw new InvalidOperationException("No lit wall shader available.");
+      }
 
       var materials = new Material[TextureNames.Length];
       for (int i = 0; i < materials.Length; i++)
@@ -180,15 +216,21 @@ namespace Assets.Code.Stronghold2.ModelRendering
         Texture2D texture = DdsTextureLoader.Load(Path.Combine(installation, "meshes", "buildings", TextureNames[i]));
         resources.Add(texture);
         if (i == 0 || i == 3)
+        {
           texture.wrapModeV = TextureWrapMode.Mirror;
+        }
 
         var material = new Material(shader) { name = $"S2M Wall {TextureNames[i]}" };
         resources.Add(material);
         Granny2ModelRenderer.ConfigureImportedOpaqueLighting(material);
         if (material.HasProperty("_BaseMap"))
+        {
           material.SetTexture("_BaseMap", texture);
+        }
         else
+        {
           material.mainTexture = texture;
+        }
 
         materials[i] = material;
       }
@@ -227,7 +269,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
       int sideMaterial = cell.IsWood ? 3 : 0, topMaterial = cell.IsWood ? 4 : 1;
       int[] polygon = Polygons[cell.Shape];
       for (int i = 1; i + 1 < polygon.Length; i++)
+      {
         mesh.Triangle(top[polygon[0]], top[polygon[i]], top[polygon[i + 1]], topMaterial, pitch);
+      }
 
       for (int e = 0; e < 8; e++)
       {
@@ -235,7 +279,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
         // Only edges of this polygon are meaningful. Preserve masks rather than
         // filling every neighbor gap (which would seal gatehouse openings).
         if (!IsEdge(polygon, a, b))
+        {
           continue;
+        }
 
         if ((cell.SideEdges & (1 << e)) != 0)
         {
@@ -263,6 +309,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
               // to ground would create an artificial ramp between endpoints and
               // can leave a hole where a sloping wall crosses the ground plane.
               lowerA.y = neighbor.GetHeight(EdgeEnd[opposite]) * terrain.HeightUnitScale;
+
               lowerB.y = neighbor.GetHeight(EdgeStart[opposite]) * terrain.HeightUnitScale;
               mesh.HeightDifference(lowerA, top[a], top[b], lowerB, sideMaterial, pitch, vertical);
             }
@@ -270,7 +317,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
         }
 
         if (settings.RenderBattlements && (cell.TopEdges & (1 << e)) != 0)
+        {
           AddBattlements(mesh, top[a], top[b], cell.IsWood, pitch, vertical, settings, parapets.Get(x, z, e));
+        }
       }
     }
 
@@ -281,8 +330,12 @@ namespace Assets.Code.Stronghold2.ModelRendering
       )
     {
       for (int i = 0; i < polygon.Length; i++)
+      {
         if (polygon[i] == a && polygon[(i + 1) % polygon.Length] == b)
+        {
           return true;
+        }
+      }
 
       return false;
     }
@@ -303,7 +356,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
       Vector3 inward = inwardDirection * ((wood ? settings.WoodParapetWidth : settings.ParapetWidth) * pitch);
       float low = (wood ? settings.WoodParapetHeight : settings.StoneParapetHeight) * vertical;
       if (wood)
+      {
         mesh.Prism(a, b, inward, low, 3, 5, pitch, vertical);
+      }
 
       int pieces = Math.Max(1, Mathf.RoundToInt(new Vector2(along.x, along.z).magnitude / (pitch * (wood ? 0.25f : 0.5f))));
       for (int i = 0; i < pieces; i++)
@@ -326,18 +381,26 @@ namespace Assets.Code.Stronghold2.ModelRendering
           bool startCorner = i == 0 && edge?.StartCorner != null;
           bool endCorner = i == pieces - 1 && edge?.EndCorner != null;
           if (startCorner)
+          {
             courseHeight = edge.StartCorner.CourseHeight;
+          }
 
           if (endCorner)
+          {
             courseHeight = edge.EndCorner.CourseHeight;
+          }
 
           if (low > 0f)
+          {
             mesh.Ribbon(courseA, courseB,
               courseA + InnerOffset((float)i / pieces), courseB + InnerOffset((float)(i + 1) / pieces),
               courseHeight, 0f, 0, 2, pitch, vertical, !startCorner, !endCorner);
+          }
 
           if (settings.StoneMerlonHeight <= 0f)
+          {
             continue;
+          }
 
           // Keep the regular merlon's inward endpoint on each run. Extend only
           // toward the corner, so joining the cap does not enlarge its next gap.
@@ -404,23 +467,30 @@ namespace Assets.Code.Stronghold2.ModelRendering
       {
         // Corner blocks must fit inside one half-cell merlon interval.
         if (settings.ParapetWidth >= 0.5f)
+        {
           return;
+        }
 
         float pitch = terrain.HorizontalCellSize, width = settings.ParapetWidth * pitch;
         float low = settings.StoneParapetHeight * terrain.HeightUnitScale * 1024f;
         var nodes = new Dictionary<(int, int), List<(ParapetEdge Edge, bool Start)>>();
         for (int z = 0; z < ground.Height; z++)
+        {
           for (int x = 0; x < ground.Width; x++)
           {
             WallCell cell = walls.GetCell(x, z);
             if (!cell.HasWall || cell.IsWood)
+            {
               continue;
+            }
 
             for (int e = 0; e < 8; e++)
             {
               int a = EdgeStart[e], b = EdgeEnd[e];
               if ((cell.TopEdges & (1 << e)) == 0 || !IsEdge(Polygons[cell.Shape], a, b))
+              {
                 continue;
+              }
 
               var edge = new ParapetEdge
               {
@@ -429,6 +499,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
               };
               Vector3 delta = edge.B - edge.A;
               delta.y = 0f;
+
               edge.Length = delta.magnitude;
               edge.Direction = delta.normalized;
               edge.Inward = Vector3.Cross(Vector3.up, edge.Direction);
@@ -437,18 +508,23 @@ namespace Assets.Code.Stronghold2.ModelRendering
               Add((x + (int)Corners[b].x, z + (int)Corners[b].y), edge, false);
             }
           }
+        }
 
         foreach (var entries in nodes.Values)
         {
           // Do not fuse touching-but-independent boundaries or ambiguous branches.
           if (entries.Count != 2 || entries[0].Start == entries[1].Start)
+          {
             continue;
+          }
 
           var incoming = entries[0].Start ? entries[1].Edge : entries[0].Edge;
           var outgoing = entries[0].Start ? entries[0].Edge : entries[1].Edge;
           if (Math.Abs(incoming.B.y - outgoing.A.y) > terrain.HeightUnitScale
             || Math.Abs(Vector3.Dot(incoming.Direction, outgoing.Direction)) > 0.001f)
+          {
             continue;
+          }
 
           Vector3 vertex = incoming.B;
           vertex.y = 0f;
@@ -469,11 +545,15 @@ namespace Assets.Code.Stronghold2.ModelRendering
           // independent walls touching only at a vertex must not grow a bridge.
           int ix = Mathf.FloorToInt(corner.InnerPoint.x / pitch), iz = Mathf.FloorToInt(corner.InnerPoint.z / pitch);
           if (ix < 0 || iz < 0 || ix >= ground.Width || iz >= ground.Height)
+          {
             continue;
+          }
 
           WallCell support = walls.GetCell(ix, iz);
           if (!support.HasWall)
+          {
             continue;
+          }
 
           Vector2 point = new(corner.InnerPoint.x / pitch - ix, corner.InnerPoint.z / pitch - iz);
           int[] polygon = Polygons[support.Shape];
@@ -482,11 +562,15 @@ namespace Assets.Code.Stronghold2.ModelRendering
           {
             Vector2 a = Corners[polygon[i]], b = Corners[polygon[(i + 1) % polygon.Length]];
             if ((b.x - a.x) * (point.y - a.y) - (b.y - a.y) * (point.x - a.x) > 0.0001f)
+            {
               inside = false;
+            }
           }
 
           if (!inside)
+          {
             continue;
+          }
 
           incoming.EndCorner = outgoing.StartCorner = corner;
         }
@@ -498,7 +582,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
           )
         {
           if (!nodes.TryGetValue(key, out var entries))
+          {
             nodes.Add(key, entries = new());
+          }
 
           entries.Add((edge, start));
         }
@@ -537,7 +623,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
       {
         Vector3 normal = Vector3.Cross(b - a, c - a);
         if (normal.sqrMagnitude < 1e-12f)
+        {
           return;
+        }
         // Vector3.Normalize zeros vectors below Unity's length epsilon. Clipped
         // height transitions can form small but valid triangles; normalize by
         // the area already checked above so these retain a unit face normal.
@@ -589,13 +677,17 @@ namespace Assets.Code.Stronghold2.ModelRendering
         )
       {
         if (height <= 0f)
+        {
           return;
+        }
 
         Vector3 c = b + inward, d = a + inward;
         Vector3 up = Vector3.up * height;
         Vector3 ta = a + up, tb = b + up;
         if (levelTop)
+        {
           ta.y = tb.y = Math.Max(a.y, b.y) + height;
+        }
 
         Vector3 tc = tb + inward + Vector3.up * capRise, td = ta + inward + Vector3.up * capRise;
         Triangle(ta, tb, tc, cap, pitch);
@@ -618,7 +710,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
       {
         float da = upperA.y - lowerA.y, db = upperB.y - lowerB.y;
         if (da <= 0f && db <= 0f)
+        {
           return;
+        }
         // Sloping tops may cross along an edge. Clip at their intersection so
         // each cell emits only its higher portion, without overlapping faces.
         if (da < 0f)
@@ -656,16 +750,21 @@ namespace Assets.Code.Stronghold2.ModelRendering
         // diagonal and cap heights, without overlapping blocks or internal faces.
         Vector3 ta = a, tb = b, tc = c, td = d;
         ta.y = tb.y = topY;
+
         tc.y = td.y = topY + capRise;
         Triangle(ta, tb, tc, cap, pitch);
         Triangle(ta, tc, td, cap, pitch);
         Side(a, ta, tb, b, side, pitch, vertical);
         if (endFace)
+        {
           Side(b, tb, tc, c, side, pitch, vertical);
+        }
 
         Side(c, tc, td, d, side, pitch, vertical);
         if (startFace)
+        {
           Side(d, td, ta, a, side, pitch, vertical);
+        }
       }
 
       public void Spike(
@@ -676,7 +775,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
         )
       {
         if (height <= 0f)
+        {
           return;
+        }
         // The wooden gate uses a hexagonal pointed log and this same end-grain
         // texture. Generate a local equivalent, rather than instancing the gate.
         Vector3 across = Vector3.Cross(along, Vector3.up);
@@ -701,7 +802,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
         mesh.SetUVs(0, uv);
         mesh.subMeshCount = triangles.Length;
         for (int i = 0; i < triangles.Length; i++)
+        {
           mesh.SetTriangles(triangles[i], i);
+        }
 
         mesh.RecalculateBounds();
         return mesh;

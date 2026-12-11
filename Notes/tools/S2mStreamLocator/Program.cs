@@ -291,6 +291,7 @@ static InflateResult TryInflate(
     }
 
     ms.Position = bodyStart;
+
     using var ds = new DeflateStream(ms, CompressionMode.Decompress, leaveOpen: true);
     var buffer = new byte[16 * 1024];
     var total = 0;

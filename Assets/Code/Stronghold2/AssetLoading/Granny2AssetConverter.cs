@@ -31,7 +31,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
       Granny2AssetLoadResult result = LoadOrConvertMany(gameInstallPath,
         new[] { assetRelativePath }, converterPath, cacheDirectory)[assetRelativePath];
       if (result.Error != null)
+      {
         throw result.Error;
+      }
 
       return result.Model;
     }
@@ -47,16 +49,24 @@ namespace Assets.Code.Stronghold2.AssetLoading
     {
       var results = new Dictionary<string, Granny2AssetLoadResult>(StringComparer.OrdinalIgnoreCase);
       foreach (string path in assetRelativePaths)
+      {
         if (!results.ContainsKey(path))
+        {
           results.Add(path, new Granny2AssetLoadResult());
+        }
+      }
 
       if (results.Count == 0)
+      {
         return results;
+      }
 
       string gameRoot = ValidateInstallation(gameInstallPath);
       converterPath = Path.GetFullPath(string.IsNullOrWhiteSpace(converterPath) ? DefaultConverterPath : converterPath);
       if (!File.Exists(converterPath))
+      {
         throw new FileNotFoundException("Build Tools/Granny2MeshConverter in Release configuration before loading GR2 assets.", converterPath);
+      }
 
       cacheDirectory ??= Path.Combine(Application.persistentDataPath, "OpenSH2", "Cache", "Meshes");
       Directory.CreateDirectory(cacheDirectory);
@@ -95,26 +105,38 @@ namespace Assets.Code.Stronghold2.AssetLoading
           ConvertBatch(converterPath, gameRoot, manifestPath, resultsPath);
           string[] errors = File.ReadAllLines(resultsPath, Encoding.UTF8);
           if (errors.Length != pending.Count)
+          {
             throw new InvalidDataException("Incomplete Granny batch conversion results.");
+          }
 
           for (int i = 0; i < errors.Length; i++)
+          {
             if (errors[i].Length > 0)
+            {
               results[pending[i]].Error = new InvalidDataException(Encoding.UTF8.GetString(System.Convert.FromBase64String(errors[i])));
+            }
+          }
         }
         finally
         {
           if (File.Exists(manifestPath))
+          {
             File.Delete(manifestPath);
+          }
 
           if (File.Exists(resultsPath))
+          {
             File.Delete(resultsPath);
+          }
         }
       }
 
       foreach (var pair in cachePaths)
       {
         if (results[pair.Key].Error != null)
+        {
           continue;
+        }
 
         try
         {
@@ -166,17 +188,23 @@ namespace Assets.Code.Stronghold2.AssetLoading
       string output = outputTask.GetAwaiter().GetResult();
       string error = errorTask.GetAwaiter().GetResult();
       if (process.ExitCode != 0)
+      {
         throw new InvalidDataException($"The Granny mesh converter failed: {error.Trim()}");
+      }
 
       if (!string.IsNullOrWhiteSpace(output))
+      {
         UnityEngine.Debug.Log(output.Trim());
+      }
     }
 
     private static string ValidateInstallation(string gameInstallPath)
     {
       string root = Path.GetFullPath(gameInstallPath).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
       if (!File.Exists(Path.Combine(root, "Stronghold2.exe")) || !File.Exists(Path.Combine(root, "granny2.dll")))
+      {
         throw new DirectoryNotFoundException("A valid Stronghold 2 installation containing Stronghold2.exe and granny2.dll is required.");
+      }
 
       return root;
     }
@@ -184,14 +212,20 @@ namespace Assets.Code.Stronghold2.AssetLoading
     private static string ValidateAssetPath(string gameRoot, string assetRelativePath)
     {
       if (Path.IsPathRooted(assetRelativePath))
+      {
         throw new ArgumentException("Use a GR2 path relative to the Stronghold 2 installation.", nameof(assetRelativePath));
+      }
 
       string fullPath = Path.GetFullPath(Path.Combine(gameRoot, assetRelativePath));
       if (!fullPath.StartsWith(gameRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+      {
         throw new InvalidOperationException("The GR2 asset must remain inside the Stronghold 2 installation.");
+      }
 
       if (!string.Equals(Path.GetExtension(fullPath), ".gr2", StringComparison.OrdinalIgnoreCase) || !File.Exists(fullPath))
+      {
         throw new FileNotFoundException("The selected Stronghold 2 GR2 asset does not exist.", fullPath);
+      }
 
       return fullPath;
     }
@@ -199,12 +233,18 @@ namespace Assets.Code.Stronghold2.AssetLoading
     private static bool IsCurrent(string cachePath, params string[] inputs)
     {
       if (!File.Exists(cachePath))
+      {
         return false;
+      }
 
       DateTime cacheTime = File.GetLastWriteTimeUtc(cachePath);
       foreach (string input in inputs)
+      {
         if (File.GetLastWriteTimeUtc(input) > cacheTime)
+        {
           return false;
+        }
+      }
 
       return true;
     }

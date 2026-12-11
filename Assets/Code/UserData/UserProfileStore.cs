@@ -34,13 +34,17 @@ namespace Assets.Code.UserData
     private static UserProfile Read(string path)
     {
       if (!File.Exists(path))
+      {
         return null;
+      }
 
       try
       {
         var data = JsonUtility.FromJson<UserProfile>(File.ReadAllText(path));
         if (data == null || data.version != 1)
+        {
           throw new InvalidDataException("Unsupported profile version.");
+        }
 
         return data;
       }
@@ -59,9 +63,13 @@ namespace Assets.Code.UserData
         var temporary = FilePath + ".tmp";
         File.WriteAllText(temporary, JsonUtility.ToJson(Profile, true));
         if (File.Exists(FilePath))
+        {
           File.Replace(temporary, FilePath, FilePath + ".bak");
+        }
         else
+        {
           File.Move(temporary, FilePath);
+        }
 
         return true;
       }
@@ -84,7 +92,9 @@ namespace Assets.Code.UserData
       ValidateChapter(chapter);
       Profile.lastAttemptedWarChapter = chapter;
       if (!Profile.completedWarChapters.Contains(chapter))
+      {
         Profile.completedWarChapters.Add(chapter);
+      }
 
       Save();
     }
@@ -92,7 +102,9 @@ namespace Assets.Code.UserData
     private static void ValidateChapter(int chapter)
     {
       if (chapter < 1 || chapter > 12)
+      {
         throw new ArgumentOutOfRangeException(nameof(chapter));
+      }
     }
   }
 }

@@ -25,7 +25,9 @@ public static class OxHandlerHeightValidation
   static void Check(bool value, string message)
   {
     if (!value)
+    {
       throw new Exception(message);
+    }
   }
 
   public static void Run()
@@ -61,7 +63,9 @@ public static class OxHandlerHeightValidation
     }
 
     foreach (var w in crew)
+    {
       w.Advance(1000, 1);
+    }
 
     production.CompleteWorkStep();
     Check(production.StoredStone == 48, "Fixture quarry not filled");
@@ -85,7 +89,9 @@ public static class OxHandlerHeightValidation
     void Produce(float seconds)
     {
       foreach (var w in crew)
+      {
         w.Advance(seconds, 1);
+      }
 
       producer.CompleteWorkStep();
     }
@@ -108,7 +114,9 @@ public static class OxHandlerHeightValidation
     var handler = new WorkerComponent(1, new MovementComponent(approach, 0));
     handler.TryAssign(ox, new[] { approach });
     for (int i = 0; i < 3000 && ox.Phase != OxHaulingPhase.Loading; i++)
+    {
       handler.Advance(.01f, 1);
+    }
 
     Check(ox.Phase == OxHaulingPhase.Loading && ox.Source?.BuildingId == 100 && producer.HaulerId == 1 && ox.CargoStone == 0, "Nearest empty quarry was skipped or not reserved");
     var parked = ox.Ox.Position;
@@ -142,7 +150,9 @@ public static class OxHandlerHeightValidation
       changes++;
     };
     for (int i = 0; i < 10000 && ox.Phase != OxHaulingPhase.Unloading; i++)
+    {
       handler.Advance(.01f, 1);
+    }
 
     Check(ox.Phase == OxHaulingPhase.Unloading && ox.CargoStone == 16 && inventory.Amount(1, Goods.Stone) == 0, "Stockpile arrival credited stone before the deposit interval");
     float wait = inventory.DeliverySettings.SecondsPerItem - ox.PhaseTime;
@@ -211,13 +221,17 @@ public static class OxHandlerHeightValidation
       loaded |= job.CargoStone > 0;
       followed |= job.OxMoving;
       if (job.Source != null)
+      {
         Check(job.Source.EstateId == 1, "Foreign quarry selected");
+      }
     }
 
     Check(loaded && followed && job.DeliveredStone == 16 && inventory.Amount(1, Goods.Stone) == 16 && inventory.Amount(2, Goods.Stone) == 0, "Hauling did not transfer one sixteen-stone load to same-estate storage");
     Check(quarry.StoredStone == 32 && foreign.StoredStone == 48, "Wrong quarry debit");
     for (int i = 0; i < 30000 && job.Source == null; i++)
+    {
       worker.Advance(.01f, 1);
+    }
 
     Check(job.Source != null && quarry.HaulerId == 1 && !quarry.TryReserveHauler(2), "Quarry claim not exclusive");
     worker.Remove();
@@ -240,7 +254,9 @@ public static class OxHandlerHeightValidation
     Check(waiting.Source == null && waiting.CargoStone == 0, "Handler without same-estate storage took stone");
     // A store filling during collection cannot delete cargo or credit it early.
     for (int i = 0; i < 30000 && job.CargoStone == 0; i++)
+    {
       replacement.Advance(.01f, 1);
+    }
 
     Check(job.CargoStone > 0, "Replacement never resumed collection");
     inventory.TryGetBuilding(50, out var store);
@@ -293,7 +309,9 @@ public static class OxHandlerHeightValidation
       S2MOxHaulingAssets.HandlerWalk,
       S2MOxHaulingAssets.HandlerIdle
     })
+    {
       Check(data.Batches.Any(b => b.Asset.Variant == variant), "Missing ox asset " + variant);
+    }
 
     foreach (var batch in data.Batches.Where(b => b.Asset.Variant?.StartsWith("working-ox-") == true))
     {
@@ -329,7 +347,9 @@ public static class OxHandlerHeightValidation
       }
 
       if (jobs.Where(j => labor.OxHauling.Destinations.Any(d => d.EstateId == j.EstateId)).All(j => j.DeliveredStone >= 16) && jobs.All(j => j.IsOccupied))
+      {
         break;
+      }
     }
 
     File.WriteAllLines(Output + "/deliveries.txt", jobs.Select(j => $"{j.BuildingId}: estate={j.EstateId} worker={j.WorkerId} phase={j.Phase} cargo={j.CargoStone} delivered={j.DeliveredStone} pos={j.Ox.Position.X},{j.Ox.Position.Z}"));
@@ -350,7 +370,9 @@ public static class OxHandlerHeightValidation
       var draw = pair.GetField("Item1").GetValue(piece);
       int index = (int)pair.GetField("Item2").GetValue(piece);
       if (!((bool[])draw.GetType().GetField("Visible").GetValue(draw))[index])
+      {
         continue;
+      }
 
       var matrix = ((Matrix4x4[])draw.GetType().GetField("Local").GetValue(draw))[index];
       Check(Math.Abs(matrix.m13 - expectedY) < .001f, "Rendered ox handler is below terrain");
@@ -396,7 +418,9 @@ public static class OxHandlerHeightValidation
       var t = piece.GetType();
       var b = t.GetField("Item1").GetValue(piece);
       if ((string)b.GetType().GetField("Variant").GetValue(b) != eq.Variant)
+      {
         continue;
+      }
 
       batch = b;
       index = (int)t.GetField("Item2").GetValue(piece);
@@ -424,7 +448,9 @@ public static class OxHandlerHeightValidation
       var batch = t.GetField("Item1").GetValue(piece);
       int i = (int)t.GetField("Item2").GetValue(piece);
       if (((bool[])batch.GetType().GetField("Visible").GetValue(batch))[i])
+      {
         return true;
+      }
     }
 
     return false;

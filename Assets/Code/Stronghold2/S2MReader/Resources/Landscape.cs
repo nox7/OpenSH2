@@ -63,17 +63,25 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
       )
     {
       if (map == null)
+      {
         throw new ArgumentNullException(nameof(map));
+      }
 
       WaterLayer water = map.WaterLayer;
       if (water?.SurfaceMaterialIds == null || water.SurfaceMaterialIds.Length != water.Width * water.Height)
+      {
         throw new InvalidOperationException("The map does not contain a complete terrain material grid.");
+      }
 
       if (primaryHeightCells != null && primaryHeightCells.Length != water.Width * water.Height)
+      {
         throw new ArgumentException("Primary-height mask must match the terrain dimensions.", nameof(primaryHeightCells));
+      }
 
       if (surfaceOverrides != null && (surfaceOverrides.Width != water.Width || surfaceOverrides.Height != water.Height))
+      {
         throw new ArgumentException("Surface overrides must match the terrain dimensions.", nameof(surfaceOverrides));
+      }
 
       var materialIds = (byte[])water.SurfaceMaterialIds.Clone();
       ApplySlopeOverrides(map, materialIds, primaryHeightCells);
@@ -85,30 +93,44 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
           int startX = tree.CellX * ForestFootprintSize;
           int startZ = tree.CellZ * ForestFootprintSize;
           if (startX >= water.Width || startZ >= water.Height)
+          {
             continue;
+          }
 
           for (int z = startZ; z < Math.Min(startZ + ForestFootprintSize, water.Height); z++)
           {
             for (int x = startX; x < Math.Min(startX + ForestFootprintSize, water.Width); x++)
+            {
               materialIds[z * water.Width + x] = ForestFloorMaterialId;
+            }
           }
         }
       }
       // Resource selectors live in tag 19, independently of tag 27's base ground.
       byte[] features = water.LandscapeFeatureValues;
       if (features != null && features.Length == materialIds.Length)
+      {
         for (int i = 0; i < materialIds.Length; i++)
+        {
           if (features[i] == IronOreMaterialId && materialIds[i] != CliffFaceMaterialId)
+          {
             materialIds[i] = IronOreMaterialId;
+          }
+        }
+      }
       // Cultivated ground wins over ordinary slope/forest appearance while its
       // building exists. Preserve explicit cliff topology and all source grids.
       if (surfaceOverrides != null)
+      {
         for (int i = 0; i < materialIds.Length; i++)
         {
           byte material = surfaceOverrides.GetMaterialId(i);
           if (material != 0 && materialIds[i] != CliffFaceMaterialId)
+          {
             materialIds[i] = material;
+          }
         }
+      }
 
       return materialIds;
     }
@@ -121,10 +143,14 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
     {
       HeightLayer heightLayer = map.HeightLayer;
       if (heightLayer?.Heights == null || heightLayer.Width <= 0 || heightLayer.Height <= 0)
+      {
         return;
+      }
 
       if (materialIds.Length < heightLayer.Width * heightLayer.Height)
+      {
         return;
+      }
 
       for (int z = 0; z < heightLayer.Height; z++)
       {
@@ -134,11 +160,15 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
           // An authored cliff selector is authoritative. Height alone forces the
           // ordinary rock slope, but never invents cliff subdivision geometry.
           if (materialIds[index] == CliffFaceMaterialId)
+          {
             continue;
+          }
 
           float difference = GetCellHeightDifference(heightLayer, index, x, z, primaryHeightCells?[index] ?? false);
           if (difference >= RockSlopeHeightDifference)
+          {
             materialIds[index] = RockSlopeMaterialId;
+          }
         }
       }
     }
@@ -171,7 +201,9 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
     {
       if (!usePrimaryHeights && heightLayer.CornerHeightPlanes?.Length > 0
         && heightLayer.CornerHeightPlanes[0]?.Length == heightLayer.Width * heightLayer.Height * HeightLayer.CornersPerCell)
+      {
         return heightLayer.CornerHeightPlanes[0][cellIndex * HeightLayer.CornersPerCell + corner];
+      }
 
       x = Math.Max(0, Math.Min(x, heightLayer.Width - 1));
       z = Math.Max(0, Math.Min(z, heightLayer.Height - 1));

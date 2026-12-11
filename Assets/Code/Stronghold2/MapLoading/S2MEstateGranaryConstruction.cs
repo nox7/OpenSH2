@@ -26,7 +26,9 @@ namespace Assets.Code.Stronghold2.MapLoading
       if (SearchRadius < 0 || SearchRadius > 128 || Math.Abs((long)PreferredOffsetX) > 128 || Math.Abs((long)PreferredOffsetZ) > 128
           || float.IsNaN(TroopExclusionRadius) || float.IsInfinity(TroopExclusionRadius) || TroopExclusionRadius < 0 || TroopExclusionRadius > 32
           || !(RetrySeconds > 0) || double.IsInfinity(RetrySeconds))
+      {
         throw new ArgumentOutOfRangeException(nameof(EstateBuildingSettings));
+      }
     }
   }
 
@@ -155,17 +157,25 @@ namespace Assets.Code.Stronghold2.MapLoading
     public void SetPlacementStrategy(int estate, IBuildingSiteStrategy strategy)
     {
       if (disposed)
+      {
         throw new ObjectDisposedException(GetType().Name);
+      }
 
       bool has = siteStrategies.TryGetValue(estate, out var existing);
       if (strategy == null && !has || has && ReferenceEquals(existing, strategy))
+      {
         return;
+      }
 
       blueprintStrategies.Remove(estate);
       if (strategy == null)
+      {
         siteStrategies.Remove(estate);
+      }
       else
+      {
         siteStrategies[estate] = strategy;
+      }
 
       strategyRevisions[estate] = StrategyRevision(estate) + 1;
 
@@ -179,7 +189,9 @@ namespace Assets.Code.Stronghold2.MapLoading
 
       RemoveSearch(estate);
       if (world.TryGet(estate, out _))
+      {
         world.Notify(estate, AiChange.Profile);
+      }
     }
 
     public void UseBlueprintPlacement(
@@ -191,10 +203,14 @@ namespace Assets.Code.Stronghold2.MapLoading
       )
     {
       if (disposed)
+      {
         throw new ObjectDisposedException(GetType().Name);
+      }
 
       if (blueprintStrategies.TryGetValue(estate, out var previous) && ReferenceEquals(previous.Layout, layout) && previous.Kind == nativeKind && previous.Fallback == allowGeneralFallback && Equals(previous.Slots, slotAvailable))
+      {
         return;
+      }
 
       IBuildingSiteStrategy strategy = new BlueprintBuildingSiteStrategy(layout, nativeKind, slotAvailable);
       SetPlacementStrategy(estate, allowGeneralFallback ? new FallbackBuildingSiteStrategy(strategy, generalSites) : strategy);
@@ -229,7 +245,9 @@ namespace Assets.Code.Stronghold2.MapLoading
       }
 
       if ((evaluation.Work & AiWork.Economy) == 0 && (evaluation.Changes & (AiChange.Buildings | AiChange.Ownership | AiChange.Profile)) == 0)
+      {
         return;
+      }
 
       if (!searches.TryGetValue(estate, out var search) || !Nullable.Equals(search.Owner, t.Owner))
       {
@@ -238,7 +256,9 @@ namespace Assets.Code.Stronghold2.MapLoading
       }
 
       if (search.Ready != null || search.Preparing || evaluation.Now < search.RetryAt)
+      {
         return;
+      }
 
       if (search.HasOrigin && !IsSearchOriginCurrent(estate))
       {
@@ -250,7 +270,9 @@ namespace Assets.Code.Stronghold2.MapLoading
       if (!search.HasOrigin)
       {
         if (!TrySearchOrigin(evaluation, out search.Origin))
+        {
           return;
+        }
 
         search.HasOrigin = true;
       }
@@ -258,6 +280,7 @@ namespace Assets.Code.Stronghold2.MapLoading
       if (search.Sites == null)
       {
         var context = new BuildingSiteContext(estate, definition, search.Origin, RotationQuarterTurns(t));
+
         search.Sites = (siteStrategies.TryGetValue(estate, out var strategy) ? strategy : generalSites).Begin(context);
       }
 
@@ -275,7 +298,9 @@ namespace Assets.Code.Stronghold2.MapLoading
         }
 
         if (step == BuildingSiteStep.Skipped)
+        {
           continue;
+        }
 
         CandidateTests++;
         int turn = (candidate.Rotation % 4 + 4) % 4;
@@ -285,13 +310,18 @@ namespace Assets.Code.Stronghold2.MapLoading
         p.FootprintWidth = turn % 2 == 0 ? descriptor.Width : descriptor.Height;
         p.FootprintHeight = turn % 2 == 0 ? descriptor.Height : descriptor.Width;
         if (!CanPlace(p, out float height))
+        {
           continue;
+        }
 
         p.RawY = height;
+
         search.Ready = p;
         search.Candidate = candidate;
         if (queued.Add(estate))
+        {
           pending.Enqueue(estate);
+        }
 
         return;
       }
@@ -300,17 +330,23 @@ namespace Assets.Code.Stronghold2.MapLoading
     public void CommitPending(double now)
     {
       if (disposed)
+      {
         return;
+      }
 
       if (preparation == null)
       {
         if (pending.Count == 0)
+        {
           return;
+        }
 
         int estate = pending.Dequeue();
         queued.Remove(estate);
         if (!searches.TryGetValue(estate, out var search) || search.Ready == null)
+        {
           return;
+        }
 
         var proposal = search.Ready;
         search.Ready = null;
@@ -318,8 +354,12 @@ namespace Assets.Code.Stronghold2.MapLoading
         bool Intent()
         {
           foreach (var existing in map.BuildingPlacements)
+          {
             if (existing.Type == buildingType && S2MCampfireLayout.EstateAtBuilding(map, existing) == estate)
+            {
               world.UpsertBuilding(new AiBuilding(existing.Id, estate, buildingType));
+            }
+          }
 
           return search.StrategyRevision == StrategyRevision(estate) && Eligible(estate, out var territory) && Nullable.Equals(territory.Owner, search.Owner) && IsSearchOriginCurrent(estate);
         }
@@ -359,10 +399,14 @@ namespace Assets.Code.Stronghold2.MapLoading
       }
 
       if (preparation.Status == BuildingConstructionStatus.Preparing && preparingSearch.StrategyRevision != StrategyRevision(preparation.Building.RuntimeEstateId.Value))
+      {
         preparation.Cancel();
+      }
 
       if (preparation.Status == BuildingConstructionStatus.Preparing)
+      {
         return;
+      }
 
       var finished = preparation;
       preparation = null;
@@ -388,7 +432,9 @@ namespace Assets.Code.Stronghold2.MapLoading
 
         preparingSearch.RetryAt = now + settings.RetrySeconds;
         if (finished.Error != null)
+        {
           ConstructionFailed?.Invoke(finished.Building.RuntimeEstateId.Value, finished.Error);
+        }
       }
 
       preparingSearch = null;
@@ -406,7 +452,9 @@ namespace Assets.Code.Stronghold2.MapLoading
     public virtual void Dispose()
     {
       if (disposed)
+      {
         return;
+      }
 
       disposed = true;
       preparation?.Cancel();
@@ -414,14 +462,18 @@ namespace Assets.Code.Stronghold2.MapLoading
       pending.Clear();
       queued.Clear();
       foreach (var search in searches.Values)
+      {
         search.Sites?.Dispose();
+      }
 
       searches.Clear();
       siteStrategies.Clear();
       strategyRevisions.Clear();
       blueprintStrategies.Clear();
       if (ownsConstruction)
+      {
         construction.Dispose();
+      }
     }
   }
   /// <summary>Compatibility specialization for estate goals; generic execution also serves kingdoms and future player commands.</summary>

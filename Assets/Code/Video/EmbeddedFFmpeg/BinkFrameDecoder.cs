@@ -58,10 +58,14 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
       {
         handle = BinkNative.osh2_bink_open(path, out int width, out int height, out double step, error, error.Capacity);
         if (handle == IntPtr.Zero)
+        {
           throw new InvalidOperationException($"Cannot open Bink '{path}': {error}");
+        }
 
         for (int i = 0; i < 4; i++)
+        {
           free.Add(new BinkFrame { Pixels = new byte[checked(width * height * 4)] });
+        }
 
         info = new BinkVideoInfo(width, height, step);
         double offset = 0;
@@ -73,7 +77,9 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
           int result = BinkNative.osh2_bink_read(handle, frame.Pixels, frame.Pixels.Length,
             out double seconds, error, error.Capacity);
           if (result < 0)
+          {
             throw new InvalidOperationException($"Bink decode failed: {error}");
+          }
 
           if (result == 0)
           {
@@ -86,10 +92,14 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
             }
 
             if (frameCount == 0)
+            {
               throw new InvalidOperationException("Bink loop contains no decoded frames.");
+            }
 
             if (BinkNative.osh2_bink_rewind(handle, error, error.Capacity) < 0)
+            {
               throw new InvalidOperationException($"Bink rewind failed: {error}");
+            }
 
             offset += frameCount * step;
             frameCount = 0;
@@ -112,7 +122,9 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
       finally
       {
         if (handle != IntPtr.Zero)
+        {
           BinkNative.osh2_bink_close(handle);
+        }
       }
     }
 
@@ -122,7 +134,9 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
     public void Dispose()
     {
       if (disposed)
+      {
         return;
+      }
 
       disposed = true;
       cancellation.Cancel();

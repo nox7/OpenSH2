@@ -60,31 +60,47 @@ namespace Assets.Code.Stronghold2.Construction
     {
       if (p == null || p.FootprintWidth < 1 || p.FootprintHeight < 1 || !p.RuntimeEstateId.HasValue || Math.Abs(p.RotationDegrees / 90 - Math.Round(p.RotationDegrees / 90)) > .0001
           || float.IsNaN(p.RotationDegrees) || float.IsInfinity(p.RotationDegrees) || Math.Abs(p.MapX - Math.Round(p.MapX)) > .001 || Math.Abs(p.MapZ - Math.Round(p.MapZ)) > .001 || float.IsNaN(p.RawX) || float.IsInfinity(p.RawX) || float.IsNaN(p.RawZ) || float.IsInfinity(p.RawZ) || float.IsNaN(troopRadius) || float.IsInfinity(troopRadius) || troopRadius < 0 || troopRadius > 32)
+      {
         return new BuildingPlacementCheck(BuildingPlacementFailure.InvalidProposal);
+      }
 
       Refresh();
       if (!world.CanPlace(p, out float height))
+      {
         return new BuildingPlacementCheck(BuildingPlacementFailure.TerrainOrOccupancy);
+      }
 
       var key = (p.FootprintWidth, p.FootprintHeight, troopRadius);
       if (!troopMasks.TryGetValue(key, out var mask))
+      {
         troopMasks.Add(key, mask = world.CreateTroopMask(troopRadius, p.FootprintWidth * .5f + 1.5f, p.FootprintHeight * .5f + 1.5f));
+      }
 
       if (mask[(int)p.MapZ * map.MapSize + (int)p.MapX])
+      {
         return new BuildingPlacementCheck(BuildingPlacementFailure.Troops);
+      }
 
       if (navigation != null)
       {
         var f = S2MBuildingFootprint.FromPlacement(p);
         int r = navigation.Resolution;
         for (int z = f.MinZ * r; z < f.MaxZExclusive * r; z++)
+        {
           for (int x = f.MinX * r; x < f.MaxXExclusive * r; x++)
+          {
             if (!navigation.IsWalkable(new MapPoint((x + .5f) / r, (z + .5f) / r)))
+            {
               return new BuildingPlacementCheck(BuildingPlacementFailure.Navigation);
+            }
+          }
+        }
       }
 
       if (additionalRule != null && !additionalRule(p))
+      {
         return new BuildingPlacementCheck(BuildingPlacementFailure.AdditionalRule);
+      }
 
       return new BuildingPlacementCheck(BuildingPlacementFailure.None, height);
     }
@@ -92,22 +108,28 @@ namespace Assets.Code.Stronghold2.Construction
     private void Refresh()
     {
       if (world != null && ReferenceEquals(buildings, map.BuildingPlacements) && ReferenceEquals(actors, map.Actors))
+      {
         return;
+      }
 
       if (world != null && ReferenceEquals(actors, map.Actors) && buildings.Count <= map.BuildingPlacements.Count)
       {
         bool append = true;
         for (int i = 0; i < buildings.Count; i++)
+        {
           if (!ReferenceEquals(buildings[i], map.BuildingPlacements[i]))
           {
             append = false;
             break;
           }
+        }
 
         if (append)
         {
           for (int i = buildings.Count; i < map.BuildingPlacements.Count; i++)
+          {
             world.Reserve(map.BuildingPlacements[i]);
+          }
 
           buildings = map.BuildingPlacements;
           return;

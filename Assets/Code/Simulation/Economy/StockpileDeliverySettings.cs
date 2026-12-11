@@ -20,7 +20,9 @@ namespace Assets.Code.Simulation.Economy
     public void Validate()
     {
       if (!(SecondsPerItem > 0) || float.IsInfinity(SecondsPerItem))
+      {
         throw new ArgumentOutOfRangeException(nameof(SecondsPerItem));
+      }
     }
   }
 }

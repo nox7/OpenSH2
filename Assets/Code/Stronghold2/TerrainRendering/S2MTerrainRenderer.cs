@@ -21,10 +21,14 @@ namespace Assets.Code.Stronghold2.TerrainRendering
       )
     {
       if (map == null)
+      {
         throw new ArgumentNullException(nameof(map));
+      }
 
       if (map.HeightLayer == null)
+      {
         throw new InvalidDataException("The loaded S2M map does not contain a decodable HeightLayer.");
+      }
 
       settings ??= new S2MTerrainSettings();
       Validate(map.HeightLayer, settings);
@@ -35,7 +39,9 @@ namespace Assets.Code.Stronghold2.TerrainRendering
       var root = new GameObject(string.IsNullOrWhiteSpace(terrainName) ? "S2M Terrain" : terrainName);
       root.AddComponent<Assets.Code.Player.CameraSurface>().IsTerrain = true;
       if (parent != null)
+      {
         root.transform.SetParent(parent, worldPositionStays: false);
+      }
 
       Material generatedMaterial = null;
       Material material = settings.Material;
@@ -55,7 +61,9 @@ namespace Assets.Code.Stronghold2.TerrainRendering
           int chunkWidth = Math.Min(settings.CellsPerChunk, map.HeightLayer.Width - x);
           GameObject chunk = CreateChunk(map, surfaceMaterialIds, settings, material, x, z, chunkWidth, chunkHeight, generatedMeshes);
           if (chunk != null)
+          {
             chunk.transform.SetParent(root.transform, worldPositionStays: false);
+          }
         }
       }
 
@@ -100,7 +108,9 @@ namespace Assets.Code.Stronghold2.TerrainRendering
           // Skip before ordinary/cliff geometry is emitted. The collider shares
           // this mesh, so no invisible terrain remains across a building's pit.
           if (settings.TerrainCutoutCells?[cellIndex] ?? false)
+          {
             continue;
+          }
 
           if (surfaceMaterialIds[cellIndex] == S2MTerrainSurfaceMaterialGrid.CliffFaceMaterialId
                       && TryAddSubdividedCliffCell(
@@ -127,7 +137,9 @@ namespace Assets.Code.Stronghold2.TerrainRendering
       // Entirely suppressed chunks need neither GPU resources nor an empty
       // MeshCollider (Unity rejects collider meshes without geometry).
       if (vertices.Count == 0)
+      {
         return null;
+      }
 
       var mesh = new Mesh
       {
@@ -151,7 +163,9 @@ namespace Assets.Code.Stronghold2.TerrainRendering
       chunk.AddComponent<MeshFilter>().sharedMesh = mesh;
       chunk.AddComponent<MeshRenderer>().sharedMaterial = material;
       if (settings.GenerateMeshColliders)
+      {
         chunk.AddComponent<MeshCollider>().sharedMesh = mesh;
+      }
 
       chunk.AddComponent<S2MTerrainChunk>().Initialize(mesh, startX, startZ, chunkWidth, chunkHeight, triangles.ToArray(), triangleStarts, triangleCounts);
       return chunk;
@@ -330,7 +344,9 @@ namespace Assets.Code.Stronghold2.TerrainRendering
         }
 
         if (maximum - minimum < S2MTerrainSurfaceMaterialGrid.RockSlopeHeightDifference)
+        {
           return false;
+        }
 
         float middle = (minimum + maximum) * 0.5f;
         var high = new bool[corners.Length];
@@ -353,19 +369,27 @@ namespace Assets.Code.Stronghold2.TerrainRendering
         }
 
         if (highCount == 1)
+        {
           return BuildHighCorner(corners, highIndex);
+        }
 
         if (highCount == 3)
+        {
           return BuildLowCorner(corners, lowIndex);
+        }
 
         if (highCount != 2)
+        {
           return false;
+        }
 
         for (int highA = 0; highA < corners.Length; highA++)
         {
           int highB = (highA + 1) % corners.Length;
           if (high[highA] && high[highB])
+          {
             return BuildSide(corners, highA);
+          }
         }
 
         return false;
@@ -391,10 +415,14 @@ namespace Assets.Code.Stronghold2.TerrainRendering
         AddWallQuad(upperA, upperB, lowerB, lowerA);
         AddSurfaceQuad(lowerA, lowerB, lowB, lowA);
         if (!NeighbourHasMatchingSplit(lowAIndex, highA, lowA))
+        {
           AddFirstBoundaryTransition(highA, upperA, lowerA, lowA);
+        }
 
         if (!NeighbourHasMatchingSplit(highBIndex, highB, lowB))
+        {
           AddSecondBoundaryTransition(highB, upperB, lowerB, lowB);
+        }
 
         return true;
       }
@@ -422,10 +450,14 @@ namespace Assets.Code.Stronghold2.TerrainRendering
         AddSurfaceTriangle(lowerNext, opposite, previous);
         AddSurfaceTriangle(lowerNext, previous, lowerPrevious);
         if (!NeighbourHasMatchingSplit(highIndex, high, next))
+        {
           AddSecondBoundaryTransition(high, upperNext, lowerNext, next);
+        }
 
         if (!NeighbourHasMatchingSplit(previousIndex, high, previous))
+        {
           AddFirstBoundaryTransition(high, upperPrevious, lowerPrevious, previous);
+        }
 
         return true;
       }
@@ -453,10 +485,14 @@ namespace Assets.Code.Stronghold2.TerrainRendering
         AddWallTriangle(upperNext, lowerPrevious, lowerNext, 0f, 1f, 0f);
         AddSurfaceTriangle(low, lowerNext, lowerPrevious);
         if (!NeighbourHasMatchingSplit(lowIndex, next, low))
+        {
           AddFirstBoundaryTransition(next, upperNext, lowerNext, low);
+        }
 
         if (!NeighbourHasMatchingSplit(previousIndex, previous, low))
+        {
           AddSecondBoundaryTransition(previous, upperPrevious, lowerPrevious, low);
+        }
 
         return true;
       }
@@ -579,11 +615,15 @@ namespace Assets.Code.Stronghold2.TerrainRendering
         HeightLayer heightLayer = map.HeightLayer;
         if (neighbourX < 0 || neighbourX >= heightLayer.Width
           || neighbourZ < 0 || neighbourZ >= heightLayer.Height)
+        {
           return false;
+        }
 
         int neighbourIndex = neighbourZ * heightLayer.Width + neighbourX;
         if (surfaceMaterialIds[neighbourIndex] != S2MTerrainSurfaceMaterialGrid.CliffFaceMaterialId)
+        {
           return false;
+        }
 
         Vector3[] corners = CreateCorners(neighbourIndex, neighbourX, neighbourZ);
         float minimum = corners[0].y;
@@ -595,7 +635,9 @@ namespace Assets.Code.Stronghold2.TerrainRendering
         }
 
         if (maximum - minimum < S2MTerrainSurfaceMaterialGrid.RockSlopeHeightDifference)
+        {
           return false;
+        }
 
         float middle = (minimum + maximum) * 0.5f;
         var highCorners = new bool[corners.Length];
@@ -604,7 +646,9 @@ namespace Assets.Code.Stronghold2.TerrainRendering
         {
           highCorners[i] = corners[i].y >= middle;
           if (highCorners[i])
+          {
             highCount++;
+          }
         }
 
         if (highCount == 2)
@@ -620,7 +664,9 @@ namespace Assets.Code.Stronghold2.TerrainRendering
           }
 
           if (!adjacent)
+          {
             return false;
+          }
         }
         else if (highCount != 1 && highCount != 3)
         {
@@ -633,9 +679,13 @@ namespace Assets.Code.Stronghold2.TerrainRendering
         {
           Vector3 corner = corners[i];
           if (SameGridPosition(corner, high))
+          {
             foundHigh = corner.y >= middle && Mathf.Abs(corner.y - high.y) < 0.01f;
+          }
           else if (SameGridPosition(corner, low))
+          {
             foundLow = corner.y < middle && Mathf.Abs(corner.y - low.y) < 0.01f;
+          }
         }
 
         return foundHigh && foundLow;
@@ -711,7 +761,9 @@ namespace Assets.Code.Stronghold2.TerrainRendering
         Vector3 worldC = ToWorldPosition(gridC);
         Vector3 normal = Vector3.Cross(worldB - worldA, worldC - worldA).normalized;
         if (reverseWinding)
+        {
           normal = -normal;
+        }
 
         bool wallProjected = wall;
 
@@ -871,7 +923,9 @@ namespace Assets.Code.Stronghold2.TerrainRendering
       )
     {
       if (tintColors == null || tintColors.Length < width * height)
+      {
         return fallback;
+      }
 
       x = Math.Max(0, Math.Min(x, width - 1));
       z = Math.Max(0, Math.Min(z, height - 1));
@@ -895,10 +949,14 @@ namespace Assets.Code.Stronghold2.TerrainRendering
       x = Math.Max(0, Math.Min(x, width - 1));
       z = Math.Max(0, Math.Min(z, height - 1));
       if (surfaceOverrides != null && surfaceOverrides.TryGetTextureRotation(z * width + x, out byte rotation))
+      {
         return rotation;
+      }
 
       if (rotationValues == null || rotationValues.Length < width * height)
+      {
         return 0;
+      }
 
       return (byte)(rotationValues[z * width + x] & 3);
     }
@@ -978,10 +1036,14 @@ namespace Assets.Code.Stronghold2.TerrainRendering
       float slopeZ = (up - down) * settings.HeightUnitScale / horizontalDistance;
       var normal = new Vector3(-slopeX, 1f, -slopeZ).normalized;
       if (settings.FlipX)
+      {
         normal.x = -normal.x;
+      }
 
       if (settings.FlipZ)
+      {
         normal.z = -normal.z;
+      }
 
       return normal;
     }
@@ -1027,13 +1089,19 @@ namespace Assets.Code.Stronghold2.TerrainRendering
     {
       Shader shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
       if (shader == null)
+      {
         throw new InvalidOperationException("No fallback terrain shader is available.");
+      }
 
       var material = new Material(shader) { name = "S2M Terrain Fallback" };
       if (material.HasProperty("_BaseColor"))
+      {
         material.SetColor("_BaseColor", new Color(0.35f, 0.5f, 0.24f));
+      }
       else
+      {
         material.color = new Color(0.35f, 0.5f, 0.24f);
+      }
 
       return material;
     }
@@ -1041,29 +1109,45 @@ namespace Assets.Code.Stronghold2.TerrainRendering
     private static void Validate(HeightLayer heightLayer, S2MTerrainSettings settings)
     {
       if (heightLayer.Width <= 0 || heightLayer.Height <= 0)
+      {
         throw new InvalidDataException("HeightLayer dimensions must be positive.");
+      }
 
       if (heightLayer.Heights == null || heightLayer.Heights.Length != heightLayer.Width * heightLayer.Height)
+      {
         throw new InvalidDataException("HeightLayer value count does not match its dimensions.");
+      }
 
       if (settings.HorizontalCellSize <= 0f)
+      {
         throw new ArgumentOutOfRangeException(nameof(settings.HorizontalCellSize), "Horizontal cell size must be positive.");
+      }
 
       if (settings.HeightUnitScale <= 0f)
+      {
         throw new ArgumentOutOfRangeException(nameof(settings.HeightUnitScale), "Height unit scale must be positive.");
+      }
 
       if (settings.CellsPerChunk <= 0)
+      {
         throw new ArgumentOutOfRangeException(nameof(settings.CellsPerChunk), "CellsPerChunk must be positive.");
+      }
 
       if (settings.PrimaryHeightCells != null && settings.PrimaryHeightCells.Length != heightLayer.Width * heightLayer.Height)
+      {
         throw new ArgumentException("Primary-height mask must match the terrain dimensions.", nameof(settings));
+      }
 
       if (settings.TerrainCutoutCells != null && settings.TerrainCutoutCells.Length != heightLayer.Width * heightLayer.Height)
+      {
         throw new ArgumentException("Terrain cutout mask must match the terrain dimensions.", nameof(settings));
+      }
 
       if (settings.SurfaceOverrides != null
               && (settings.SurfaceOverrides.Width != heightLayer.Width || settings.SurfaceOverrides.Height != heightLayer.Height))
+      {
         throw new ArgumentException("Surface overrides must match the terrain dimensions.", nameof(settings));
+      }
     }
   }
 
@@ -1085,22 +1169,34 @@ namespace Assets.Code.Stronghold2.TerrainRendering
         foreach (Mesh mesh in GeneratedMeshes)
         {
           if (mesh == null)
+          {
             continue;
+          }
 
           if (Application.isPlaying)
+          {
             Destroy(mesh);
+          }
           else
+          {
             DestroyImmediate(mesh);
+          }
         }
       }
 
       if (GeneratedMaterial == null)
+      {
         return;
+      }
 
       if (Application.isPlaying)
+      {
         Destroy(GeneratedMaterial);
+      }
       else
+      {
         DestroyImmediate(GeneratedMaterial);
+      }
     }
   }
 }

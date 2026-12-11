@@ -13,13 +13,21 @@ namespace Assets.Code.Stronghold2.MapLoading
     {
       settings ??= new StorageSettings();
       if (settings.StockpilePallets < 1 || settings.StockpilePallets > 30)
+      {
         throw new System.ArgumentOutOfRangeException(nameof(settings.StockpilePallets));
+      }
 
       var inventory = new EstateInventory(settings, deliverySettings);
       if (map.RadarEstateLayer?.EstateIds != null)
+      {
         foreach (var id in map.RadarEstateLayer.EstateIds)
+        {
           if (id > 0 && id <= 31)
+          {
             inventory.Estate(id);
+          }
+        }
+      }
 
       foreach (var building in map.BuildingPlacements)
       {
@@ -33,7 +41,9 @@ namespace Assets.Code.Stronghold2.MapLoading
         };
         int estate = S2MCampfireLayout.EstateAtBuilding(map, building);
         if (kind.HasValue && estate >= 0)
+        {
           inventory.Register(building.Id, estate, kind.Value, settings.StockpilePallets);
+        }
       }
 
       return inventory;

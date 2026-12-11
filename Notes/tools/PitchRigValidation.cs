@@ -29,7 +29,9 @@ public static class PitchRigValidation
   static void Check(bool condition, string message)
   {
     if (!condition)
+    {
       throw new Exception(message);
+    }
   }
 
   static void Set(
@@ -75,7 +77,9 @@ public static class PitchRigValidation
   {
     var nav = new NavigationGrid(32, 32, 1, Enumerable.Repeat(true, 1024).ToArray(), new float[1024], 1);
     if (queued)
+    {
       nav.EnablePathRequests(new PathfindingSettings { WorkUnitsPerFrame = 8, MillisecondsPerFrame = 100 });
+    }
 
     var point = new MapPoint(5.5f, 5.5f);
 
@@ -227,7 +231,9 @@ public static class PitchRigValidation
     view.ConfigureJob(job, data);
     Check(Math.Abs(job.PumpClipSeconds - 4f / 3) < .001, "Unexpected native pump duration");
     foreach (var b in data.Batches)
+    {
       report.Add($"{b.Asset.Variant}: {b.Asset.AnimationPath}, seconds={b.Motion.Duration}, attachments={string.Join(",", b.Attachments.Select(a => Path.GetFileName(a.model.SourcePath)))}");
+    }
 
     Check(data.Batches.Any(b => b.Asset.Variant == S2MPitchRigAssets.Pump && b.Attachments.Any(a => a.model.SourcePath.Contains("scoop"))), "Worker scoop attachment missing");
     Check(data.Batches.Any(b => b.Asset.Variant == S2MPitchRigAssets.Carry && b.Attachments.Any(a => a.model.SourcePath.Contains("pitch_pot_full"))), "Full pitch pot attachment missing");
@@ -241,7 +247,9 @@ public static class PitchRigValidation
     var worker = new WorkerComponent(100, new MovementComponent(job.Approach, 0));
     worker.TryAssign(job, new[] { job.Approach });
     for (int i = 0; i < 1000 && job.Phase != PitchWorkerPhase.Pumping; i++)
+    {
       worker.Advance(.01f, 1);
+    }
 
     Check(job.Phase == PitchWorkerPhase.Pumping, "Native worker could not enter platform");
     worker.Advance(.5f, 1);
@@ -263,7 +271,9 @@ public static class PitchRigValidation
     )
   {
     foreach (var t in root.GetComponentsInChildren<Transform>(true))
+    {
       t.gameObject.layer = 30;
+    }
 
     var camera = new GameObject().AddComponent<Camera>();
     camera.cullingMask = 1 << 30;
@@ -275,9 +285,13 @@ public static class PitchRigValidation
     var sun = new GameObject().AddComponent<Light>();
     sun.type = LightType.Directional;
     sun.transform.rotation = Quaternion.Euler(45, -25, 0);
+
     RenderSettings.ambientLight = Color.gray;
+
     var target = new RenderTexture(1000, 800, 24);
+
     camera.targetTexture = target;
+
     var image = new Texture2D(1000, 800, TextureFormat.RGB24, false);
     Submit(actors, camera);
     camera.Render();
@@ -306,15 +320,19 @@ public static class PitchRigValidation
       var times = new List<Vector4>();
       var colors = new List<Vector4>();
       for (int i = 0; i < local.Length; i++)
+      {
         if (visible[i])
         {
           matrices.Add(renderer.transform.localToWorldMatrix * local[i]);
           times.Add(playback[i]);
           colors.Add(livery[i]);
         }
+      }
 
       if (matrices.Count == 0)
+      {
         continue;
+      }
 
       var properties = new MaterialPropertyBlock();
       properties.SetVectorArray("_ActorPlayback", times);
@@ -323,8 +341,12 @@ public static class PitchRigValidation
       var meshes = (Mesh[])Get("Meshes");
       var materials = (Material[][])Get("Materials");
       for (int m = 0; m < meshes.Length; m++)
+      {
         for (int s = 0; s < meshes[m].subMeshCount; s++)
+        {
           Graphics.DrawMeshInstanced(meshes[m], s, materials[m][s], matrices, properties, UnityEngine.Rendering.ShadowCastingMode.On, true, 30, camera, UnityEngine.Rendering.LightProbeUsage.Off);
+        }
+      }
     }
   }
 }

@@ -53,13 +53,17 @@ namespace Assets.Code.Stronghold2.MapLoading
       Blueprints = blueprints.Files;
       // No planner is installed: indexing, scheduling and notifications only.
       Scheduler = new AiScheduler(world, new AiInventoryView(inventory), settings, initialTime: initialTime);
+
       inventory.Changed += OnStorageChanged;
+
       this.labor = labor;
 
       if (labor != null)
       {
         foreach (int id in world.Territories.Keys)
+        {
           world.SetLaborDemand(id, labor.GetLaborDemand(id));
+        }
 
         labor.StaffingChanged += OnStaffingChanged;
       }
@@ -78,10 +82,14 @@ namespace Assets.Code.Stronghold2.MapLoading
       )
     {
       if (map == null || inventory == null)
+      {
         throw new ArgumentNullException();
+      }
 
       if (preparedBlueprints != null && !preparedBlueprints.OwnsMap(map))
+      {
         throw new ArgumentException("Prepared blueprints belong to another map or were disposed.");
+      }
 
       var blueprints = preparedBlueprints ?? PrepareCastleBlueprints(map, installation, blueprintSettings, warChapter);
       var world = blueprints.World;
@@ -89,7 +97,9 @@ namespace Assets.Code.Stronghold2.MapLoading
       {
         int estate = S2MCampfireLayout.EstateAtBuilding(map, b);
         if (world.TryGet(estate, out _))
+        {
           world.UpsertBuilding(new AiBuilding(b.Id, estate, b.Type));
+        }
       }
 
       return new S2MAiRuntime(world, inventory, blueprints, settings, initialTime, labor);
@@ -103,7 +113,9 @@ namespace Assets.Code.Stronghold2.MapLoading
       )
     {
       if (map == null)
+      {
         throw new ArgumentNullException(nameof(map));
+      }
 
       return new S2MCastleBlueprints(map, CreateWorld(map), installation, settings, warChapter);
     }
@@ -114,19 +126,31 @@ namespace Assets.Code.Stronghold2.MapLoading
       var ownership = S2MLiveryOwnership.Read(map);
       var kinds = new Dictionary<int, AiTerritoryKind>();
       if (map.RadarEstateLayer?.EstateIds != null)
+      {
         foreach (byte id in map.RadarEstateLayer.EstateIds)
+        {
           if (id > 0 && id <= 31)
+          {
             kinds[id] = AiTerritoryKind.Unclassified;
+          }
+        }
+      }
 
       foreach (var marker in map.EstateMarkers)
+      {
         if (marker.EstateId > 0 && marker.Type != EstateType.None)
+        {
           kinds[marker.EstateId] = marker.Type == EstateType.Castle ? AiTerritoryKind.Kingdom : AiTerritoryKind.Estate;
+        }
+      }
 
       foreach (var keep in map.Keeps)
       {
         int id = S2MCampfireLayout.EstateAtBuilding(map, keep);
         if (id > 0)
+        {
           kinds[id] = AiTerritoryKind.Kingdom;
+        }
       }
 
       var profiles = ReadProfiles(map);
@@ -159,18 +183,24 @@ namespace Assets.Code.Stronghold2.MapLoading
       }
       // A shared owner can have multiple kingdoms. Never guess a parent in that case.
       foreach (var t in world.Territories.Values)
+      {
         if (t.Kind == AiTerritoryKind.Estate && t.Owner.HasValue)
         {
           var parents = world.Territories.Values.Where(k => k.Kind == AiTerritoryKind.Kingdom && k.Owner.Equals(t.Owner)).ToArray();
           if (parents.Length == 1)
+          {
             world.SetParentKingdom(t.Id, parents[0].Id);
+          }
         }
+      }
 
       foreach (var b in map.BuildingPlacements)
       {
         int id = S2MCampfireLayout.EstateAtBuilding(map, b);
         if (world.TryGet(id, out _))
+        {
           world.UpsertBuilding(new AiBuilding(b.Id, id, b.Type));
+        }
       }
 
       return world;
@@ -182,13 +212,17 @@ namespace Assets.Code.Stronghold2.MapLoading
     public void Dispose()
     {
       if (disposed)
+      {
         return;
+      }
 
       disposed = true;
       CastleBlueprints.Dispose();
       inventory.Changed -= OnStorageChanged;
       if (labor != null)
+      {
         labor.StaffingChanged -= OnStaffingChanged;
+      }
 
       Scheduler.Dispose();
     }
@@ -204,11 +238,15 @@ namespace Assets.Code.Stronghold2.MapLoading
       {
         byte[] bytes = obj is Scenario s ? s.RawPayload : (obj as RawS2Object)?.Payload;
         if (obj.Type != "Scenario" || bytes == null || bytes.Length < 4)
+        {
           continue;
+        }
 
         int first = BitConverter.ToInt32(bytes, 0);
         if (first < 0 || first > bytes.Length - 4)
+        {
           continue;
+        }
 
         int offset = first + 4;
         while (offset <= bytes.Length - 8)
@@ -216,23 +254,29 @@ namespace Assets.Code.Stronghold2.MapLoading
           int field = BitConverter.ToInt32(bytes, offset), length = BitConverter.ToInt32(bytes, offset + 4);
           offset += 8;
           if (length < 0 || length > bytes.Length - offset)
+          {
             break;
+          }
 
           if (field == 4 && length % 4 == 0)
+          {
             for (int id = 0; id < Math.Min(32, length / 4); id++)
             {
               result.TryGetValue(id, out var previous);
               int code = BitConverter.ToInt32(bytes, offset + id * 4);
               result[id] = (code >= 0 && code <= 19 ? (int?)code : null, previous.Item2);
             }
+          }
 
           if (field == 5)
+          {
             for (int id = 0; id < Math.Min(32, length); id++)
             {
               result.TryGetValue(id, out var previous);
               byte code = bytes[offset + id];
               result[id] = (previous.Item1, code == 0 ? AiConstructionPolicy.Allowed : code == 1 ? AiConstructionPolicy.UseMapBuildings : AiConstructionPolicy.Unknown);
             }
+          }
 
           offset += length;
         }

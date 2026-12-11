@@ -32,8 +32,12 @@ namespace Assets.Code.Simulation.Population
         MaximumStepHeight,
         JobAssignmentIntervalSeconds
       })
+      {
         if (!(value > 0) || float.IsInfinity(value))
+        {
           throw new ArgumentOutOfRangeException(nameof(PopulationSettings), "Timing, spacing, speed and step height must be finite and positive.");
+        }
+      }
 
       foreach (float value in new[]
       {
@@ -41,8 +45,12 @@ namespace Assets.Code.Simulation.Population
         KeepStairBaseOffset,
         HovelDoorOffset
       })
+      {
         if (!(value >= 0) || float.IsInfinity(value))
+        {
           throw new ArgumentOutOfRangeException(nameof(PopulationSettings));
+        }
+      }
     }
   }
 }

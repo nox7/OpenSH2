@@ -56,7 +56,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
       )
     {
       if (data.Issues.Count > 0)
+      {
         throw new InvalidOperationException("Recruitment animation assets failed: " + string.Join("; ", data.Issues));
+      }
 
       presentationData = data;
       this.navigation = navigation;
@@ -66,25 +68,36 @@ namespace Assets.Code.Stronghold2.ModelRendering
       buildingEquipmentScale = terrain.HorizontalCellSize / (S2MBuildingRenderer.ModelUnitsPerCell * renderSettings.ModelUnitScale);
       scale = renderSettings.ModelScale * unitScale;
       this.settings = settings;
+
       recruitmentSeats = new bool[map.MapSize * map.MapSize];
       occupiedWorkerCells = new bool[recruitmentSeats.Length];
       foreach (var plan in plans)
+      {
         foreach (var p in plan)
         {
           int x = (int)Math.Floor(p.Seat.X), z = (int)Math.Floor(p.Seat.Z);
           if (x >= 0 && z >= 0 && x < map.MapSize && z < map.MapSize)
+          {
             recruitmentSeats[z * map.MapSize + x] = true;
+          }
         }
+      }
 
       presentations = new LaborPresentationCatalog(assembly);
       foliage = transform.parent != null ? transform.parent.GetComponentInChildren<S2MFoliageHarvestView>() : null;
       float standDuration = 0;
       foreach (var batch in data.Batches)
+      {
         if (string.Equals(batch.Asset.AnimationPath, S2MCampfirePopulationLoader.StandClip, StringComparison.OrdinalIgnoreCase))
+        {
           standDuration = batch.Motion.Duration;
+        }
+      }
 
       if (!(standDuration > 0) && plans.Count > 0)
+      {
         throw new InvalidOperationException("Stand-up animation is unavailable.");
+      }
 
       actors = S2MActorRenderer.Render(data, transform, terrain, renderSettings, unitScale);
       actors.name = "Recruiting Peasants";
@@ -93,7 +106,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
       {
         var recruitment = new PeasantRecruitment(plan, navigation, settings, standDuration);
         if (plan.Count > 0 && plan[0].IsEstateResident)
+        {
           recruitment.SetSpawnLimit(0);
+        }
 
         kingdoms.Add(recruitment);
         foreach (var p in plan)
@@ -106,18 +121,28 @@ namespace Assets.Code.Stronghold2.ModelRendering
       actors.HideActor(S2MCampfirePopulationLoader.RuntimeCartTemplateId);
       actors.HideActor(S2MCampfirePopulationLoader.RuntimeSawLogTemplateId);
       foreach (var building in map.BuildingPlacements)
+      {
         if (building.Type == "Hovel")
+        {
           AuthorizeHovel(building);
+        }
+      }
 
       if (jobs != null)
       {
         foreach (var job in jobs)
+        {
           presentations.Get(job.Role).ConfigureJob(job, data);
+        }
 
         Labor = new LaborManager(jobs, kingdoms, navigation, settings, laborBuildings);
         foreach (var job in jobs)
+        {
           foreach (var equipment in presentations.Get(job.Role).Equipment(job))
+          {
             actors.HideActor(equipment.ActorId);
+          }
+        }
       }
     }
 
@@ -136,7 +161,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
       foreach (var group in kingdoms)
       {
         if (group.Peasants.Count == 0 || group.Peasants[0].EstateId != job.EstateId)
+        {
           continue;
+        }
 
         for (int i = 0; i < group.SpawnedCount; i++)
         {
@@ -150,15 +177,21 @@ namespace Assets.Code.Stronghold2.ModelRendering
         }
 
         if (reachable)
+        {
           break;
+        }
       }
 
       if (!reachable)
+      {
         throw new InvalidOperationException("Sawpit has no route from its estate's recruitment area.");
+      }
 
       bool canDeliver = stockpiles.CanReachAny(job.EstateId, Goods.Wood, job.Approach);
       if (!canDeliver)
+      {
         throw new InvalidOperationException("Sawpit has no route to a same-estate stockpile.");
+      }
 
       job.ConfigureHarvest(resources, woodSettings);
       job.ConfigureStorage(inventory, stockpiles);
@@ -199,7 +232,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
       public void Dispose()
       {
         if (owner == null)
+        {
           return;
+        }
 
         owner.actors.RemoveClonedActor(job.CartActorId);
         owner.actors.RemoveClonedActor(job.SawLogActorId);
@@ -213,9 +248,15 @@ namespace Assets.Code.Stronghold2.ModelRendering
     {
       var footprint = S2MBuildingFootprint.FromPlacement(building);
       for (int z = footprint.MinZ; z < footprint.MaxZExclusive; z++)
+      {
         for (int x = footprint.MinX; x < footprint.MaxXExclusive; x++)
+        {
           if (x >= 0 && z >= 0 && x < map.MapSize && z < map.MapSize && (recruitmentSeats[z * map.MapSize + x] || occupiedWorkerCells[z * map.MapSize + x]))
+          {
             return false;
+          }
+        }
+      }
 
       return true;
     }
@@ -223,17 +264,23 @@ namespace Assets.Code.Stronghold2.ModelRendering
     public void AuthorizeHovel(BuildingPlacement building)
     {
       if (building.Type != "Hovel" || authorizedHovels.Contains(building.Id))
+      {
         return;
+      }
 
       int estate = S2MCampfireLayout.EstateAtBuilding(map, building);
       foreach (var group in kingdoms)
       {
         if (group.Peasants.Count == 0 || !group.Peasants[0].IsEstateResident || group.Peasants[0].EstateId != estate)
+        {
           continue;
+        }
 
         int start = group.SpawnLimit, end = Math.Min(group.Peasants.Count, start + CampfirePopulation.PeasantsPerHovel);
         for (int i = start; i < end; i++)
+        {
           S2MRecruitmentPlan.ConfigureHovel(group.Peasants[i], building, navigation, settings);
+        }
 
         group.SetSpawnLimit(end);
         authorizedHovels.Add(building.Id);
@@ -244,27 +291,37 @@ namespace Assets.Code.Stronghold2.ModelRendering
     private void Update()
     {
       if (actors != null)
+      {
         Advance(clock.DeltaTime);
+      }
     }
 
     public void Advance(float seconds)
     {
       if (Labor != null)
+      {
         Labor.Advance(seconds);
+      }
 
       foreach (int cell in occupiedWorkerIndices)
+      {
         occupiedWorkerCells[cell] = false;
+      }
 
       occupiedWorkerIndices.Clear();
       foreach (var kingdom in kingdoms)
       {
         if (Labor == null)
+        {
           kingdom.Advance(seconds);
+        }
 
         foreach (var p in kingdom.Peasants)
         {
           if (p.State == PeasantState.Unspawned || p.State == PeasantState.Removed)
+          {
             continue;
+          }
 
           int px = (int)Math.Floor(p.Position.X), pz = (int)Math.Floor(p.Position.Z);
 
@@ -299,14 +356,20 @@ namespace Assets.Code.Stronghold2.ModelRendering
             bool selected = variant != null ? actors.SetVariant(p.Id, variant, presentation.AnimationTime(p.Worker, rate), presentation.AnimationLoops(p.Worker), rate)
               : actors.SetAnimation(p.Id, clip, p.StateTime, loop);
             if (!selected)
+            {
               throw new InvalidOperationException("Missing actor state " + (variant ?? clip));
+            }
 
             shown[p.Id] = p.State;
             if (presentation != null)
+            {
               shownWork[p.Id] = signature;
+            }
 
             if (p.State == PeasantState.WaitingForPath)
+            {
               Debug.LogWarning($"Peasant {p.Id} from building {p.SourceBuildingId} has no route to its campfire seat; retrying in simulation time.");
+            }
           }
 
           float x = p.Position.X, z = p.Position.Z, yaw = p.Heading;
@@ -336,14 +399,20 @@ namespace Assets.Code.Stronghold2.ModelRendering
           if (p.Worker.State == WorkerState.Working)
           {
             if (presentation.UseBuildingHeight(p.Worker))
+            {
               height = presentation.BuildingRawHeight(p.Worker);
+            }
 
             if (!presentation.BuildingEquipment)
+            {
               ShowEquipment(p.Job);
+            }
           }
           // Hovel interiors use ground height, rather than the roof/stair navigation surface.
           if (p.State == PeasantState.HovelSeated || p.State == PeasantState.StandingUp || p.State == PeasantState.LeavingHovel)
+          {
             height = S2MCampfireLayout.GroundHeight(map, p.Position.X, p.Position.Z);
+          }
 
           actors.SetTransform(p.Id, new Vector3(x * terrain.HorizontalCellSize, height * terrain.HeightUnitScale, z * terrain.HorizontalCellSize),
                       Quaternion.Euler(0, yaw, 0), presentation != null && presentation.UseBuildingScale(p.Worker) ? new Vector3(buildingEquipmentScale, buildingEquipmentScale * terrain.HeightUnitScale * 1024 / terrain.HorizontalCellSize, buildingEquipmentScale) : Vector3.one * scale);
@@ -351,12 +420,16 @@ namespace Assets.Code.Stronghold2.ModelRendering
       }
 
       if (Labor != null)
+      {
         for (int i = 0; i < Labor.Jobs.Count; i++)
         {
           var job = Labor.Jobs[i];
           if (presentations.Get(job.Role).BuildingEquipment)
+          {
             ShowEquipment(job);
+          }
         }
+      }
 
       foliage?.Synchronize();
     }
@@ -373,7 +446,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
         if (!equipment.Visible)
         {
           if (shownEquipment.Remove(equipment.ActorId))
+          {
             actors.HideActor(equipment.ActorId);
+          }
 
           continue;
         }
@@ -381,7 +456,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
         if (!shownEquipment.TryGetValue(equipment.ActorId, out var previous) || previous != (equipment.Variant, equipment.AnimationRate, equipment.Revision))
         {
           if (!actors.SetVariant(equipment.ActorId, equipment.Variant, equipment.AnimationTime, equipment.AnimationLoops, equipment.AnimationRate))
+          {
             throw new InvalidOperationException("Missing labor equipment " + equipment.Variant);
+          }
 
           shownEquipment[equipment.ActorId] = (equipment.Variant, equipment.AnimationRate, equipment.Revision);
         }
@@ -408,13 +485,17 @@ namespace Assets.Code.Stronghold2.ModelRendering
     public bool RemoveActor(int id)
     {
       foreach (var kingdom in kingdoms)
+      {
         foreach (var peasant in kingdom.Peasants)
+        {
           if (peasant.Id == id)
           {
             peasant.Worker.Remove();
             foliage?.Synchronize();
             return true;
           }
+        }
+      }
 
       return false;
     }
@@ -429,7 +510,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
       {
         var presentation = presentations.Get(former.Role);
         if (presentation.KeepEquipmentOnRemoval)
+        {
           return;
+        }
 
         for (int i = 0; i < presentation.EquipmentCountFor(former); i++)
         {
@@ -444,8 +527,12 @@ namespace Assets.Code.Stronghold2.ModelRendering
     {
       Labor?.Dispose();
       foreach (var kingdom in kingdoms)
+      {
         foreach (var peasant in kingdom.Peasants)
+        {
           peasant.Worker.Removed -= OnWorkerRemoved;
+        }
+      }
     }
   }
 }

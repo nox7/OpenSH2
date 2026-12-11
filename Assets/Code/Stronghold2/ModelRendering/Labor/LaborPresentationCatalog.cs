@@ -24,7 +24,9 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
     public void Register(LaborPresentation definition)
     {
       if (definition == null)
+      {
         throw new ArgumentNullException(nameof(definition));
+      }
 
       definitions.Add(definition.Role, definition);
     }

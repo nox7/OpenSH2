@@ -23,7 +23,9 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
     public override IEnumerable<LaborEquipment> Equipment(LaborJob job)
     {
       for (int i = 0; i < EquipmentCountFor(job); i++)
+      {
         yield return GetEquipment(job, i);
+      }
     }
 
     public override IEnumerable<ActorPlacement> WorkerPlacements(Peasant actor)
@@ -36,6 +38,7 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
         "JobQuarryLift",
         "JobQuarryHook"
       })
+      {
         yield return new ActorPlacement
         {
           Id = actor.Id,
@@ -46,6 +49,7 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
           EstateId = actor.EstateId,
           AnimationLoops = false
         };
+      }
     }
 
     public override LaborEquipment GetEquipment(LaborJob job, int index)
@@ -54,7 +58,9 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
       var state = q.Production;
       var settings = state.Settings;
       if (index < 0 || index >= 55 || q.SlotIndex != 0)
+      {
         throw new ArgumentOutOfRangeException(nameof(index));
+      }
 
       if (index >= 50)
       {
@@ -83,7 +89,9 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
     public override string Variant(WorkerComponent worker)
     {
       if (worker.State == WorkerState.Traveling)
+      {
         return TravelingVariant;
+      }
 
       var q = (QuarryJob)worker.Job;
       return q.SlotIndex == 0 ? S2MQuarryAssets.Hammer : q.SlotIndex == 1 ? S2MQuarryAssets.Lift : S2MQuarryAssets.Hook;

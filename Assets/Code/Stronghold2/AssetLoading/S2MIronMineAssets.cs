@@ -39,6 +39,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
         (Carry, "MOVING IRON"),
         (Return, "WALK BACK")
       })
+      {
         yield return new S2MActorOverride
         {
           ObjectType = entry.Item1,
@@ -46,16 +47,20 @@ namespace Assets.Code.Stronghold2.AssetLoading
           DefinitionPath = "meshes/units/iron_miner.uni",
           AnimationAction = entry.Item2
         };
+      }
 
       foreach (var part in new[] { (Lift, "lift"), (Rock, "rock"), (Molten, "molten") })
+      {
         yield return new S2MActorOverride
         {
           ObjectType = part.Item1,
           Variant = part.Item1,
           ModelPath = "meshes/buildings/iron_mine_parts_" + part.Item2 + ".GR2"
         };
+      }
 
       for (int i = 1; i <= 10; i++)
+      {
         yield return new S2MActorOverride
         {
           ObjectType = Pile(i),
@@ -65,6 +70,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
           UseBindPose = true,
           TeamGroup = -1
         };
+      }
     }
   }
 }

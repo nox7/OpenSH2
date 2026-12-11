@@ -32,9 +32,15 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
     {
       var ox = (OxHandlerJob)job;
       foreach (var goods in new[] { Goods.Stone, Goods.Iron })
+      {
         for (int moving = 0; moving < 2; moving++)
+        {
           for (int blocks = goods == Goods.Iron ? 1 : 0; blocks <= 8; blocks++)
+          {
             yield return Placement(ox, 0, S2MOxHaulingAssets.OxVariant(moving == 1, blocks, goods));
+          }
+        }
+      }
     }
 
     private static ActorPlacement Placement(
@@ -56,7 +62,9 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
     public override LaborEquipment GetEquipment(LaborJob job, int index)
     {
       if (index != 0)
+      {
         throw new System.ArgumentOutOfRangeException(nameof(index));
+      }
 
       var ox = (OxHandlerJob)job;
       string variant = S2MOxHaulingAssets.OxVariant(ox.OxMoving, ox.VisibleLoadBlocks, ox.CargoGoods);

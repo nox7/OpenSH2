@@ -15,7 +15,9 @@ namespace Assets.Code.Stronghold2.MapLoading
       foreach (var cell in Cells(map, building))
       {
         if (map.WaterLayer.GetWaterType(cell.x, cell.z) != S2MWaterType.PitchSwamp)
+        {
           return false;
+        }
 
         count++;
       }
@@ -30,18 +32,24 @@ namespace Assets.Code.Stronghold2.MapLoading
       )
     {
       if (map?.HeightLayer?.CornerHeightPlanes == null || map.WaterLayer == null)
+      {
         return building.RawY;
+      }
 
       settings ??= new S2MWaterSettings();
       float raw = building.RawY;
       foreach (var cell in Cells(map, building))
       {
         if (map.WaterLayer.GetWaterType(cell.x, cell.z) != S2MWaterType.PitchSwamp)
+        {
           continue;
+        }
 
         for (int corner = 0; corner < 4; corner++)
+        {
           raw = Math.Max(raw, map.HeightLayer.GetCornerHeight(settings.SurfaceHeightPlane, cell.z * map.HeightLayer.Width + cell.x, corner)
             + (settings.PitchSwampSurfaceOffset + .02f) / settings.HeightUnitScale);
+        }
       }
 
       return raw;
@@ -50,16 +58,22 @@ namespace Assets.Code.Stronghold2.MapLoading
     private static System.Collections.Generic.IEnumerable<(int x, int z)> Cells(S2MFile map, BuildingPlacement building)
     {
       if (map?.WaterLayer == null)
+      {
         yield break;
+      }
 
       for (int z = 0; z < 2; z++)
+      {
         for (int x = 0; x < 2; x++)
         {
           var point = S2MNavigationBuilder.BuildingPoint(building, x + .5f, z + .5f);
           int cx = (int)Math.Floor(point.X), cz = (int)Math.Floor(point.Z);
           if (cx >= 0 && cz >= 0 && cx < map.WaterLayer.Width && cz < map.WaterLayer.Height)
+          {
             yield return (cx, cz);
+          }
         }
+      }
     }
   }
 }

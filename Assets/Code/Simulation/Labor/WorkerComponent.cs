@@ -33,7 +33,9 @@ namespace Assets.Code.Simulation.Labor
       repathRequest?.Dispose();
       repathRequest = null;
       if (State == WorkerState.Removed)
+      {
         return;
+      }
 
       var former = Job;
       former?.RemoveWorker(this);
@@ -56,13 +58,19 @@ namespace Assets.Code.Simulation.Labor
       )
     {
       if (job == null)
+      {
         throw new ArgumentNullException(nameof(job));
+      }
 
       if (State == WorkerState.Removed || Job != null || path == null || path.Count == 0 || MapPoint.Distance(path[path.Count - 1], job.Approach) > .001f)
+      {
         return false;
+      }
 
       if (!job.TryReserve(ActorId))
+      {
         return false;
+      }
 
       Job = job;
       State = WorkerState.Traveling;
@@ -71,7 +79,9 @@ namespace Assets.Code.Simulation.Labor
       WaitingForPath = false;
       Movement.Follow(path);
       if (!Movement.IsFollowingPath)
+      {
         Arrive();
+      }
 
       return true;
     }
@@ -83,10 +93,14 @@ namespace Assets.Code.Simulation.Labor
       )
     {
       if (!(seconds >= 0) || float.IsInfinity(seconds))
+      {
         throw new ArgumentOutOfRangeException(nameof(seconds));
+      }
 
       if (seconds == 0)
+      {
         return;
+      }
 
       WalkSpeed = walkSpeed;
       float remaining = seconds;
@@ -98,7 +112,9 @@ namespace Assets.Code.Simulation.Labor
           if (navigationRevision != navigation.Revision)
           {
             if (Movement.RouteMayHaveChanged(navigation, navigationRevision) && (navigation.PathRequests != null || !Movement.CanContinue(navigation)))
+            {
               WaitingForPath = true;
+            }
 
             navigationRevision = navigation.Revision;
             pathRetry = 0;
@@ -108,7 +124,9 @@ namespace Assets.Code.Simulation.Labor
           {
             pathRetry -= seconds;
             if (pathRetry > 0)
+            {
               return;
+            }
 
             IReadOnlyList<MapPoint> replacement;
 
@@ -116,7 +134,9 @@ namespace Assets.Code.Simulation.Labor
             {
               repathRequest ??= navigation.PathRequests.Request(Movement.Position, new[] { new PathTarget(Job.BuildingId, Job.Approach) });
               if (repathRequest.Status == PathRequestStatus.Pending)
+              {
                 return;
+              }
 
               var request = repathRequest;
               repathRequest = null;
@@ -143,7 +163,9 @@ namespace Assets.Code.Simulation.Labor
         Movement.Advance(ref remaining, walkSpeed * Job.TravelSpeedMultiplier);
         StateTime += seconds - remaining;
         if (!Movement.IsFollowingPath)
+        {
           Arrive();
+        }
       }
 
       if (State == WorkerState.Working && remaining > 0)

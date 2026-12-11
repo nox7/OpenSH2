@@ -33,7 +33,9 @@ namespace Assets.Code.Player
     {
       settings.Validate();
       if (world == null || !(scale > 0) || float.IsInfinity(scale))
+      {
         throw new ArgumentException("A scaled map world is required.");
+      }
 
       this.settings = settings;
       this.world = world;
@@ -51,17 +53,29 @@ namespace Assets.Code.Player
       Physics.SyncTransforms();
       lowestTerrainHeight = float.PositiveInfinity;
       foreach (var surface in world.GetComponentsInChildren<CameraSurface>())
+      {
         if (surface.IsTerrain)
+        {
           foreach (var collider in surface.GetComponentsInChildren<Collider>())
+          {
             if (collider.enabled && !collider.isTrigger)
+            {
               lowestTerrainHeight = Mathf.Min(lowestTerrainHeight, collider.bounds.min.y);
+            }
+          }
+        }
+      }
 
       if (float.IsPositiveInfinity(lowestTerrainHeight))
+      {
         lowestTerrainHeight = world.position.y;
+      }
 
       var origin = new Vector3(focus.x, bounds.max.y + scale, focus.z);
       if (TrySurfaceRay(new Ray(origin, Vector3.down), bounds.size.y + scale * 2, out var ground))
+      {
         focus.y = ground.point.y;
+      }
 
       transform.rotation = Quaternion.Euler(settings.Pitch, settings.Yaw, 0);
       transform.position = focus - transform.forward * orbitDistance;
@@ -71,7 +85,9 @@ namespace Assets.Code.Player
     private void LateUpdate()
     {
       if (settings == null || world == null || Game.GetInstance()?.State != GameState.PLAYING)
+      {
         return;
+      }
 
       Vector2 movement = Vector2.zero;
       float scroll = 0, rotation = 0, drag = 0;
@@ -94,7 +110,9 @@ namespace Assets.Code.Player
         {
           scroll = mouse.scroll.ReadValue().y / 120f;
           if (mouse.middleButton.isPressed)
+          {
             drag = mouse.delta.ReadValue().x;
+          }
         }
 #else
         movement = new Vector2((Input.GetKey(KeyCode.D) ? 1 : 0) - (Input.GetKey(KeyCode.A) ? 1 : 0),
@@ -102,7 +120,9 @@ namespace Assets.Code.Player
         scroll = Input.mouseScrollDelta.y;
         rotation = (Input.GetKey(KeyCode.Q) ? 1 : 0) - (Input.GetKey(KeyCode.E) ? 1 : 0);
         if (mousePositionReady && Input.GetMouseButton(2))
+        {
           drag = Input.mousePosition.x - previousMouseX;
+        }
 #endif
       }
 #if !ENABLE_INPUT_SYSTEM
@@ -123,12 +143,16 @@ namespace Assets.Code.Player
       settings.Validate();
       if (float.IsNaN(deltaSeconds) || float.IsInfinity(deltaSeconds) || deltaSeconds < 0 ||
           !Finite(viewMovement.x) || !Finite(viewMovement.y) || !Finite(zoomNotches) || !Finite(rotationAxis) || !Finite(mouseDeltaX))
+      {
         throw new ArgumentOutOfRangeException();
+      }
 
       RefreshTerrainPivot();
       settings.Yaw = Mathf.Repeat(settings.Yaw + Mathf.Clamp(rotationAxis, -1, 1) * settings.KeyboardRotationSpeed * deltaSeconds
         - mouseDeltaX * settings.MouseRotationSensitivity, 360);
+
       ViewCamera.fieldOfView = settings.FieldOfView;
+
       transform.rotation = Quaternion.Euler(settings.Pitch, settings.Yaw, 0);
       var heading = Quaternion.Euler(0, settings.Yaw, 0);
       var movement = heading * new Vector3(viewMovement.x, 0, viewMovement.y);
@@ -196,7 +220,9 @@ namespace Assets.Code.Player
       distance = Mathf.Clamp(measured, settings.MinSurfaceDistance * scale, settings.MaxSurfaceDistance * scale);
       // Only the filtered surface ray controls height/zoom; it never becomes the orbit pivot.
       if (measured < settings.MinSurfaceDistance * scale || measured > settings.MaxSurfaceDistance * scale)
+      {
         transform.position = hit.point - forward * distance;
+      }
     }
 
     private void RefreshTerrainPivot()
@@ -228,7 +254,9 @@ namespace Assets.Code.Player
       {
         count = Physics.RaycastNonAlloc(ray, hits, maximumDistance, ~0, QueryTriggerInteraction.Ignore);
         if (count < hits.Length)
+        {
           break;
+        }
 
         Array.Resize(ref hits, checked(hits.Length * 2));
       }
@@ -239,11 +267,15 @@ namespace Assets.Code.Player
       {
         var collider = hits[i].collider;
         if (!collider.transform.IsChildOf(world) || hits[i].distance >= best)
+        {
           continue;
+        }
 
         var surface = collider.GetComponentInParent<CameraSurface>();
         if (surface == null || (terrainOnly && !surface.IsTerrain))
+        {
           continue;
+        }
 
         best = hits[i].distance;
         nearest = hits[i];

@@ -19,26 +19,34 @@ namespace Assets.Code.Stronghold2.ModelRendering
     private void OnEnable()
     {
       if (modelLoader != null)
+      {
         modelLoader.ModelLoaded += OnModelLoaded;
+      }
     }
 
     private void Start()
     {
       if (renderWhenLoaded && modelLoader != null && modelLoader.IsLoaded && RenderedData != modelLoader.LoadedModel)
+      {
         Render(modelLoader.LoadedModel);
+      }
     }
 
     private void OnDisable()
     {
       if (modelLoader != null)
+      {
         modelLoader.ModelLoaded -= OnModelLoaded;
+      }
     }
 
     [ContextMenu("Render Loaded GR2 Model")]
     public void Render()
     {
       if (modelLoader == null || !modelLoader.IsLoaded)
+      {
         throw new InvalidOperationException("Assign a loader and load its GR2 model before rendering.");
+      }
 
       Render(modelLoader.LoadedModel);
     }
@@ -50,9 +58,13 @@ namespace Assets.Code.Stronghold2.ModelRendering
       if (RenderedModel != null)
       {
         if (Application.isPlaying)
+        {
           Destroy(RenderedModel);
+        }
         else
+        {
           DestroyImmediate(RenderedModel);
+        }
       }
 
       RenderedModel = newModel;
@@ -62,7 +74,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
     private void OnModelLoaded(Granny2ModelData model)
     {
       if (renderWhenLoaded)
+      {
         Render(model);
+      }
     }
   }
 }

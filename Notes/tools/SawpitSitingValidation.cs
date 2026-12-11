@@ -15,7 +15,9 @@ public static class SawpitSitingValidation
   static void Check(bool b, string message)
   {
     if (!b)
+    {
       throw new Exception(message);
+    }
   }
 
   static void Set(
@@ -36,24 +38,30 @@ public static class SawpitSitingValidation
       {
         var t = new FoliageResource(i, new MapPoint((float)random.NextDouble() * 63, (float)random.NextDouble() * 63), .05f, i % 5 == 0);
         if (i % 7 == 0)
+        {
           Set(t, "State", FoliageState.Removed);
+        }
 
         trees.Add(t);
       }
 
       var foliage = new FoliageResources(trees, nav, new WoodcuttingSettings());
       foreach (bool bushes in new[] { false, true })
+      {
         for (int i = 0; i < 50; i++)
         {
           var from = new MapPoint((float)random.NextDouble() * 63, (float)random.NextDouble() * 63);
           using var query = foliage.FindNearestTree(from, bushes);
           int steps = 0;
           while (!query.Complete && steps++ < 10000)
+          {
             query.Step();
+          }
 
           var expected = trees.Where(t => t.Bush == bushes && t.State == FoliageState.Available).OrderBy(t => Math.Pow(t.Position.X - from.X, 2) + Math.Pow(t.Position.Z - from.Z, 2)).ThenBy(t => t.Id).First();
           Check(query.Complete && query.Result.Id == expected.Id, "Spatial nearest query disagrees with exhaustive search");
         }
+      }
 
       using (var f = new EstateSawpitValidation.Fixture())
       {
@@ -64,6 +72,7 @@ public static class SawpitSitingValidation
         var resources = new FoliageResources(new[] { near, far }, f.Nav, new WoodcuttingSettings());
         using var build = new S2MEstateSawpitConstruction(f.Map, f.World, f.Inventory, Install, f.Nav, f.Labor, settings: new EstateSawpitSettings { SearchRadius = 12 }, foliage: resources);
         build.PrepareLabor = p => new EstateSawpitValidation.Prepared(p.Id, 2);
+
         using var clock = new AiScheduler(f.World, null, new AiSettings { WorkUnitsPerEvaluation = 1 }, build);
         for (int i = 0; i < 1000; i++)
         {
@@ -86,9 +95,12 @@ public static class SawpitSitingValidation
         var resources = new FoliageResources(new[] { near, far }, f.Nav, new WoodcuttingSettings());
         using var build = new S2MEstateSawpitConstruction(f.Map, f.World, f.Inventory, Install, f.Nav, f.Labor, foliage: resources);
         build.PrepareLabor = p => new EstateSawpitValidation.Prepared(p.Id, 2);
+
         using var clock = new AiScheduler(f.World, null, planner: build);
         for (int i = 0; i < 100 && build.PendingCount == 0; i++)
+        {
           clock.Advance(.1);
+        }
 
         Check(build.PendingCount == 1, "No queued tree-centred site");
         Set(near, "State", FoliageState.Removed);
@@ -137,6 +149,7 @@ public static class SawpitSitingValidation
         }, f.Nav, new WoodcuttingSettings());
         using var build = new S2MEstateSawpitConstruction(f.Map, f.World, f.Inventory, Install, f.Nav, f.Labor, foliage: resources);
         build.PrepareLabor = p => new EstateSawpitValidation.Prepared(p.Id, 2);
+
         using var clock = new AiScheduler(f.World, null, planner: build);
         for (int i = 0; i < 300; i++)
         {
@@ -153,6 +166,7 @@ public static class SawpitSitingValidation
         f.Clock.Dispose();
         using var build = new S2MEstateSawpitConstruction(f.Map, f.World, f.Inventory, Install, f.Nav, f.Labor);
         build.PrepareLabor = p => new EstateSawpitValidation.Prepared(p.Id, 2);
+
         using var clock = new AiScheduler(f.World, null, planner: build);
         for (int i = 0; i < 100; i++)
         {

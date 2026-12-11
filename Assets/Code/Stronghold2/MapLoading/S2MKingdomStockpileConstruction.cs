@@ -41,13 +41,17 @@ namespace Assets.Code.Stronghold2.MapLoading
       policy = settings ?? new KingdomStockpileSettings();
       ValidateAfterNavigation = KeepCanReach;
       if (!(policy.MaximumKeepDistance > 0) || float.IsInfinity(policy.MaximumKeepDistance) || !(policy.KeepFrontGap >= 0) || float.IsInfinity(policy.KeepFrontGap))
+      {
         throw new ArgumentOutOfRangeException(nameof(settings));
+      }
 
       foreach (var keep in map.Keeps)
       {
         int estate = S2MCampfireLayout.EstateAtBuilding(map, keep);
         if (!keeps.TryGetValue(estate, out var previous) || keep.Id < previous.Id)
+        {
           keeps[estate] = keep;
+        }
       }
     }
 
@@ -57,11 +61,17 @@ namespace Assets.Code.Stronghold2.MapLoading
     protected override bool IsSearchOriginCurrent(int estate)
     {
       if (!keeps.TryGetValue(estate, out var keep))
+      {
         return false;
+      }
 
       foreach (var current in map.Keeps)
+      {
         if (ReferenceEquals(keep, current))
+        {
           return true;
+        }
+      }
 
       return false;
     }
@@ -78,16 +88,24 @@ namespace Assets.Code.Stronghold2.MapLoading
     public bool KeepCanReach(BuildingPlacement stockpile)
     {
       if (navigation == null)
+      {
         return true;
+      }
 
       var keep = keeps[stockpile.RuntimeEstateId.Value];
       var stair = S2MBuildingNavigation.Point(keep, S2MNavigationBuilder.UnrotatedWidth(keep) * .5f, -.35f);
       if (!navigation.TryNearest(stair, 2, out var from))
+      {
         return false;
+      }
 
       foreach (var point in S2MBuildingNavigation.StockpileAccess(stockpile, navigation))
+      {
         if (navigation.CanReach(from, point))
+        {
           return true;
+        }
+      }
 
       return false;
     }
@@ -117,7 +135,9 @@ namespace Assets.Code.Stronghold2.MapLoading
     public void Evaluate(in AiEvaluation evaluation)
     {
       if (evaluation.Territory.Kind != AiTerritoryKind.Kingdom || !evaluation.Territory.CanPlan)
+      {
         return;
+      }
 
       if (evaluation.Territory.BuildingCount("StockPile") == 0)
       {
@@ -142,9 +162,13 @@ namespace Assets.Code.Stronghold2.MapLoading
     public void Evaluate(in AiEvaluation evaluation)
     {
       if (evaluation.Territory.Kind == AiTerritoryKind.Kingdom)
+      {
         kingdoms.Evaluate(evaluation);
+      }
       else
+      {
         estates.Evaluate(evaluation);
+      }
     }
   }
 }

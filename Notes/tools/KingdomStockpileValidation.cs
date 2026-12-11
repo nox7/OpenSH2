@@ -15,7 +15,9 @@ public static class KingdomStockpileValidation
   static void Check(bool value, string message)
   {
     if (!value)
+    {
       throw new Exception(message);
+    }
   }
 
   static void Set(
@@ -59,6 +61,7 @@ public static class KingdomStockpileValidation
       using var policy = new S2MKingdomStockpileConstruction(map, world, inventory, Install, nav, construction: service);
       using var clock = new AiScheduler(world, null, planner: new GeneralKingdomPlanner(policy));
       clock.PlannerFaulted += (_, e) => Console.WriteLine(e);
+
       policy.ConstructionFailed += (_, e) => Console.WriteLine(e);
       world.SetControl(2, new AiFaction("test", 1), AiController.Human);
       for (int i = 0; i < 50; i++)

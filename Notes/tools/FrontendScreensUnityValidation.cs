@@ -31,10 +31,13 @@ public static class FrontendScreensUnityValidation
   static FrontendScreensUnityValidation()
   {
     if (!SessionState.GetBool(Session, false))
+    {
       return;
+    }
 
     started = EditorApplication.timeSinceStartup;
     EditorApplication.update += Tick;
+
     Application.logMessageReceived += Log;
   }
 
@@ -56,7 +59,9 @@ public static class FrontendScreensUnityValidation
   static void Check(bool ok, string text)
   {
     if (!ok)
+    {
       throw new Exception(text);
+    }
   }
 
   static void Finish(bool ok, string text)
@@ -73,7 +78,9 @@ public static class FrontendScreensUnityValidation
     )
   {
     if (text.StartsWith("Embedded Bink playback failed:") || text.StartsWith("Unable to load UI artwork") || (!stack.Contains("UnityEditor.Search.") && (type == LogType.Error || type == LogType.Exception || type == LogType.Assert)))
+    {
       Finish(false, text + "\n" + stack);
+    }
   }
 
   static void Submit(Button button)
@@ -87,6 +94,7 @@ public static class FrontendScreensUnityValidation
   {
     var previous = RenderTexture.active;
     RenderTexture.active = target;
+
     var texture = new Texture2D(target.width, target.height, TextureFormat.RGBA32, false);
     texture.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
     texture.Apply();
@@ -108,7 +116,9 @@ public static class FrontendScreensUnityValidation
   static void Tick()
   {
     if (!EditorApplication.isPlaying)
+    {
       return;
+    }
 
     if (EditorApplication.timeSinceStartup - started > 120)
     {
@@ -121,7 +131,9 @@ public static class FrontendScreensUnityValidation
       var controller = UnityEngine.Object.FindAnyObjectByType<Assets.Code.UI.Frontend.FrontendController>();
       var document = UnityEngine.Object.FindAnyObjectByType<UIDocument>();
       if (document == null && stage != 11)
+      {
         return;
+      }
 
       var root = document != null ? document.rootVisualElement : null;
 
@@ -136,13 +148,19 @@ public static class FrontendScreensUnityValidation
       {
         var intro = Field(controller, "introVideo");
         if (intro == null || root.Q<Image>("intro-video").image == null)
+        {
           return;
+        }
 
         if (stage == 1 && intro == firstIntro)
+        {
           return;
+        }
 
         if (stage == 0)
+        {
           firstIntro = intro;
+        }
 
         using var evt = PointerDownEvent.GetPooled(new Event
         {
@@ -260,7 +278,9 @@ public static class FrontendScreensUnityValidation
         Check(root.Q("menu-screen").resolvedStyle.display == DisplayStyle.Flex, "Back did not restore title.");
         Check(root.Q("war-peace-screen").resolvedStyle.display == DisplayStyle.None, "Back did not hide path selection.");
         if (root.Q<Image>("background-video").image == null)
+        {
           return;
+        }
 
         Submit(root.Q<Button>("play"));
         frame = Time.frameCount;

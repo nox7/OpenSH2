@@ -61,30 +61,43 @@ namespace Assets.Code.Stronghold2.Construction
       this.inventory = inventory;
       this.navigation = navigation;
       this.labor = labor;
+
       Placement = new S2MBuildingPlacementService(map, navigation, settings);
       occupied = new HashSet<int>(map.S2GameObjects.Select(o => o.Id));
       foreach (var b in map.BuildingPlacements)
+      {
         occupied.Add(b.Id);
+      }
 
       foreach (var a in map.Actors)
+      {
         occupied.Add(a.Id);
+      }
     }
 
     public bool TrySubmit(BuildingConstructionRequest request, out Operation operation)
     {
       operation = null;
       if (disposed)
+      {
         throw new ObjectDisposedException(nameof(S2MBuildingConstructionService));
+      }
 
       if (request?.ValidateIntent == null || request.Definition == null || request.Placement == null)
+      {
         throw new ArgumentException("A definition, proposal and authoritative intent validator are required.");
+      }
 
       if (!request.ValidateIntent() || !ShapeMatches(request))
+      {
         return false;
+      }
 
       var initial = Placement.Check(request.Placement, request.TroopExclusionRadius, request.AdditionalPlacementRule);
       if (!initial.Allowed)
+      {
         return false;
+      }
       // A cursor/blueprint may reuse its proposal object; an accepted command owns a snapshot.
       var source = request;
       var proposed = source.Placement;
@@ -102,7 +115,9 @@ namespace Assets.Code.Stronghold2.Construction
       };
       var check = Placement.Check(request.Placement, request.TroopExclusionRadius, request.AdditionalPlacementRule);
       if (!check.Allowed)
+      {
         return false;
+      }
 
       var costs = new List<EstateInventory.GoodsReservation>();
       foreach (var cost in request.Definition.Costs)
@@ -110,7 +125,9 @@ namespace Assets.Code.Stronghold2.Construction
         if (!inventory.TryReserveEstateGoods(request.Placement.RuntimeEstateId.Value, cost.Goods, cost.Amount, out var held))
         {
           foreach (var previous in costs)
+          {
             previous.Dispose();
+          }
 
           return false;
         }
@@ -162,7 +179,9 @@ namespace Assets.Code.Stronghold2.Construction
       public void Advance()
       {
         if (Status != BuildingConstructionStatus.Preparing)
+        {
           return;
+        }
 
         try
         {
@@ -185,7 +204,9 @@ namespace Assets.Code.Stronghold2.Construction
             started = true;
             view = request.PreparePresentation?.Invoke(Building);
             if (view is IStagedAiBuilding)
+            {
               return;
+            }
           }
 
           if (view is IStagedAiBuilding staged && !staged.IsPrepared)
@@ -225,10 +246,14 @@ namespace Assets.Code.Stronghold2.Construction
           }
 
           if (owner.navigation != null)
+          {
             instance.Navigation = S2MBuildingNavigation.Register(owner.navigation, Building);
+          }
 
           if (request.ValidateAfterNavigation != null && !request.ValidateAfterNavigation(Building))
+          {
             throw new InvalidOperationException("Building would block required access.");
+          }
 
           if (owner.labor != null)
           {
@@ -237,14 +262,20 @@ namespace Assets.Code.Stronghold2.Construction
             if (instance.Labor != null)
             {
               if (instance.Labor.Building.BuildingId != Building.Id || instance.Labor.Building.EstateId != estate)
+              {
                 throw new InvalidOperationException("Staffing belongs to another building/territory.");
+              }
 
               owner.labor.RegisterBuilding(instance.Labor.Building);
             }
             else if (Building.Type == "SawPit")
+            {
               throw new InvalidOperationException("Sawpit requires a woodcutter job.");
+            }
             else
+            {
               owner.labor.RegisterPassiveBuilding(Building.Id, estate);
+            }
 
             staff = true;
           }
@@ -268,20 +299,28 @@ namespace Assets.Code.Stronghold2.Construction
           instance.Navigation?.Dispose();
           owner.map.BuildingPlacements = before;
           if (published)
+          {
             owner.world.RemoveBuilding(Building.Id);
+          }
 
           if (staff)
+          {
             owner.labor.RemoveUnstaffedBuilding(Building.Id);
+          }
 
           if (store)
+          {
             owner.inventory.TryRemoveEmptyBuilding(Building.Id);
+          }
 
           owner.Placement.Invalidate();
           throw;
         }
 
         foreach (var cost in costs)
+        {
           cost.Commit();
+        }
 
         costs.Clear();
       }
@@ -289,14 +328,18 @@ namespace Assets.Code.Stronghold2.Construction
       public void Cancel()
       {
         if (Status != BuildingConstructionStatus.Preparing)
+        {
           return;
+        }
 
         Status = BuildingConstructionStatus.Cancelled;
         owner.active.Remove(this);
         view?.Dispose();
         view = null;
         foreach (var held in costs)
+        {
           held.Dispose();
+        }
 
         costs.Clear();
       }
@@ -322,14 +365,20 @@ namespace Assets.Code.Stronghold2.Construction
     public void Dispose()
     {
       if (disposed)
+      {
         return;
+      }
 
       disposed = true;
       foreach (var operation in active.ToArray())
+      {
         operation.Cancel();
+      }
 
       foreach (var instance in instances)
+      {
         instance.Dispose();
+      }
 
       instances.Clear();
     }

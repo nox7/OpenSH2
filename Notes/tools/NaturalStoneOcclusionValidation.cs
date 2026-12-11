@@ -43,7 +43,9 @@ public static class NaturalStoneOcclusionValidation
       {
         var source = data.Batches.FirstOrDefault(b => b.AssetRelativePath.Replace('\\', '/') == batch.name);
         if (source == null)
+        {
           continue;
+        }
 
         for (int i = 0; i < source.Instances.Count; i++)
         {
@@ -51,7 +53,9 @@ public static class NaturalStoneOcclusionValidation
           bool resourceRock = p.Kind == SceneryKind.NaturalStone || p.Kind == SceneryKind.IronOre || (p.Kind == SceneryKind.Rocks && p.Family == 8);
           bool hidden = resourceRock && occupancy.IsOccupied(Mathf.FloorToInt(p.MapX), Mathf.FloorToInt(p.MapZ));
           foreach (var renderer in batch.GetChild(i).GetComponentsInChildren<MeshRenderer>())
+          {
             Check(renderer.forceRenderingOff == hidden, "Wrong stone/category coverage");
+          }
         }
       }
 
@@ -64,7 +68,9 @@ public static class NaturalStoneOcclusionValidation
         BuildingPlacement p = placements[presence.BuildingId];
         Vector3 expected = world.transform.TransformPoint(new Vector3(map.MapSize - p.MapX, p.RawY / 1024f, p.MapZ));
         foreach (var mesh in presence.GetComponentsInChildren<MeshFilter>(true))
+        {
           Check(Vector3.Distance(mesh.transform.TransformPoint(Vector3.zero), expected) < .001f, "Grouping moved a building model/collider");
+        }
       }
 
       S2MBuildingPresence quarry = null;
@@ -101,7 +107,9 @@ public static class NaturalStoneOcclusionValidation
       UnityEngine.Object.DestroyImmediate(replacement);
       Check(Hidden() == afterDisable, "Removing new building did not restore stone");
       foreach (var p in map.BuildingPlacements)
+      {
         occupancy.RemoveBuilding(p.Id);
+      }
 
       Check(Hidden() == 0, "Stones remained hidden after all buildings were removed");
       Check(data.Batches.Sum(b => b.Instances.Count(p => p.Kind == SceneryKind.NaturalStone)) == 176, "Source natural stone records were removed");
@@ -192,6 +200,8 @@ public static class NaturalStoneOcclusionValidation
   static void Check(bool ok, string message)
   {
     if (!ok)
+    {
       throw new Exception(message);
+    }
   }
 }

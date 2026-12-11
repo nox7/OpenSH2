@@ -30,34 +30,50 @@ namespace Assets.Code.Stronghold2.MapLoading
       var result = new AppleOrchards(nav, settings);
       var byReference = new Dictionary<uint, List<PlantActor>>();
       foreach (var plant in map.PlantActors)
+      {
         if (plant.Kind == SceneryKind.AppleTree)
         {
           if (!byReference.TryGetValue(plant.FarmReference, out var list))
+          {
             byReference.Add(plant.FarmReference, list = new());
+          }
 
           list.Add(plant);
         }
+      }
 
       var farmers = new Dictionary<int, AppleFarmerJob>();
       foreach (var job in jobs)
+      {
         if (job is AppleFarmerJob farmer)
         {
           farmers.Add(job.BuildingId, farmer);
           farmer.ConfigureOrchards(result);
         }
+      }
 
       int generated = -1500000000;
       foreach (var building in map.BuildingPlacements)
       {
         if (!farmers.TryGetValue(building.Id, out var farmer))
+        {
           continue;
+        }
 
         if (building.SavedBuildingReference != 0 && byReference.TryGetValue(building.SavedBuildingReference, out var plants))
+        {
           foreach (var p in plants)
+          {
             Add(p.Id, p.RawX / 1024, p.RawZ / 1024, p.RawY, p.Stage, p.StageTimerTicks, p.RotationDegrees);
+          }
+        }
         else
+        {
           foreach (var offset in offsets)
+          {
             Add(generated++, building.MapX + offset.X, building.MapZ + offset.Z, S2MCampfireLayout.GroundHeight(map, building.MapX + offset.X, building.MapZ + offset.Z), -1, 0, 0);
+          }
+        }
 
         void Add(
           int id,

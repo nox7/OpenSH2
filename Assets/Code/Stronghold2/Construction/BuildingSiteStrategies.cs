@@ -91,7 +91,9 @@ namespace Assets.Code.Stronghold2.Construction
       {
         candidate = default;
         if (cursor == offsets.Count)
+        {
           return BuildingSiteStep.Complete;
+        }
 
         var p = offsets[cursor++];
         candidate = new BuildingSiteCandidate((int)Math.Round(context.Origin.X) + p.X, (int)Math.Round(context.Origin.Z) + p.Z, context.Rotation);
@@ -147,12 +149,16 @@ namespace Assets.Code.Stronghold2.Construction
       {
         candidate = default;
         if (cursor == indices.Count)
+        {
           return BuildingSiteStep.Complete;
+        }
 
         int index = indices[cursor++];
         var item = layout.Blueprint.Items[index];
         if (item.RotationCode > 3 || available != null && !available(index))
+        {
           return BuildingSiteStep.Skipped;
+        }
 
         var site = layout.Project(item, context.Definition.Descriptor.Width, context.Definition.Descriptor.Height);
         candidate = new BuildingSiteCandidate(site.ModelX, site.ModelZ, site.RotationQuarterTurns, layout.Blueprint.Key, index);
@@ -197,7 +203,9 @@ namespace Assets.Code.Stronghold2.Construction
       {
         var result = current.Step(out candidate);
         if (result != BuildingSiteStep.Complete || fallback == null)
+        {
           return result;
+        }
 
         current.Dispose();
         current = fallback.Begin(context);

@@ -12,7 +12,9 @@ namespace Assets.Code.UI.Assets
       using var stream = File.OpenRead(path);
       using var reader = new BinaryReader(stream);
       if (reader.ReadUInt16() != 0x4D42)
+      {
         throw new InvalidDataException("Invalid BMP signature.");
+      }
 
       stream.Position = 10;
       var offset = reader.ReadUInt32();
@@ -24,13 +26,18 @@ namespace Assets.Code.UI.Assets
       var compression = reader.ReadUInt32();
       if (headerSize < 40 || width <= 0 || height == 0 || height == int.MinValue ||
           planes != 1 || (bits != 24 && bits != 32) || compression != 0)
+      {
         throw new InvalidDataException("Unsupported BMP layout.");
+      }
 
       int rows = Math.Abs(height), stride = checked(((width * bits + 31) / 32) * 4);
       if (offset < 14 + headerSize || offset + (long)stride * rows > stream.Length)
+      {
         throw new InvalidDataException("Truncated BMP pixels.");
+      }
 
       var pixels = new Color32[checked(width * rows)];
+
       stream.Position = offset;
       for (int row = 0; row < rows; row++)
       {

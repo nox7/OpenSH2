@@ -59,16 +59,24 @@ namespace Assets.Code.Stronghold2.ModelRendering
       view.inventory = inventory;
       view.assets = assets;
       view.terrain = terrain ?? new S2MTerrainSettings();
+
       root.transform.localPosition = new Vector3(view.terrain.FlipX ? map.MapSize * view.terrain.HorizontalCellSize : 0, 0, view.terrain.FlipZ ? map.MapSize * view.terrain.HorizontalCellSize : 0);
       root.transform.localScale = new Vector3(view.terrain.FlipX ? -1 : 1, 1, view.terrain.FlipZ ? -1 : 1);
       foreach (var building in map.BuildingPlacements)
+      {
         if (building.Type == "StockPile")
+        {
           view.placements.Add(building.Id, building);
+        }
+      }
 
       view.properties = new MaterialPropertyBlock();
+
       var colors = new Vector4[256];
       for (int i = 0; i < colors.Length; i++)
+      {
         colors[i] = new Vector4(1, 1, 1, 0);
+      }
 
       view.properties.SetVectorArray("_ActorLivery", colors);
       view.properties.SetVectorArray("_ActorPlayback", new Vector4[256]);
@@ -93,6 +101,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
           for (int sub = 0; sub < filter.sharedMesh.subMeshCount; sub++)
           {
             materials[sub].enableInstancing = true;
+
             var part = new Part
             {
               Mesh = filter.sharedMesh,
@@ -117,7 +126,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
     public void RegisterPlacement(BuildingPlacement building)
     {
       if (building.Type != "StockPile")
+      {
         throw new ArgumentException(nameof(building));
+      }
 
       placements[building.Id] = building;
       dirty = true;
@@ -132,13 +143,17 @@ namespace Assets.Code.Stronghold2.ModelRendering
     private void OnChanged(BuildingStorage store)
     {
       if (store.Kind == StorageKind.Stockpile)
+      {
         dirty = true;
+      }
     }
 
     public static Vector2 PalletTile(int index)
     {
       if (index < 0 || index >= 30)
+      {
         throw new ArgumentOutOfRangeException(nameof(index));
+      }
 
       int n = index % 15;
       return index < 15 ? new Vector2(2 - n % 3, n / 3) : new Vector2(4 + n % 3, 4 - n / 3);
@@ -150,32 +165,44 @@ namespace Assets.Code.Stronghold2.ModelRendering
       {
         placements.Clear();
         foreach (var building in map.BuildingPlacements)
+        {
           if (building.Type == "StockPile")
+          {
             placements[building.Id] = building;
+          }
+        }
 
         indexedBuildings = map.BuildingPlacements;
         dirty = true;
       }
 
       if (!dirty)
+      {
         return;
+      }
 
       dirty = false;
       OccupiedPallets = 0;
       VisiblePieces = 0;
       foreach (var batch in batches)
+      {
         batch.Instances.Clear();
+      }
 
       foreach (var store in inventory.Buildings)
       {
         if (store.Kind != StorageKind.Stockpile || !placements.TryGetValue(store.BuildingId, out var building))
+        {
           continue;
+        }
 
         for (int i = 0; i < store.PalletCount; i++)
         {
           var pallet = store.GetPallet(i);
           if (!pallet.Goods.HasValue || pallet.Amount == 0)
+          {
             continue;
+          }
 
           var tile = PalletTile(i);
           var point = S2MNavigationBuilder.BuildingPoint(building, tile.x + .5f, tile.y + .5f);
@@ -185,7 +212,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
           Add(S2MStockpileAssets.PalletPath, anchor, Vector3.zero, 1);
           Goods goods = pallet.Goods.Value;
           if (!assets.Custom.Contains(goods) && (goods == Goods.Wood || goods == Goods.Iron))
+          {
             NativeStack(goods, pallet.Amount, anchor);
+          }
           else if (!assets.Custom.Contains(goods) && goods == Goods.Cloth)
           {
             int left = pallet.Amount;
@@ -200,7 +229,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
             }
           }
           else
+          {
             Grid(goods, pallet.Amount, anchor);
+          }
         }
       }
     }
@@ -229,7 +260,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
         }
 
         if (remainder > 0)
+        {
           Add(partial, anchor, new Vector3(0, top, 0), 1);
+        }
 
         lift += models[S2MStockpileAssets.Folder + stem + "_layer_" + max + ".GR2"].Bounds.size.y;
         left -= take;
@@ -271,7 +304,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
       offset.y *= vertical;
       var matrix = Matrix4x4.TRS(anchor + offset, Quaternion.identity, new Vector3(scale, scale * vertical, scale));
       foreach (var part in models[path].Parts)
+      {
         part.Instances.Add(matrix * part.Local);
+      }
     }
 
     private void LateUpdate()
@@ -280,21 +315,27 @@ namespace Assets.Code.Stronghold2.ModelRendering
       DrawCalls = 0;
       var root = transform.localToWorldMatrix;
       foreach (var part in batches)
+      {
         for (int start = 0; start < part.Instances.Count; start += 256)
         {
           int count = Math.Min(256, part.Instances.Count - start);
           for (int i = 0; i < count; i++)
+          {
             part.World[i] = root * part.Instances[start + i];
+          }
 
           Graphics.DrawMeshInstanced(part.Mesh, part.Submesh, part.Material, part.World, count, properties, ShadowCastingMode.On, true, gameObject.layer, null, LightProbeUsage.Off);
           DrawCalls++;
         }
+      }
     }
 
     private void OnDestroy()
     {
       if (inventory != null)
+      {
         inventory.Changed -= OnChanged;
+      }
     }
   }
 }

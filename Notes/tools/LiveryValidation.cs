@@ -34,7 +34,9 @@ public static class LiveryValidation
       var ownership = S2MLiveryOwnership.Read(map);
       Check(!ownership.HasSavedPlayers, "Initial Chapter 8 unexpectedly has saved players");
       foreach (var pair in new[] { (1, 1), (2, 4), (3, 7), (8, 10), (10, 9), (11, 3) })
+      {
         Check(ownership.Estates[pair.Item1].Lord == pair.Item2, "Incorrect scenario ownership for estate " + pair.Item1);
+      }
 
       Check(map.Actors.Where(a => a.Type == "Archer").GroupBy(a => a.SavedLivery)
               .ToDictionary(g => g.Key, g => g.Count()).OrderBy(p => p.Key).Select(p => $"{p.Key}:{p.Value}")
@@ -81,14 +83,20 @@ public static class LiveryValidation
       Check(actorMaterials.Any(m => m.GetFloat("_LiveryMode") == 1), "No team-colored unit groups");
       Check(actorMaterials.Any(m => m.GetFloat("_LiveryMode") == 3), "No crest surfaces");
       foreach (var batch in data.Batches)
+      {
         if (batch.Asset.ModelPath.EndsWith("horse_knight.GR2", StringComparison.OrdinalIgnoreCase))
+        {
           Check(batch.Placements.All(a => a.Type == "Knight"), "Horse lost rider ownership");
+        }
+      }
 
       var shader = Shader.Find("OpenSH2/Instanced Actor");
       Check(shader != null && !ShaderUtil.ShaderHasError(shader), "Actor shader errors");
       // Put all real Chapter 8 units out of the preview, then show ten copies of one archer batch.
       foreach (var actor in map.Actors)
+      {
         actors.SetTransform(actor.Id, new Vector3(10000, 0, 10000), Quaternion.identity, Vector3.one);
+      }
 
       var samples = map.Actors.Where(a => a.Type == "Archer").Take(10).ToArray();
       for (int i = 0; i < samples.Length; i++)
@@ -101,7 +109,9 @@ public static class LiveryValidation
       actors.SetTransform(knight.Id, new Vector3(12.5f, 0, 0), Quaternion.Euler(0, 150, 0), Vector3.one);
       actors.SetLivery(knight.Id, context.ResolveActor(red));
       foreach (var t in world.GetComponentsInChildren<Transform>(true))
+      {
         t.gameObject.layer = 30;
+      }
 
       var camera = new GameObject("Livery preview").AddComponent<Camera>();
       camera.transform.position = new Vector3(8, 9, -16);
@@ -114,9 +124,11 @@ public static class LiveryValidation
       sun.type = LightType.Directional;
       sun.color = new Color(1, .92f, .8f);
       sun.transform.rotation = Quaternion.Euler(40, -30, 0);
+
       RenderSettings.sun = sun;
       RenderSettings.ambientMode = AmbientMode.Flat;
       RenderSettings.ambientLight = Color.gray;
+
       var target = new RenderTexture(1200, 640, 24);
       var image = new Texture2D(1200, 640, TextureFormat.RGB24, false);
       typeof(S2MActorRenderer).GetMethod("LateUpdate", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(actors, null);
@@ -129,7 +141,9 @@ public static class LiveryValidation
       Check(pixels.Count(c => c.r > .15f && c.r > c.g * 1.6f && c.r > c.b * 1.6f) > 50, "No red unit pixels");
       Check(pixels.Count(c => c.g > .1f && c.g > c.r * 1.5f && c.g > c.b * 1.5f) > 50, "No green unit pixels");
       foreach (var message in ShaderUtil.GetShaderMessages(shader))
+      {
         Check(message.severity != UnityEditor.Rendering.ShaderCompilerMessageSeverity.Error, message.message);
+      }
 
       UnityEngine.Object.DestroyImmediate(actors.gameObject);
       // Building material variants must be bounded by livery combinations and remove exporter placeholders.
@@ -142,9 +156,12 @@ public static class LiveryValidation
         $"{m.name}: {m.shader.name}; color={(m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor").ToString() : "none")}; texture={(m.HasProperty("_BaseMap") ? m.GetTexture("_BaseMap")?.name : "none")}"));
       var playerKeep = map.Keeps.First(k => S2MCampfireLayout.EstateAtBuilding(map, k) == 1);
       foreach (var t in buildings.GetComponentsInChildren<Transform>(true))
+      {
         t.gameObject.layer = 30;
+      }
 
       var center = new Vector3(playerKeep.MapX, playerKeep.RawY / 1024, playerKeep.MapZ);
+
       camera.transform.position = center + new Vector3(15, 12, -18);
       camera.transform.LookAt(center + Vector3.up * 2);
       RenderPipeline.SubmitRenderRequest(camera, new UniversalRenderPipeline.SingleCameraRequest { destination = target });
@@ -193,7 +210,9 @@ public static class LiveryValidation
       UnityEngine.Object.DestroyImmediate(sun.gameObject);
       File.WriteAllText(Output + "/pass.txt", $"PASS: Chapter 8 ownership, packed crests, material classification, GPU color rendering, building placeholders, {variants} shared building variants, 5,000 mixed-color archers in 20 batches with {materialCount} shared materials, cleanup.");
       if (File.Exists(Output + "/failure.txt"))
+      {
         File.Delete(Output + "/failure.txt");
+      }
 
       EditorApplication.Exit(0);
     }
@@ -214,7 +233,9 @@ public static class LiveryValidation
   static void Check(bool value, string message)
   {
     if (!value)
+    {
       throw new Exception(message);
+    }
   }
 
   static void CheckSavedPlayerNumbering(Transform parent)
@@ -272,7 +293,9 @@ public static class LiveryValidation
         Field(w, 0, Bytes(v =>
         {
           for (int i = 0; i < 31; i++)
+          {
             v.Write(0);
+          }
 
           v.Write(1);
           v.Write(code);
@@ -310,7 +333,9 @@ public static class LiveryValidation
         Field(w, 7, Bytes(v =>
         {
           for (int i = 0; i < 11; i++)
+{
             v.Write(i == 0 ? 5 : i == 1 ? 2 : i);
+}
         }));
       }))
     });

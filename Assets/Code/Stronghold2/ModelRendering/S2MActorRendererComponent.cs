@@ -26,30 +26,42 @@ namespace Assets.Code.Stronghold2.ModelRendering
     private void OnEnable()
     {
       if (mapLoader == null)
+      {
         mapLoader = GetComponent<S2MMapLoader>();
+      }
 
       if (mapLoader == null)
+      {
         return;
+      }
 
       mapLoader.MapLoaded += OnMapLoaded;
       if (mapLoader.IsLoaded)
+      {
         OnMapLoaded(mapLoader.LoadedMap);
+      }
     }
 
     private void OnDisable()
     {
       generation++;
       if (mapLoader != null)
+      {
         mapLoader.MapLoaded -= OnMapLoaded;
+      }
 
       if (RenderedActors != null)
+      {
         RenderedActors.gameObject.SetActive(false);
+      }
     }
 
     private void OnDestroy()
     {
       if (RenderedActors != null)
+      {
         Destroy(RenderedActors.gameObject);
+      }
     }
 
     private async void OnMapLoaded(S2MFile map)
@@ -61,7 +73,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
       catch (Exception e)
       {
         if (this != null)
+        {
           Debug.LogException(e, this);
+        }
       }
     }
 
@@ -72,7 +86,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
       // Conversion can finish and populate the cache after a map has been superseded.
       var data = await new S2MActorAssetLoader().LoadAsync(map, gameInstallPath, settings.Overrides, settings.AnimationSamplesPerSecond);
       if (this == null || !isActiveAndEnabled || request != generation)
+      {
         return;
+      }
 
       var replacement = S2MActorRenderer.Render(data, transform, terrainSettings, settings);
 
@@ -84,7 +100,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
 
       RenderedActors = replacement;
       foreach (string issue in data.Issues)
+      {
         Debug.LogWarning("Actor: " + issue, this);
+      }
 
       ActorsLoaded?.Invoke(data);
     }

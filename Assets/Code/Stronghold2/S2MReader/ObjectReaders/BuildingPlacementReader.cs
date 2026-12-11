@@ -11,23 +11,31 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
     {
       placement = null;
       if (payload == null)
+      {
         return false;
+      }
 
       for (int offset = 0; offset <= payload.Length - 68; offset++)
       {
         if (BitConverter.ToInt32(payload, offset) != S2MReaderUtils.DataPayloadMarker)
+        {
           continue;
+        }
 
         int header = offset + 8;
         bool named = BitConverter.ToInt32(payload, header) == 8
           && Encoding.ASCII.GetString(payload, header + 4, 8) == "Building";
         if (named)
+        {
           header += 12;
+        }
         // Only inspect the first inherited payload, not matching byte sequences
         // inside unrelated objects or their later nested data blocks.
         if (header > payload.Length - 60 || BitConverter.ToInt32(payload, header) != 1
           || BitConverter.ToInt32(payload, header + 4) != 52)
+        {
           return false;
+        }
 
         int data = header + 8;
         float x = BitConverter.ToSingle(payload, data + 24);
@@ -38,7 +46,9 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
         int height = BitConverter.ToInt32(payload, data + 44);
         if (!IsFinite(x) || !IsFinite(y) || !IsFinite(z) || !IsFinite(yaw)
           || width <= 0 || height <= 0)
+        {
           return false;
+        }
 
         placement = new BuildingPlacement
         {
@@ -69,14 +79,18 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
       {
         byte[] payload = obj is Keep keep ? keep.RawPayload : (obj as RawS2Object)?.Payload;
         if (!TryRead(payload, out BuildingPlacement placement))
+        {
           continue;
+        }
 
         placement.Id = obj.Id;
         placement.Type = obj.Type;
         placement.TypeIndex = obj.TypeIndex;
         placement.LinkedBuildingReference = ReadLinkedReference(payload, obj.Type, obj.TypeIndex);
         if (obj is Keep || placement.RegistersBuildingType)
+        {
           confirmedTypes.Add(placement.BuildingTypeIndex);
+        }
 
         candidates.Add(placement);
       }
@@ -88,9 +102,13 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
       foreach (BuildingPlacement placement in placements)
       {
         if (references.ContainsKey(placement.SavedBuildingReference))
+        {
           ambiguous.Add(placement.SavedBuildingReference);
+        }
         else
+        {
           references.Add(placement.SavedBuildingReference, placement);
+        }
       }
 
       foreach (BuildingPlacement placement in placements)
@@ -99,10 +117,14 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
         if (link == 0 || ambiguous.Contains(link) || ambiguous.Contains(placement.SavedBuildingReference)
           || !references.TryGetValue(link, out BuildingPlacement partner)
           || partner.LinkedBuildingReference != placement.SavedBuildingReference)
+        {
           continue;
+        }
 
         if (IsPair(placement.Type, partner.Type))
+        {
           placement.LinkedBuildingId = partner.Id;
+        }
       }
 
       return placements;
@@ -151,7 +173,9 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
           || BitConverter.ToInt32(payload, marker + 4) != typeIndex
           || BitConverter.ToInt32(payload, marker + 8) != 0
           || BitConverter.ToInt32(payload, marker + 12) != bodySize)
+        {
           return 0;
+        }
 
         return BitConverter.ToUInt32(payload, marker + 16 + fieldOffset);
       }

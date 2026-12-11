@@ -27,6 +27,7 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
         S2MAppleFarmAssets.Carry,
         S2MAppleFarmAssets.CarryIdle
       })
+      {
         yield return new ActorPlacement
         {
           Id = actor.Id,
@@ -37,6 +38,7 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
           RawZ = actor.Spawn.Z * 1024,
           AnimationLoops = true
         };
+      }
     }
 
     public override void ConfigureJob(LaborJob job, S2MActorData data)
@@ -45,14 +47,20 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
       foreach (var batch in data.Batches)
       {
         if (batch.Asset.Variant == S2MAppleFarmAssets.Pick)
+        {
           pick = batch.Motion.Duration;
+        }
 
         if (batch.Asset.Variant == S2MAppleFarmAssets.Plant)
+        {
           plant = batch.Motion.Duration;
+        }
       }
 
       if (!(pick > 0) || !(plant > 0))
+      {
         throw new InvalidOperationException("Apple farmer planting/picking clips are unavailable.");
+      }
 
       ((AppleFarmerJob)job).SetDurations(pick, plant);
     }
@@ -62,14 +70,20 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
     public override string Variant(WorkerComponent worker)
     {
       if (worker.State == WorkerState.Traveling)
+      {
         return TravelingVariant;
+      }
 
       var farmer = (AppleFarmerJob)worker.Job;
       if (farmer.Phase == AppleFarmerPhase.Planting)
+      {
         return S2MAppleFarmAssets.Plant;
+      }
 
       if (farmer.Phase == AppleFarmerPhase.Picking)
+      {
         return S2MAppleFarmAssets.Pick;
+      }
 
       return farmer.PickedTrees > 0 ? (farmer.Moving ? S2MAppleFarmAssets.Carry : S2MAppleFarmAssets.CarryIdle) : (farmer.Moving ? TravelingVariant : S2MAppleFarmAssets.Idle);
     }
@@ -77,11 +91,15 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
     public override float AnimationRate(WorkerComponent worker, float speed)
     {
       if (worker.State == WorkerState.Traveling)
+      {
         return speed;
+      }
 
       var farmer = (AppleFarmerJob)worker.Job;
       if (farmer.Phase == AppleFarmerPhase.Planting || farmer.Phase == AppleFarmerPhase.Picking)
+      {
         return farmer.Settings.WorkAnimationSpeed;
+      }
 
       return farmer.Moving ? farmer.Settings.WalkSpeedCellsPerSecond : 1;
     }

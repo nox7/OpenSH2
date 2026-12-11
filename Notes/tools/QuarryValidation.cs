@@ -24,7 +24,9 @@ public static class QuarryValidation
   static void Check(bool ok, string message)
   {
     if (!ok)
+    {
       throw new Exception(message);
+    }
   }
 
   public static void Run()
@@ -68,13 +70,17 @@ public static class QuarryValidation
     void Tick(float seconds)
     {
       foreach (var worker in workers)
+      {
         worker.Advance(seconds, 1);
+      }
 
       jobs[0].CompleteWorkStep();
     }
 
     for (int i = 0; i < 2; i++)
+    {
       Check(workers[i].TryAssign(jobs[i], new[] { jobs[i].Approach }), "Worker reservation failed");
+    }
 
     Tick(100);
     Check(production.StoredStone == 0 && building.TotalWorkers == 2 && !building.IsFullyStaffed, "Understaffed quarry produced");
@@ -98,7 +104,9 @@ public static class QuarryValidation
       Check(Enumerable.Range(50, 5).Count(i => view.GetEquipment(jobs[0], i).Visible) == 1, "Bench showed overlapping stone stages");
       Check(workers.All(w => view.AnimationRate(w, 1) > 0), "Chiseling paused transport workers");
       if (stage < 4)
+      {
         Tick((float)(cycle * .2));
+      }
     }
 
     Check(production.StoredStone == 0, "Stone credited before final chiseling stage");
@@ -114,7 +122,9 @@ public static class QuarryValidation
       layout.CellAt(i, out int x, out int z);
       Check(Math.Abs(x) <= 1 && Math.Abs(z) <= 1 && cells.Add((x, z)), "Center-out grid duplicates or exceeds its layer");
       if (i == 0)
+      {
         Check(x == 0 && z == 0, "First block not centered");
+      }
     }
 
     var first = view.GetEquipment(jobs[0], 0);
@@ -158,7 +168,9 @@ public static class QuarryValidation
     }
 
     foreach (var w in customWorkers)
+    {
       w.Advance(20, 1);
+    }
 
     customJobs[0].CompleteWorkStep();
     Check(custom.StoredStone == 1 && custom.IsFull, "Configured capacity not honored with the required three workers");
@@ -194,7 +206,9 @@ public static class QuarryValidation
       S2MQuarryAssets.RockPose(3),
       S2MQuarryAssets.RockPose(4)
     })
+    {
       Check(data.Batches.Any(b => b.Asset.Variant == name), "Missing native quarry variant " + name);
+    }
 
     File.WriteAllLines(Output + "/motions.txt", data.Batches.Where(b => b.Asset.Variant?.StartsWith("quarry-") == true).Select(b => $"{b.Asset.Variant}: {b.Motion.Duration}; offsets={b.Asset.LocalOffset}, yaw={b.Asset.LocalEulerAngles}; attachments={b.Attachments.Count}"));
     File.WriteAllLines(Output + "/hips.txt", data.Batches.Where(b => new[]
@@ -210,7 +224,9 @@ public static class QuarryValidation
       return $"{b.Asset.Variant}: hip in building cells {a[off + 12] / 204.8f},{a[off + 14] / 204.8f},{a[off + 13] / 204.8f}";
     }));
     foreach (var q in quarryJobs)
+    {
       Check(MapPoint.Distance(q.WorkPosition, q.BuildingPosition) < .001f, "Quarry native work pose was placed at the walking approach instead of the building origin");
+    }
 
     var stone = data.Batches.First(b => b.Asset.Variant == S2MQuarryAssets.Stone);
     var bounds = Granny2ModelRenderer.GetLocalBounds(stone.Model, 1 / 204.8f);
@@ -224,7 +240,9 @@ public static class QuarryValidation
       var max = offset + bounds.max * stone.Asset.Scale;
       Check(min.x >= 1.20f && max.x <= 2.736f && min.z >= -.004f && max.z <= .922f, "Stored stone extends outside the platform or into the chiseling station");
       if (i < primary.Production.Settings.StoneLayout.GridColumns * primary.Production.Settings.StoneLayout.GridRows)
+      {
         Check(Math.Abs((equipment.RawHeight - primary.RawHeight) / 1024 + bounds.min.y * stone.Asset.Scale - .293f) < .01f, "Stored stone is not resting on the platform");
+      }
     }
 
     var root = new GameObject("Quarry map validation");
@@ -243,7 +261,9 @@ public static class QuarryValidation
       controller.Advance(clock.DeltaTime);
       var working = quarryJobs.FirstOrDefault(j => j.SlotIndex == 0 && j.Production.IsWorking);
       if (working != null && working.Production.BenchRockStage >= 0 && stagesCaptured.Add(working.Production.BenchRockStage))
+      {
         Capture(map, root, controller, renderer, working, clock, "Pose" + working.Production.BenchRockStage);
+      }
 
       if (working != null && working.Production.BenchRockStage >= 0 && !hammerCaptured)
       {
@@ -336,7 +356,9 @@ public static class QuarryValidation
     foreach (var point in points)
     {
       while (hull.Count >= 2 && Cross(hull[hull.Count - 2], hull[hull.Count - 1], point) <= .000001f)
+      {
         hull.RemoveAt(hull.Count - 1);
+      }
 
       hull.Add(point);
     }
@@ -346,7 +368,9 @@ public static class QuarryValidation
     {
       var point = points[i];
       while (hull.Count > lower && Cross(hull[hull.Count - 2], hull[hull.Count - 1], point) <= .000001f)
+      {
         hull.RemoveAt(hull.Count - 1);
+      }
 
       hull.Add(point);
     }
@@ -354,7 +378,9 @@ public static class QuarryValidation
     hull.RemoveAt(hull.Count - 1);
     float longest = 0;
     for (int i = 0; i < hull.Count; i++)
+    {
       longest = Math.Max(longest, (hull[(i + 1) % hull.Count] - hull[i]).magnitude);
+    }
 
     Check(longest < job.Production.Settings.StoneLayout.BlockSpacing, "Finished stone overlaps adjacent grid cells or lost its asset scale");
     int checkedEdges = 0;
@@ -362,7 +388,9 @@ public static class QuarryValidation
     {
       var edge = hull[(i + 1) % hull.Count] - hull[i];
       if (edge.magnitude < longest * .5f)
+      {
         continue;
+      }
 
       checkedEdges++;
       Check(Math.Min(Math.Abs(edge.x), Math.Abs(edge.y)) < edge.magnitude * .03f, "Finished stone edges are not parallel to the platform");
@@ -377,14 +405,18 @@ public static class QuarryValidation
     var actors = (IDictionary)typeof(S2MActorRenderer).GetField("actors", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(renderer);
     int count = 0;
     foreach (int id in ids)
+    {
       foreach (var piece in (IEnumerable)actors[id])
       {
         var type = piece.GetType();
         var batch = type.GetField("Item1").GetValue(piece);
         int index = (int)type.GetField("Item2").GetValue(piece);
         if (((bool[])batch.GetType().GetField("Visible").GetValue(batch))[index])
+        {
           count++;
+        }
       }
+    }
 
     return count;
   }
@@ -431,7 +463,9 @@ public static class QuarryValidation
     }
 
     foreach (var t in root.GetComponentsInChildren<Transform>(true))
+    {
       t.gameObject.layer = 30;
+    }
 
     var camera = new GameObject().AddComponent<Camera>();
     camera.cullingMask = 1 << 30;
@@ -442,9 +476,13 @@ public static class QuarryValidation
     var sun = new GameObject().AddComponent<Light>();
     sun.type = LightType.Directional;
     sun.transform.rotation = Quaternion.Euler(45, -25, 0);
+
     RenderSettings.ambientLight = Color.gray;
+
     var target = new RenderTexture(1000, 800, 24);
+
     camera.targetTexture = target;
+
     var image = new Texture2D(1000, 800, TextureFormat.RGB24, false);
     typeof(WoodcuttingValidation).GetMethod("SubmitPreview", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, new object[] { renderer, camera, clock.DeltaTime });
     camera.Render();
@@ -454,7 +492,9 @@ public static class QuarryValidation
     File.WriteAllBytes(Output + "/" + name + ".png", image.EncodeToPNG());
     RenderTexture.active = null;
     foreach (string field in new[] { "shown", "shownWork", "shownEquipment" })
+    {
       ((IDictionary)typeof(S2MPopulationController).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic).GetValue(controller)).Clear();
+    }
 
     UnityEngine.Object.DestroyImmediate(camera.gameObject);
     UnityEngine.Object.DestroyImmediate(sun.gameObject);

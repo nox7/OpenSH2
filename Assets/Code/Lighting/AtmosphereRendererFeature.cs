@@ -24,19 +24,29 @@ namespace Assets.Code.Lighting
       var controller = AtmosphereController.Active;
       var camera = renderingData.cameraData;
       if (material == null || controller == null || controller.Settings == null)
+      {
         return;
+      }
 
       if (camera.cameraType != CameraType.Game && camera.cameraType != CameraType.SceneView)
+      {
         return;
+      }
 
       if (camera.renderType == CameraRenderType.Overlay)
+      {
         return;
+      }
 
       if (camera.isSceneViewCamera && !controller.Settings.ShowInSceneView)
+      {
         return;
+      }
 
       if (!controller.Settings.FogEnabled && !controller.Settings.SunRaysEnabled)
+      {
         return;
+      }
 
       renderer.EnqueuePass(pass);
     }
@@ -67,7 +77,9 @@ namespace Assets.Code.Lighting
         var controller = AtmosphereController.Active;
         var resources = frameData.Get<UniversalResourceData>();
         if (controller == null || resources.isActiveTargetBackBuffer)
+        {
           return;
+        }
 
         AtmosphereSettings s = controller.Settings;
         material.SetColor("_FogColor", controller.CurrentFogColor);
@@ -91,7 +103,9 @@ namespace Assets.Code.Lighting
           builder.UseTexture(source);
           builder.UseTexture(resources.cameraDepthTexture);
           if (resources.mainShadowsTexture.IsValid())
+          {
             builder.UseTexture(resources.mainShadowsTexture);
+          }
 
           builder.UseAllGlobalTextures(true);
           builder.SetRenderAttachment(destination, 0);

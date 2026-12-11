@@ -11,7 +11,9 @@ public static class StagedConstructionValidation
   static void Check(bool b, string message)
   {
     if (!b)
+    {
       throw new Exception(message);
+    }
   }
 
   sealed class Staged : IStagedAiBuilding
@@ -23,7 +25,9 @@ public static class StagedConstructionValidation
     public void AdvancePreparation()
     {
       if (Fail)
+      {
         throw new Exception("controlled stage failure");
+      }
 
       Steps++;
     }
@@ -44,9 +48,12 @@ public static class StagedConstructionValidation
       using (var f = new EstateSawpitValidation.Fixture())
       {
         var view = new Staged();
+
         f.Build.PreparePresentation = _ => view;
         for (int i = 0; i < 200 && f.Build.PendingCount == 0; i++)
+        {
           f.Clock.Advance(.1);
+        }
 
         f.Build.CommitPending(f.Clock.Now);
         Check(view.Steps == 0 && f.Build.CompletedCount == 0 && f.Inventory.AvailableAmount(2, Goods.Wood) == 29 && f.Inventory.Amount(2, Goods.Wood) == 32, "Preparation did not hold cost without spending");
@@ -63,9 +70,12 @@ public static class StagedConstructionValidation
       using (var f = new EstateSawpitValidation.Fixture())
       {
         var view = new Staged();
+
         f.Build.PreparePresentation = _ => view;
         for (int i = 0; i < 200 && f.Build.PendingCount == 0; i++)
+        {
           f.Clock.Advance(.1);
+        }
 
         f.Build.CommitPending(f.Clock.Now);
         f.Build.CommitPending(f.Clock.Now);
@@ -76,9 +86,12 @@ public static class StagedConstructionValidation
       using (var f = new EstateSawpitValidation.Fixture())
       {
         var view = new Staged { Fail = true };
+
         f.Build.PreparePresentation = _ => view;
         for (int i = 0; i < 200 && f.Build.PendingCount == 0; i++)
+        {
           f.Clock.Advance(.1);
+        }
 
         f.Build.CommitPending(f.Clock.Now);
         f.Build.CommitPending(f.Clock.Now);
@@ -87,36 +100,45 @@ public static class StagedConstructionValidation
       using (var f = new EstateSawpitValidation.Fixture())
       {
         var view = new Staged();
+
         f.Build.PreparePresentation = _ => view;
         for (int i = 0; i < 200 && f.Build.PendingCount == 0; i++)
+        {
           f.Clock.Advance(.1);
+        }
 
         f.Build.CommitPending(f.Clock.Now);
         f.Build.Dispose();
         Check(view.Disposed && f.Inventory.AvailableAmount(2, Goods.Wood) == 32, "Disposal left reserved goods/preparation");
       }
       using (var f = new EstateSawpitValidation.Fixture())
-      using (var granary = new S2MEstateGranaryConstruction(f.Map, f.World, f.Inventory, "C:/Steam/steamapps/common/Stronghold 2", f.Nav, f.Labor))
       {
-        var allocated = new List<int>();
-        f.Build.PreparePresentation = p =>
+        using (var granary = new S2MEstateGranaryConstruction(f.Map, f.World, f.Inventory, "C:/Steam/steamapps/common/Stronghold 2", f.Nav, f.Labor))
         {
-          allocated.Add(p.Id);
-          return new Staged();
-        };
-        granary.PreparePresentation = p =>
-        {
-          allocated.Add(p.Id);
-          return new Staged();
-        };
-        f.Clock.Dispose();
-        using var scheduler = new AiScheduler(f.World, null, planner: new EstateConstructionPlanner(granary, f.Build));
-        for (int i = 0; i < 100 && (granary.PendingCount == 0 || f.Build.PendingCount == 0); i++)
-          scheduler.Advance(.1);
+          var allocated = new List<int>();
 
-        granary.CommitPending(scheduler.Now);
-        f.Build.CommitPending(scheduler.Now);
-        Check(allocated.Count == 2 && allocated.Distinct().Count() == 2, "Concurrent unpublished policies allocated the same building/obstacle ID");
+          f.Build.PreparePresentation = p =>
+          {
+            allocated.Add(p.Id);
+            return new Staged();
+          };
+
+          granary.PreparePresentation = p =>
+          {
+            allocated.Add(p.Id);
+            return new Staged();
+          };
+          f.Clock.Dispose();
+          using var scheduler = new AiScheduler(f.World, null, planner: new EstateConstructionPlanner(granary, f.Build));
+          for (int i = 0; i < 100 && (granary.PendingCount == 0 || f.Build.PendingCount == 0); i++)
+          {
+            scheduler.Advance(.1);
+          }
+
+          granary.CommitPending(scheduler.Now);
+          f.Build.CommitPending(scheduler.Now);
+          Check(allocated.Count == 2 && allocated.Distinct().Count() == 2, "Concurrent unpublished policies allocated the same building/obstacle ID");
+        }
       }
       {
         var inventory = new EstateInventory();

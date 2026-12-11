@@ -20,19 +20,24 @@ namespace Assets.Code.Stronghold2.ModelRendering
       )
     {
       if (data == null)
+      {
         throw new ArgumentNullException(nameof(data));
+      }
 
       terrainSettings ??= new S2MTerrainSettings();
       settings ??= new S2MBuildingRenderSettings();
       var root = new GameObject("S2M Keeps");
       if (parent != null)
+      {
         root.transform.SetParent(parent, false);
+      }
 
       S2MSceneryOcclusion.GetOrCreate(parent != null ? parent : root.transform, data.Map);
       root.transform.localPosition = new Vector3(
         terrainSettings.FlipX ? data.Map.MapSize * terrainSettings.HorizontalCellSize : 0f, 0f,
         terrainSettings.FlipZ ? data.Map.MapSize * terrainSettings.HorizontalCellSize : 0f);
       root.transform.localScale = new Vector3(terrainSettings.FlipX ? -1f : 1f, 1f, terrainSettings.FlipZ ? -1f : 1f);
+
       var modelSettings = new Granny2ModelRenderSettings
       {
         UnitScale = terrainSettings.HorizontalCellSize / ModelUnitsPerCell,
@@ -45,7 +50,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
         Transform[] buildingRoots = S2MBuildingRenderer.CreateBuildingRoots(batch.Keeps, root.transform, data.Map);
         var instances = new List<Granny2ModelInstance>();
         foreach (Keep keep in batch.Keeps)
+        {
           instances.Add(S2MBuildingRenderer.CreateInstance(keep, terrainSettings));
+        }
 
         GameObject closed = Granny2ModelRenderer.RenderInstances(batch.Closed, instances,
                   root.transform, modelSettings, $"{batch.Size} Keep Exteriors");
@@ -72,10 +79,14 @@ namespace Assets.Code.Stronghold2.ModelRendering
           GameObject collision = Granny2ModelRenderer.RenderInstances(batch.Collision, instances,
             root.transform, modelSettings, $"{batch.Size} Keep Collision");
           foreach (MeshRenderer renderer in collision.GetComponentsInChildren<MeshRenderer>())
+          {
             renderer.enabled = false;
+          }
 
           foreach (MeshFilter filter in collision.GetComponentsInChildren<MeshFilter>())
+          {
             filter.gameObject.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
+          }
 
           S2MBuildingRenderer.ParentInstances(collision, buildingRoots);
         }
@@ -93,7 +104,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
       }
 
       if (data.Campfire != null)
+      {
         S2MCampfireRenderer.Render(data, root.transform, terrainSettings);
+      }
 
       return root;
     }

@@ -20,20 +20,28 @@ namespace Assets.Code.Stronghold2.AssetLoading
       )
     {
       if (map == null)
+      {
         throw new ArgumentNullException(nameof(map));
+      }
 
       if (map.WaterLayer?.SurfaceMaterialIds == null)
+      {
         throw new InvalidDataException("The loaded map does not contain Landscape surface-material IDs.");
+      }
 
       if (string.IsNullOrWhiteSpace(gameInstallPath))
+      {
         throw new ArgumentException("A Stronghold 2 installation path is required.", nameof(gameInstallPath));
+      }
 
       var textures = new Dictionary<byte, Texture2D>();
       var unsupported = new HashSet<byte>();
       foreach (byte materialId in S2MTerrainSurfaceMaterialGrid.Create(map, primaryHeightCells, surfaceOverrides))
       {
         if (textures.ContainsKey(materialId) || unsupported.Contains(materialId))
+        {
           continue;
+        }
 
         if (!S2MTerrainTextureAssetCatalog.TryGetAssetPath(materialId, out string relativePath))
         {
@@ -66,7 +74,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
     {
       string directPath = Path.Combine(gameInstallPath, relativePath);
       if (File.Exists(directPath))
+      {
         return directPath;
+      }
 
       string directory = Path.GetDirectoryName(directPath);
       string fileName = Path.GetFileName(directPath);
@@ -76,7 +86,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
         foreach (string candidate in Directory.EnumerateFiles(directory))
         {
           if (string.Equals(Path.GetFileName(candidate), fileName, StringComparison.OrdinalIgnoreCase))
+          {
             return candidate;
+          }
         }
       }
 

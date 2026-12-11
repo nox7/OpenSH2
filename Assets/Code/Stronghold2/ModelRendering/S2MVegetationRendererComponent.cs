@@ -19,27 +19,35 @@ namespace Assets.Code.Stronghold2.ModelRendering
     private void OnEnable()
     {
       if (vegetationLoader != null)
+      {
         vegetationLoader.VegetationLoaded += OnVegetationLoaded;
+      }
     }
 
     private void Start()
     {
       if (renderWhenLoaded && vegetationLoader != null && vegetationLoader.IsLoaded
         && renderedData != vegetationLoader.LoadedVegetation)
+      {
         Render(vegetationLoader.LoadedVegetation);
+      }
     }
 
     private void OnDisable()
     {
       if (vegetationLoader != null)
+      {
         vegetationLoader.VegetationLoaded -= OnVegetationLoaded;
+      }
     }
 
     [ContextMenu("Render Loaded S2M Vegetation")]
     public void Render()
     {
       if (vegetationLoader == null || !vegetationLoader.IsLoaded)
+      {
         throw new InvalidOperationException("Assign a vegetation loader and load its map assets first.");
+      }
 
       Render(vegetationLoader.LoadedVegetation);
     }
@@ -51,9 +59,13 @@ namespace Assets.Code.Stronghold2.ModelRendering
       if (RenderedVegetation != null)
       {
         if (Application.isPlaying)
+        {
           Destroy(RenderedVegetation);
+        }
         else
+        {
           DestroyImmediate(RenderedVegetation);
+        }
       }
 
       RenderedVegetation = replacement;
@@ -63,7 +75,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
     private void OnVegetationLoaded(S2MVegetationData vegetation)
     {
       if (renderWhenLoaded)
+      {
         Render(vegetation);
+      }
     }
   }
 }

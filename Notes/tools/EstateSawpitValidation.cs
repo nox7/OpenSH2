@@ -17,7 +17,9 @@ public static class EstateSawpitValidation
   static void Check(bool b, string message)
   {
     if (!b)
+    {
       throw new Exception(message);
+    }
   }
 
   static void Set(
@@ -43,7 +45,9 @@ public static class EstateSawpitValidation
     public void Show()
     {
       if (Fail)
+      {
         throw new Exception("controlled failure");
+      }
     }
 
     public void Dispose() => Disposed = true;
@@ -90,16 +94,22 @@ public static class EstateSawpitValidation
       Set(Map, "EstateMarkers", new[] { marker });
       var list = new List<BuildingPlacement> { Building(1, "StockPile", 20, 20, 7, 5) };
       if (housing)
+      {
         list.Add(Building(2, "Hovel", 40, 40, 2, 3));
+      }
 
       Set(Map, "BuildingPlacements", list.AsReadOnly());
       World.Add(new AiTerritory(2, kind, AiController.Autonomous, new AiFaction("test", 1), code, policy));
       foreach (var b in list)
+      {
         World.UpsertBuilding(new AiBuilding(b.Id, 2, b.Type));
+      }
 
       Inventory.Register(1, 2, StorageKind.Stockpile);
       if (wood > 0)
+      {
         Inventory.TryDeposit(1, 2, Goods.Wood, wood);
+      }
 
       var people = Enumerable.Range(0, 8).Select(i => new Peasant(-i - 1, 2, false, new MapPoint(6, 6), new MapPoint(6, 6), new MapPoint(6, 6), 0, 0, 2, true)).ToArray();
       Recruits = new PeasantRecruitment(people, Nav, new PopulationSettings(), 1);
@@ -110,6 +120,7 @@ public static class EstateSawpitValidation
       var foliage = new FoliageResources(new[] { new FoliageResource(999, new MapPoint(32, 32), .05f) }, Nav, new WoodcuttingSettings());
       Build = new S2MEstateSawpitConstruction(Map, World, Inventory, Install, Nav, Labor, settings: new EstateSawpitSettings { SearchRadius = 12, RetrySeconds = 1 }, foliage: foliage);
       Build.PrepareLabor = p => new Prepared(p.Id, 2);
+
       Clock = new AiScheduler(World, new AiInventoryView(Inventory), planner: Build);
     }
 
@@ -156,6 +167,7 @@ public static class EstateSawpitValidation
     {
       Check(EstateHousingValidation.Main() == 0, "Housing/granary regression");
       for (int code = 0; code < 20; code++)
+      {
         using (var f = new Fixture(code))
         {
           int target = code == 9 ? 2 : code == 12 || code == 16 ? 3 : 1;
@@ -168,6 +180,7 @@ public static class EstateSawpitValidation
           f.Tick();
           Check(f.Build.CompletedCount == target, "Duplicate baseline sawpit");
         }
+      }
 
       using (var f = new Fixture(16, residents: 1))
       {
@@ -224,11 +237,13 @@ public static class EstateSawpitValidation
         Check(f.Build.CompletedCount == 0, "Production preceded initial housing");
       }
       foreach (var policy in new[] { AiConstructionPolicy.Unknown, AiConstructionPolicy.UseMapBuildings })
+      {
         using (var f = new Fixture(policy: policy))
         {
           f.Tick();
           Check(f.Build.CompletedCount == 0, "Placement policy ignored");
         }
+      }
 
       using (var f = new Fixture(kind: AiTerritoryKind.Kingdom))
       {
@@ -238,6 +253,7 @@ public static class EstateSawpitValidation
       using (var f = new Fixture())
       {
         var held = new Prepared(0, 2);
+
         f.Build.PrepareLabor = p =>
         {
           held = new Prepared(p.Id, 2) { Fail = true };
@@ -250,12 +266,16 @@ public static class EstateSawpitValidation
       using (var f = new Fixture())
       {
         for (int i = 0; i < 100; i++)
+        {
           f.Clock.Advance(.1);
+        }
 
         Check(f.Build.PendingCount == 1, "Expected one pending intent");
         f.Recruits.Peasants[0].Worker.Remove();
         for (int i = 1; i < 8; i++)
+        {
           f.Recruits.Peasants[i].Worker.Remove();
+        }
 
         f.Build.CommitPending(f.Clock.Now);
         Check(f.Build.CompletedCount == 0, "Lost labor not revalidated at commit");

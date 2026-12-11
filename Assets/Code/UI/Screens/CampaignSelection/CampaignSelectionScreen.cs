@@ -48,6 +48,7 @@ namespace Assets.Code.UI.Screens.CampaignSelection
       this.back = back;
       this.profile = profile;
       this.launch = launch;
+
       progress = new CampaignProgress(profile);
       for (int chapter = 1; chapter <= 12; chapter++)
       {
@@ -73,7 +74,9 @@ namespace Assets.Code.UI.Screens.CampaignSelection
       next.tooltip = launch == null ? "Campaign mission loading is not implemented yet." : "Play selected chapter";
       font = Font.CreateDynamicFontFromOSFont(new[] { "Georgia", "Times New Roman" }, 18);
       if (font != null)
+      {
         root.style.unityFontDefinition = FontDefinition.FromFont(font);
+      }
     }
 
     private void BindNavigation(
@@ -93,7 +96,9 @@ namespace Assets.Code.UI.Screens.CampaignSelection
     {
       var texture = assets.Load(path);
       if (texture != null)
+      {
         element.style.backgroundImage = new StyleBackground(texture);
+      }
     }
 
     private void RefreshProgress()
@@ -104,7 +109,9 @@ namespace Assets.Code.UI.Screens.CampaignSelection
         bool visible = progress.IsVisible(chapter);
         button.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
         if (!visible)
+        {
           continue;
+        }
 
         string faction = chapter <= 6 ? "red" : chapter <= 9 ? "good" : "bad";
         string state = chapter == progress.LastAttempted || !progress.IsCompleted(chapter) ? "current" : "complete";
@@ -115,13 +122,17 @@ namespace Assets.Code.UI.Screens.CampaignSelection
     private void Select(int chapter)
     {
       if (!progress.IsVisible(chapter))
+      {
         return;
+      }
 
       selected = chapter;
       SetArt(root.Q("campaign-background"), Art + "campaign_chapter" + chapter + ".jpg");
       RefreshTitle();
       for (int i = 1; i <= 12; i++)
+      {
         root.Q<Button>("campaign-chapter-" + i).EnableInClassList("selected", i == chapter);
+      }
     }
 
     private void OnNextEnter(PointerEnterEvent evt)
@@ -144,7 +155,9 @@ namespace Assets.Code.UI.Screens.CampaignSelection
     private void Continue()
     {
       if (launch == null)
+      {
         return;
+      }
 
       profile.RecordWarChapterAttempt(selected);
       launch(selected);
@@ -155,7 +168,9 @@ namespace Assets.Code.UI.Screens.CampaignSelection
       nextHovered = false;
       RefreshProgress();
       if (!progress.IsVisible(selected))
+      {
         selected = 1;
+      }
 
       Select(selected);
       root.style.display = DisplayStyle.Flex;
@@ -176,12 +191,16 @@ namespace Assets.Code.UI.Screens.CampaignSelection
     {
       Hide();
       foreach (var remove in unbind)
+      {
         remove();
+      }
 
       unbind.Clear();
       assets.Dispose();
       if (font != null)
+      {
         UnityEngine.Object.Destroy(font);
+      }
     }
   }
 }

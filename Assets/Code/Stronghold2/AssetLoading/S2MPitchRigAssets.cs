@@ -18,6 +18,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
         (Carry, "CARRY PITCH FUL"),
         (CarryIdle, "STAND PITCH")
       })
+      {
         yield return new S2MActorOverride
         {
           ObjectType = clip.Item1,
@@ -26,6 +27,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
           AnimationAction = clip.Item2,
           LocalEulerAngles = clip.Item1 == Pump ? Vector3.zero : new Vector3(0, 180, 0)
         };
+      }
 
       yield return new S2MActorOverride
       {

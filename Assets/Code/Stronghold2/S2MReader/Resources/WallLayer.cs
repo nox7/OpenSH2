@@ -12,7 +12,9 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
     public WallCell GetCell(int x, int z)
     {
       if (x < 0 || x >= Width || z < 0 || z >= Height)
+      {
         throw new ArgumentOutOfRangeException();
+      }
 
       return Cells[z * Width + x];
     }

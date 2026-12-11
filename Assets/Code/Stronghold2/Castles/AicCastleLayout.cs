@@ -61,7 +61,9 @@ namespace Assets.Code.Stronghold2.Castles
       )
     {
       if (width < 1 || depth < 1 || item.RotationCode > 3)
+      {
         throw new ArgumentException("Unsupported blueprint footprint or rotation.");
+      }
 
       int w = item.RotationCode % 2 == 0 ? width : depth, d = item.RotationCode % 2 == 0 ? depth : width;
       var a = Rotate(item.LocalX, item.LocalZ, RotationQuarterTurns);

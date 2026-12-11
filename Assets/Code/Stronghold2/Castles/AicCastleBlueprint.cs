@@ -87,8 +87,12 @@ namespace Assets.Code.Stronghold2.Castles
       TrailingBytes = Array.AsReadOnly(trailing);
       var keeps = new List<AicBuildItem>();
       foreach (var item in items)
+      {
         if (item.KeepKind.HasValue)
+        {
           keeps.Add(item);
+        }
+      }
 
       Keeps = keeps.AsReadOnly();
       var index = new Dictionary<byte, List<int>>();
@@ -96,19 +100,25 @@ namespace Assets.Code.Stronghold2.Castles
       {
         byte kind = items[i].Kind;
         if (!index.TryGetValue(kind, out var list))
+        {
           index.Add(kind, list = new List<int>());
+        }
 
         list.Add(i);
       }
 
       foreach (var pair in index)
+      {
         kindIndices.Add(pair.Key, pair.Value.AsReadOnly());
+      }
     }
 
     public AicPoint GetListPoint(int list, int point)
     {
       if ((uint)list >= PointListCount || (uint)point >= PointsPerList)
+      {
         throw new ArgumentOutOfRangeException();
+      }
 
       return ListPoints[list * PointsPerList + point];
     }
@@ -116,7 +126,9 @@ namespace Assets.Code.Stronghold2.Castles
     public AicPoint GetGroupPoint(int group, int point)
     {
       if ((uint)group >= PointGroupCount || (uint)point >= PointsPerGroup)
+      {
         throw new ArgumentOutOfRangeException();
+      }
 
       return GroupPoints[group * PointsPerGroup + point];
     }

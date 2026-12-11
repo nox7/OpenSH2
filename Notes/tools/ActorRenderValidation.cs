@@ -82,7 +82,9 @@ public static class ActorRenderValidation
         Check(batch.Motion.Matrices.Length == batch.Motion.Bones * batch.Motion.Frames * 16, "Pose dimensions");
         int stride = batch.Motion.Bones * 16;
         if (!batch.Asset.HoldPose)
+        {
           Check(batch.Motion.Matrices.Take(stride).Where((v, i) => Math.Abs(v - batch.Motion.Matrices[stride * (batch.Motion.Frames / 2) + i]) > .0001).Any(), "Static animation export");
+        }
       }
       // Draw mounted and dismounted knights at their shared authored origins.
       var cameraObject = new GameObject("Actor validation camera");
@@ -95,28 +97,36 @@ public static class ActorRenderValidation
       light.type = LightType.Directional;
       light.shadows = LightShadows.Soft;
       light.transform.rotation = Quaternion.Euler(45, -25, 0);
+
       RenderSettings.ambientMode = AmbientMode.Flat;
       RenderSettings.ambientLight = Color.gray;
       foreach (var a in map.Actors)
+      {
         renderer.SetTransform(a.Id, new Vector3(10000, 0, 10000), Quaternion.identity, Vector3.one);
+      }
 
       renderer.SetTransform(mountedKnight.Id, new Vector3(-1.5f, 0, 0), Quaternion.Euler(0, 180, 0), Vector3.one);
       renderer.SetTransform(footKnight.Id, new Vector3(1.5f, 0, 0), Quaternion.Euler(0, 180, 0), Vector3.one);
       renderer.SetPlayback(mountedKnight.Id, 0);
       renderer.SetPlayback(footKnight.Id, 0);
       var target = new RenderTexture(640, 640, 24);
+
       camera.targetTexture = target;
       typeof(S2MActorRenderer).GetMethod("LateUpdate", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(renderer, null);
       camera.Render();
       RenderTexture.active = target;
+
       var image = new Texture2D(640, 640, TextureFormat.RGB24, false);
       image.ReadPixels(new Rect(0, 0, 640, 640), 0, 0);
       image.Apply();
       File.WriteAllBytes(Output + "/knights.png", image.EncodeToPNG());
       RenderTexture.active = null;
+
       camera.targetTexture = null;
       foreach (var error in ShaderUtil.GetShaderMessages(shader))
+      {
         Check(error.severity != UnityEditor.Rendering.ShaderCompilerMessageSeverity.Error, error.message);
+      }
 
       File.WriteAllText(Output + "/pass.txt", $"PASS: {data.PlacedCount} actors in {renderer.DrawBatchCount} spatial batches; {renderer.GetComponentsInChildren<Transform>(true).Length} transforms; native pose sampling, skin weights, shader, playback, map coverage; 54 mounted / 6 foot knights.");
       var generatedMesh = renderer.GetComponentInChildren<MeshFilter>(true).sharedMesh;
@@ -154,13 +164,17 @@ public static class ActorRenderValidation
       var tick = (Action)Delegate.CreateDelegate(typeof(Action), crowd, typeof(S2MActorRenderer).GetMethod("LateUpdate", BindingFlags.NonPublic | BindingFlags.Instance));
       // Exercise deferred playback uploads for many changes in the same population batch.
       for (int i = 0; i < 5000; i++)
+      {
         Check(crowd.SetPlayback(i + 1000000, i % 7), "Crowd playback update failed");
+      }
 
       tick();
       long before = GC.GetAllocatedBytesForCurrentThread();
       timer.Restart();
       for (int frame = 0; frame < 10; frame++)
+      {
         tick();
+      }
 
       double milliseconds = timer.Elapsed.TotalMilliseconds / 10;
       long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
@@ -168,7 +182,9 @@ public static class ActorRenderValidation
       File.AppendAllText(Output + "/pass.txt", $"\nCrowd PASS: 5,000 actors, {crowd.DrawBatchCount} batches, {crowd.GetComponentsInChildren<Transform>(true).Length} transforms, CPU submission {milliseconds:F3}ms/frame, {allocated} managed bytes over 10 frames (editor; not a GPU benchmark).");
       UnityEngine.Object.DestroyImmediate(crowd.gameObject);
       if (File.Exists(Output + "/failure.txt"))
+      {
         File.Delete(Output + "/failure.txt");
+      }
 
       EditorApplication.Exit(0);
     }
@@ -189,6 +205,8 @@ public static class ActorRenderValidation
   static void Check(bool value, string message)
   {
     if (!value)
+    {
       throw new Exception(message);
+    }
   }
 }

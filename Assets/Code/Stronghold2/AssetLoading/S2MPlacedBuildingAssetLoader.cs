@@ -47,18 +47,26 @@ namespace Assets.Code.Stronghold2.AssetLoading
       var payloads = new Dictionary<int, byte[]>();
       var placementsById = new Dictionary<int, BuildingPlacement>();
       foreach (BuildingPlacement placement in map.BuildingPlacements)
+      {
         placementsById[placement.Id] = placement;
+      }
 
       foreach (S2Object obj in map.S2GameObjects)
+      {
         if (obj is RawS2Object raw)
+        {
           payloads[obj.Id] = raw.Payload;
+        }
+      }
 
       var groups = new Dictionary<string, List<BuildingPlacement>>(StringComparer.OrdinalIgnoreCase);
       foreach (BuildingPlacement placement in map.BuildingPlacements)
       {
         if (placement.Type == "Keep1" || placement.Type == "Keep2"
           || placement.Type == "Keep3" || placement.Type == "Keep4")
+        {
           continue;
+        }
 
         payloads.TryGetValue(placement.Id, out byte[] payload);
 
@@ -69,7 +77,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
         }
 
         if (!groups.TryGetValue(path, out List<BuildingPlacement> group))
+        {
           groups.Add(path, group = new List<BuildingPlacement>());
+        }
 
         group.Add(placement);
       }
@@ -99,30 +109,44 @@ namespace Assets.Code.Stronghold2.AssetLoading
               && placementsById.TryGetValue(placement.LinkedBuildingId.Value, out BuildingPlacement kitchen)
               && kitchen.Type == "Kitchen" && kitchen.LinkedBuildingId == placement.Id;
             if ((mapWidth >= w && mapHeight >= h) || linkedPantry)
+            {
               placements.Add(placement);
+            }
             else if (placement.Type == "ServantsQuarters")
+            {
               issues.Add(Issue(placement, "ServantsQuarters has no verified kitchen association; its 1x1 marker does not define a standalone pantry placement."));
+            }
             else
+            {
               issues.Add(Issue(placement, $"Descriptor footprint {w}x{h} differs from map footprint {placement.FootprintWidth}x{placement.FootprintHeight}: {group.Key}."));
+            }
           }
 
           if (placements.Count == 0)
+          {
             continue;
+          }
 
           plans.Add(new Plan { Descriptor = descriptor, Placements = placements });
           paths.Add(descriptor.ClosedModel);
           if (descriptor.OpenModel != null)
+          {
             paths.Add(descriptor.OpenModel);
+          }
 
           if (descriptor.CollisionModel != null)
+          {
             paths.Add(descriptor.CollisionModel);
+          }
 
           paths.AddRange(PartPaths(placements[0].Type));
         }
         catch (Exception exception) when (IsAssetError(exception))
         {
           foreach (BuildingPlacement placement in group.Value)
+          {
             issues.Add(Issue(placement, $"{group.Key}: {exception.Message}"));
+          }
         }
       }
 
@@ -142,12 +166,15 @@ namespace Assets.Code.Stronghold2.AssetLoading
           };
           batch.Open = LoadOptional(descriptor.OpenModel, placements);
           batch.Collision = LoadOptional(descriptor.CollisionModel, placements);
+
           var parts = new List<Granny2ModelData>();
           foreach (string part in PartPaths(placements[0].Type))
           {
             Granny2ModelData model = LoadOptional(part, placements);
             if (model != null)
+            {
               parts.Add(model);
+            }
           }
 
           batch.StaticParts = parts;
@@ -156,14 +183,20 @@ namespace Assets.Code.Stronghold2.AssetLoading
         catch (Exception exception) when (IsAssetError(exception))
         {
           foreach (BuildingPlacement placement in placements)
+          {
             issues.Add(Issue(placement, $"{descriptor.RelativePath}: {exception.Message}"));
+          }
         }
       }
 
       var requests = new List<Granny2AnimationRequest>();
       foreach (var batch in batches)
+      {
         foreach (var loop in S2MBuildingAnimationCatalog.GetLoops(batch.Placements[0].Type, animationSettings))
+        {
           requests.Add(loop.Request);
+        }
+      }
 
       var animations = Granny2AnimationAssetLoader.LoadOrConvertMany(gameInstallPath, requests, animationSettings.SamplesPerSecond,
               converterPath, cacheDirectory == null ? null : Path.Combine(cacheDirectory, "Animations"));
@@ -192,10 +225,14 @@ namespace Assets.Code.Stronghold2.AssetLoading
       {
         var parts = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (string part in S2MBuildingAssetCatalog.GetStaticParts(type))
+        {
           parts.Add("meshes/buildings/" + part);
+        }
 
         foreach (var loop in S2MBuildingAnimationCatalog.GetLoops(type, animationSettings))
+        {
           parts.Add(loop.Request.ModelPath);
+        }
 
         return parts;
       }
@@ -204,10 +241,14 @@ namespace Assets.Code.Stronghold2.AssetLoading
       {
         Granny2AssetLoadResult result = models[path];
         if (result.Error != null)
+        {
           throw result.Error;
+        }
 
         if (result.Model.Meshes.Count == 0)
+        {
           throw new InvalidDataException($"No geometry in {path}.");
+        }
 
         return result.Model;
       }
@@ -215,7 +256,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
       Granny2ModelData LoadOptional(string path, List<BuildingPlacement> placements)
       {
         if (path == null)
+        {
           return null;
+        }
 
         try
         {
@@ -224,7 +267,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
         catch (Exception exception) when (IsAssetError(exception))
         {
           foreach (BuildingPlacement placement in placements)
+          {
             issues.Add(Issue(placement, $"Optional asset {path}: {exception.Message}"));
+          }
 
           return null;
         }

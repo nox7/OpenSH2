@@ -22,20 +22,28 @@ namespace Assets.Code.Stronghold2.ModelRendering
       )
     {
       if (bridges == null)
+      {
         throw new ArgumentNullException(nameof(bridges));
+      }
 
       terrainSettings ??= new S2MTerrainSettings();
       var root = new GameObject("S2M Bridges");
       if (parent != null)
+      {
         root.transform.SetParent(parent, false);
+      }
 
       if (bridges.Spans.Count == 0)
+      {
         return root;
+      }
 
       var ends = new List<Granny2ModelInstance>();
       var middles = new List<Granny2ModelInstance>();
       foreach (BridgeSpan span in bridges.Spans)
+      {
         AddSpanInstances(span, bridges.Map.HeightLayer, terrainSettings, ends, middles);
+      }
 
       var modelSettings = new Granny2ModelRenderSettings
       {
@@ -44,7 +52,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
       };
       Granny2ModelRenderer.RenderInstances(bridges.EndModel, ends, root.transform, modelSettings, "Bridge Ends");
       if (middles.Count > 0)
+      {
         Granny2ModelRenderer.RenderInstances(bridges.MiddleModel, middles, root.transform, modelSettings, "Bridge Middles");
+      }
 
       // Reflect the complete assembly about the same playable bounds as terrain.
       root.transform.localPosition = new Vector3(
@@ -55,7 +65,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
       if (terrainSettings.GenerateMeshColliders)
       {
         foreach (MeshFilter filter in root.GetComponentsInChildren<MeshFilter>())
+        {
           filter.gameObject.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
+        }
       }
 
       return root;
@@ -85,7 +97,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
       string name = $"Bridge {span.StartX},{span.StartZ}";
       ends.Add(Instance(0f, 0f, 0f, "start"));
       for (int along = 2; along < span.Length - 2; along += 2)
+      {
         middles.Add(Instance(0f, along - 2f, 0f, $"middle {along}"));
+      }
 
       ends.Add(Instance(2f, span.Length, 180f, "end"));
 

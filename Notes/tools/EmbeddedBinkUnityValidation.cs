@@ -28,10 +28,13 @@ public static class EmbeddedBinkUnityValidation
   static EmbeddedBinkUnityValidation()
   {
     if (!SessionState.GetBool(Session, false))
+    {
       return;
+    }
 
     started = EditorApplication.timeSinceStartup;
     EditorApplication.update += Tick;
+
     Application.logMessageReceived += Log;
   }
 
@@ -54,7 +57,9 @@ public static class EmbeddedBinkUnityValidation
   static void Check(bool ok, string message)
   {
     if (!ok)
+    {
       throw new Exception(message);
+    }
   }
 
   static void Log(
@@ -64,7 +69,9 @@ public static class EmbeddedBinkUnityValidation
     )
   {
     if (message.StartsWith("Embedded Bink playback failed:") || (!stack.Contains("UnityEditor.Search.") && (type == LogType.Error || type == LogType.Exception || type == LogType.Assert)))
+    {
       Finish(false, message + "\n" + stack);
+    }
   }
 
   static void Finish(bool success, string message)
@@ -89,6 +96,7 @@ public static class EmbeddedBinkUnityValidation
   {
     var previous = RenderTexture.active;
     RenderTexture.active = target;
+
     var result = new Texture2D(target.width, target.height, TextureFormat.RGBA32, false);
     result.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
     result.Apply();
@@ -100,7 +108,9 @@ public static class EmbeddedBinkUnityValidation
   static void Tick()
   {
     if (!EditorApplication.isPlaying)
+    {
       return;
+    }
 
     if (EditorApplication.timeSinceStartup - started > 120)
     {
@@ -125,13 +135,19 @@ public static class EmbeddedBinkUnityValidation
         var frontend = UnityEngine.Object.FindAnyObjectByType<Assets.Code.UI.Frontend.FrontendController>();
         var player = Field(frontend, "introVideo");
         if (player == null || root.Q<Image>("intro-video").image == null)
+        {
           return;
+        }
 
         if (stage == 1 && player == firstIntro)
+        {
           return;
+        }
 
         if (stage == 0)
+        {
           firstIntro = player;
+        }
 
         Skip(root.Q("intro-screen"));
         stage++;
@@ -157,10 +173,14 @@ public static class EmbeddedBinkUnityValidation
       else if (stage == 3)
       {
         foreach (var surface in new[] { background, idle })
+        {
           Check(surface.GetType().GetProperty("Error").GetValue(surface) == null, "Native playback error.");
+        }
 
         if (Loops(background) < 2 || Loops(idle) < 2)
+        {
           return;
+        }
 
         Check(UnityEngine.Object.FindObjectsByType<VideoPlayer>(FindObjectsSortMode.None).Length == 0, "Menu created Unity VideoPlayers.");
         Check(UnityEngine.Object.FindAnyObjectByType<Main>().Labor == null, "Test map started.");
@@ -170,12 +190,16 @@ public static class EmbeddedBinkUnityValidation
         var currentRender = rendered.GetPixels32();
         int changed = 0;
         for (int y = 100; y < 600; y++)
+        {
           for (int x = 600; x < 1050; x++)
           {
             int index = y * target.width + x;
             if (!currentRender[index].Equals(initialRender[index]))
+            {
               changed++;
+            }
           }
+        }
 
         Check(changed > 500, "GPU video remained static despite frame uploads.");
         File.WriteAllText(Output + "/motion.txt", $"GPU background pixels changed: {changed}");
@@ -198,20 +222,31 @@ public static class EmbeddedBinkUnityValidation
         int transparent = 0, opaque = 0;
         // Samples away from texel edges avoid scaling ambiguity. Validate real GPU compositing.
         for (int y = 2; y < curtain.height - 2; y += 4)
+        {
           for (int x = 2; x < curtain.width - 2; x += 4)
           {
             byte a = pixels[y * curtain.width + x].a;
             if (a != 0 && a != 255)
+            {
               continue;
+            }
 
             bool solid = true;
             for (int dy = -1; dy <= 1; dy++)
+            {
               for (int dx = -1; dx <= 1; dx++)
+              {
                 if (pixels[(y + dy) * curtain.width + x + dx].a != a)
+                {
                   solid = false;
+                }
+              }
+            }
 
             if (!solid)
+            {
               continue;
+            }
 
             int sx = Mathf.FloorToInt(bounds.x + (x + .5f) * bounds.width / curtain.width);
             int sy = target.height - 1 - Mathf.FloorToInt(bounds.yMax - (y + .5f) * bounds.height / curtain.height);
@@ -229,6 +264,7 @@ public static class EmbeddedBinkUnityValidation
               opaque++;
             }
           }
+        }
 
         Check(transparent > 100 && opaque > 100, "Insufficient GPU alpha samples.");
         File.WriteAllText(Output + "/alpha.txt", $"GPU samples: {transparent} transparent, {opaque} opaque; partial alpha retained in texture.");

@@ -26,7 +26,9 @@ public static class StartupPlacementRulesValidation
   static void Check(bool v, string why)
   {
     if (!v)
+    {
       throw new Exception(why);
+    }
   }
 
   public static void Run()

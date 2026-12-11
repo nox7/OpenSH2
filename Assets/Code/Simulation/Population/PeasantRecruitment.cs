@@ -67,7 +67,9 @@ namespace Assets.Code.Simulation.Population
       )
     {
       if (State != PeasantState.Unspawned)
+      {
         throw new InvalidOperationException("Only unborn recruits can change their source.");
+      }
 
       SourceBuildingId = source;
       Spawn = spawn;
@@ -113,7 +115,9 @@ namespace Assets.Code.Simulation.Population
     public void SetSpawnLimit(int count)
     {
       if (count < 0 || count > Peasants.Count)
+      {
         throw new ArgumentOutOfRangeException(nameof(count));
+      }
 
       SpawnLimit = count;
     }
@@ -132,7 +136,9 @@ namespace Assets.Code.Simulation.Population
     {
       settings.Validate();
       if (!(standDuration > 0) || float.IsInfinity(standDuration))
+      {
         throw new ArgumentOutOfRangeException(nameof(standDuration));
+      }
 
       Peasants = peasants;
       this.navigation = navigation;
@@ -145,18 +151,24 @@ namespace Assets.Code.Simulation.Population
     public void Advance(float seconds)
     {
       if (!(seconds >= 0) || float.IsInfinity(seconds))
+      {
         throw new ArgumentOutOfRangeException(nameof(seconds));
+      }
       // Process spawn boundaries in order: a large frame must not age a just-born peasant by the whole frame.
       float remaining = seconds;
       while (remaining > 0)
       {
         float step = SpawnedCount < SpawnLimit ? Math.Min(remaining, (float)timeUntilSpawn) : remaining;
         for (int i = 0; i < SpawnedCount; i++)
+        {
           Tick(Peasants[i], step);
+        }
 
         remaining -= step;
         if (SpawnedCount >= SpawnLimit)
+        {
           break;
+        }
 
         timeUntilSpawn -= step;
 
@@ -165,7 +177,9 @@ namespace Assets.Code.Simulation.Population
           var p = Peasants[SpawnedCount++];
           Change(p, p.FromHovel ? PeasantState.HovelSeated : PeasantState.WaitingForPath);
           if (!p.FromHovel)
+          {
             Plan(p);
+          }
 
           timeUntilSpawn = settings.SpawnIntervalSeconds;
         }
@@ -184,7 +198,9 @@ namespace Assets.Code.Simulation.Population
       if (p.PathRequest != null)
       {
         if (p.PathRequest.Status == PathRequestStatus.Pending)
+        {
           return;
+        }
 
         Plan(p);
       }
@@ -205,12 +221,18 @@ namespace Assets.Code.Simulation.Population
           p.StateTime += step;
           remaining -= step;
           if (p.StateTime < duration)
+          {
             break;
+          }
 
           if (p.State == PeasantState.HovelSeated)
+          {
             Change(p, PeasantState.StandingUp);
+          }
           else if (p.State == PeasantState.StandingUp)
+          {
             Change(p, PeasantState.LeavingHovel);
+          }
           else
           {
             p.StateTime = 0;
@@ -221,9 +243,13 @@ namespace Assets.Code.Simulation.Population
         {
           Move(p, p.Exit, ref remaining);
           if (MapPoint.Distance(p.Position, p.Exit) < .0001f)
+          {
             Plan(p);
+          }
           else
+          {
             break;
+          }
         }
         else if (p.State == PeasantState.Running)
         {
@@ -249,7 +275,9 @@ namespace Assets.Code.Simulation.Population
             Change(p, PeasantState.Seated);
           }
           else
+          {
             break;
+          }
         }
         else
         {
@@ -283,7 +311,9 @@ namespace Assets.Code.Simulation.Population
           Change(p, PeasantState.Running);
         }
         else
+        {
           Change(p, PeasantState.WaitingForPath);
+        }
 
         return;
       }
@@ -294,7 +324,9 @@ namespace Assets.Code.Simulation.Population
         Change(p, PeasantState.Running);
       }
       else
+      {
         Change(p, PeasantState.WaitingForPath);
+      }
     }
 
     private void Move(

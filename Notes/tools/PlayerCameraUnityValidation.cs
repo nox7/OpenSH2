@@ -37,10 +37,13 @@ public static class PlayerCameraUnityValidation
   static PlayerCameraUnityValidation()
   {
     if (!SessionState.GetBool(Session, false))
+    {
       return;
+    }
 
     started = EditorApplication.timeSinceStartup;
     EditorApplication.update += Tick;
+
     Application.logMessageReceived += Log;
   }
 
@@ -60,7 +63,9 @@ public static class PlayerCameraUnityValidation
   static void Check(bool ok, string text)
   {
     if (!ok)
+    {
       throw new Exception(text);
+    }
   }
 
   static object Field(object o, string name) => o.GetType().GetField(name, Private).GetValue(o);
@@ -79,7 +84,9 @@ public static class PlayerCameraUnityValidation
     )
   {
     if (text.StartsWith("Embedded Bink playback failed:") || text.StartsWith("Unable to load UI artwork") || (!stack.Contains("UnityEditor.Search.") && (type == LogType.Error || type == LogType.Exception || type == LogType.Assert)))
+    {
       Finish(false, text + "\n" + stack);
+    }
   }
 
   static void Submit(Button button)
@@ -109,6 +116,7 @@ public static class PlayerCameraUnityValidation
   {
     var previous = RenderTexture.active;
     RenderTexture.active = target;
+
     var image = new Texture2D(target.width, target.height, TextureFormat.RGBA32, false);
     image.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
     image.Apply();
@@ -121,8 +129,12 @@ public static class PlayerCameraUnityValidation
   {
     var screens = (System.Collections.IDictionary)Field(Field(controller, "screenRouter"), "screens");
     foreach (var page in screens.Values)
+    {
       if (page.GetType().Name == "CampaignSelectionScreen")
+      {
         return page;
+      }
+    }
 
     throw new Exception("Missing campaign page");
   }
@@ -131,7 +143,9 @@ public static class PlayerCameraUnityValidation
   {
     var path = Output + "/profile-" + Guid.NewGuid().ToString("N") + ".json";
     var store = new Assets.Code.UserData.UserProfileStore(path);
+
     Assets.Code.UserData.CampaignProgress.CompleteAllForLocalTesting = false;
+
     var progress = new Assets.Code.UserData.CampaignProgress(store);
     Check(progress.IsVisible(1) && !progress.IsVisible(2), "Fresh profile visibility");
     store.Profile.playerName = "Test Lord";
@@ -296,7 +310,9 @@ public static class PlayerCameraUnityValidation
     c.Initialize(settings, world.transform, new Bounds(Vector3.zero, new Vector3(200, 150, 200)), Vector3.zero, 1);
     start = c.transform.position;
     for (int step = 0; step < 20; step++)
+    {
       c.ApplyInput(Vector2.up, 0, .1f);
+    }
 
     float smallFrames = Vector3.Distance(start, c.transform.position);
     c.Initialize(settings, world.transform, new Bounds(Vector3.zero, new Vector3(200, 150, 200)), Vector3.zero, 1);
@@ -313,6 +329,7 @@ public static class PlayerCameraUnityValidation
     Physics.SyncTransforms();
     settings.Yaw = 0;
     settings.Pitch = 50;
+
     session = new Assets.Code.Player.LocalPlayerSession(world.transform, new Bounds(Vector3.zero, new Vector3(400, 300, 400)), Vector3.zero, 2, settings);
     Check(Mathf.Abs(session.Controls.SurfaceDistance - 80) < .01, "Camera initial distance ignored map scale");
     session.Controls.ApplyInput(Vector2.zero, -1000, 0);
@@ -328,7 +345,9 @@ public static class PlayerCameraUnityValidation
   static void Tick()
   {
     if (!EditorApplication.isPlaying)
+    {
       return;
+    }
 
     if (EditorApplication.timeSinceStartup - started > 600)
     {
@@ -346,17 +365,25 @@ public static class PlayerCameraUnityValidation
       if (stage == 0 || stage == 1)
       {
         if (controller == null || root == null)
+        {
           return;
+        }
 
         var intro = Field(controller, "introVideo");
         if (intro == null || root.Q<Image>("intro-video").image == null)
+        {
           return;
+        }
 
         if (stage == 1 && intro == firstIntro)
+        {
           return;
+        }
 
         if (stage == 0)
+        {
           firstIntro = intro;
+        }
 
         using var evt = PointerDownEvent.GetPooled(new Event
         {
@@ -415,7 +442,9 @@ public static class PlayerCameraUnityValidation
         if (main.LoadedMapPath == null)
         {
           if (controller != null && !(bool)Field(controller, "mapLoading"))
+          {
             throw new Exception(root.Q<Label>("campaign-title").text);
+          }
 
           return;
         }

@@ -31,7 +31,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
     internal void Validate()
     {
       if (SamplesPerSecond < 1 || SamplesPerSecond > 60 || !(PlaybackSpeed >= 0) || float.IsInfinity(PlaybackSpeed))
+      {
         throw new ArgumentOutOfRangeException(nameof(S2MBuildingAnimationSettings));
+      }
     }
   }
 
@@ -49,15 +51,27 @@ namespace Assets.Code.Stronghold2.AssetLoading
       }
 
       if (settings?.Overrides != null)
+      {
         foreach (var loop in settings.Overrides)
+        {
           if (loop != null && string.Equals(loop.ObjectType, type, StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(loop.ModelPath))
+          {
             loops[loop.ModelPath.Replace('\\', '/')] = loop;
+          }
+        }
+      }
 
       var result = new List<S2MBuildingAmbientLoop>();
       if (settings == null || settings.Enabled)
+      {
         foreach (var loop in loops.Values)
+        {
           if (loop.Enabled)
+          {
             result.Add(loop);
+          }
+        }
+      }
 
       return result;
 

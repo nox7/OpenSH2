@@ -100,12 +100,15 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
     public virtual IEnumerable<ActorPlacement> EquipmentPlacements(LaborJob job)
     {
       foreach (var equipment in Equipment(job))
+      {
         yield return equipment.Placement();
+      }
     }
 
     public virtual IEnumerable<ActorPlacement> WorkerPlacements(Peasant actor)
     {
       foreach (string type in new[] { TravelingActorType, WorkingActorType })
+      {
         yield return new ActorPlacement
         {
           Id = actor.Id,
@@ -116,6 +119,7 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
           RawZ = actor.Spawn.Z * 1024,
           AnimationLoops = true
         };
+      }
     }
 
     public virtual float WalkingAnimationRate(float walkSpeed) => walkSpeed;

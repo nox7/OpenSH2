@@ -19,7 +19,9 @@ public static class BlueprintKeepUnityValidation
   static void Check(bool value, string message)
   {
     if (!value)
+    {
       throw new Exception(message);
+    }
   }
 
   static void Set(
@@ -74,9 +76,13 @@ public static class BlueprintKeepUnityValidation
       using var library = new S2MCastleBlueprints(map, world, Install, warChapter: 6);
       S2MStartupBuildings.Apply(map, Install, new StartupBuildingSettings { BlueprintKeepSearchRadius = 0 }, library);
       if (blocked)
+      {
         Check(map.Keeps.Count == 0 && map.StartupPlacementIssues.Count > 0, "Blocked keep forced through a building");
+      }
       else
+      {
         Check(map.Keeps.Single().Size == KeepSize.Wooden && map.Keeps.Single().MapX == 17 && map.StartupPlacementIssues.Any(s => s.Contains("general keep site")), "Ordinary-site fallback changed the selected keep type");
+      }
     }
 
     {
@@ -124,7 +130,9 @@ public static class BlueprintKeepUnityValidation
         {
           int estate = S2MCampfireLayout.EstateAtBuilding(map, keep);
           if (!blueprints.Kingdoms.TryGetValue(estate, out var selection) || selection.Selected == null)
+          {
             continue;
+          }
 
           var item = selection.Selected.PrimaryKeep.Value;
           Check(keep.Size == (KeepSize)((int)item.KeepKind.Value - 20), "Wrong blueprint keep family " + chapter + ":" + estate);
@@ -142,7 +150,9 @@ public static class BlueprintKeepUnityValidation
         using var runtime = S2MAiRuntime.Create(map, new EstateInventory(), Install, preparedBlueprints: blueprints);
         Check(ReferenceEquals(runtime.CastleBlueprints, blueprints), "Startup reloaded the blueprint library");
         foreach (var pair in map.StartupCastleLayouts)
+        {
           Check(ReferenceEquals(runtime.CastleBlueprints.Layouts[pair.Key].Blueprint, runtime.CastleBlueprints.Kingdoms[pair.Key].Selected), "Anchor/selected design objects duplicated");
+        }
 
         if (chapter == 6)
         {
@@ -153,7 +163,9 @@ public static class BlueprintKeepUnityValidation
         }
 
         if (map.StartupPlacementIssues.Count > 0)
+        {
           report.Add("Chapter " + chapter + " startup notices: " + string.Join("; ", map.StartupPlacementIssues));
+        }
       }
 
       report.Add("PASS: all twelve native campaigns; correct selected keep family/transform, authored keep preservation, one shared library, idempotent startup, actual wooden assets for Olaf, no additional castle construction.");

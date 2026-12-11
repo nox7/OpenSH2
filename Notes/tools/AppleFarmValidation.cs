@@ -26,7 +26,9 @@ public static class AppleFarmValidation
   static void Check(bool value, string message)
   {
     if (!value)
+    {
       throw new Exception(message);
+    }
   }
 
   static void Set(
@@ -61,7 +63,9 @@ public static class AppleFarmValidation
   {
     var nav = new NavigationGrid(64, 64, 1, Enumerable.Repeat(true, 4096).ToArray(), new float[4096], 1);
     if (queued)
+    {
       nav.EnablePathRequests(new PathfindingSettings { WorkUnitsPerFrame = 8, MillisecondsPerFrame = 100 });
+    }
 
     return nav;
   }
@@ -132,11 +136,15 @@ public static class AppleFarmValidation
     }
 
     for (int i = 0; i < 4000 && job.Phase != AppleFarmerPhase.WaitingForGranary; i++)
+    {
       Tick(.05f);
+    }
 
     Check(job.Cargo == 5 && job.PickedTrees == 2, "Two trees did not yield five apples");
     for (int i = 0; i < 100; i++)
+    {
       Tick(.05f);
+    }
 
     Check(job.Cargo == 5 && job.DeliveredApples == 0 && inv.Amount(2, Goods.Apples) == 0, "Cargo lost or delivered to foreign estate/stockpile");
     inv.Register(11, 1, StorageKind.Granary);
@@ -157,7 +165,9 @@ public static class AppleFarmValidation
 
     Check(job.DeliveredApples == 5 && commits == 5 && inv.Amount(1, Goods.Apples) == 5, "Five real apples were not delivered");
     for (int i = 0; i < 200 && job.Target == null; i++)
+    {
       Tick(.025f);
+    }
 
     Check(job.Target?.FarmId == 2, "Farmer returned to home farm instead of nearest tree after delivery");
     var target = job.Target;
@@ -209,7 +219,9 @@ public static class AppleFarmValidation
     var job = Job(idleOrchard, 2, 100, home, out var worker);
     worker.Movement.Place(new MapPoint(10.5f, 5.5f), 0);
     for (int i = 0; i < 200; i++)
+    {
       worker.Advance(.1f, 1);
+    }
 
     Check(MapPoint.Distance(worker.Movement.Position, home) < .2f && job.PickedTrees == 0, "No-ripe farmer did not idle near farm centre");
     var clock = new SimulationClock { IsPaused = true };
@@ -284,7 +296,9 @@ public static class AppleFarmValidation
     view.ConfigureJob(job, data);
     Check(data.Batches.Where(b => b.Asset.Variant == S2MAppleFarmAssets.Pick || b.Asset.Variant == S2MAppleFarmAssets.Carry || b.Asset.Variant == S2MAppleFarmAssets.CarryIdle).All(b => b.Attachments.Any(a => a.model.SourcePath.Contains("goods_apple_basket"))), "Apple basket attachment missing");
     foreach (var batch in data.Batches)
+    {
       report.Add($"{batch.Asset.Variant}: {batch.Asset.AnimationPath}; duration={batch.Motion.Duration}; attachments={batch.Attachments.Count}");
+    }
 
     NativeFlow(map8, nav8, plan8, view, data);
     var vegetation = new S2MVegetationAssetLoader().Load(map8, Install, Converter, Output + "/Models");
@@ -293,18 +307,23 @@ public static class AppleFarmValidation
     var orchard = new AppleOrchards(nav8, settings);
     int id = 0;
     for (int stage = -1; stage <= 5; stage++)
+    {
       orchard.Add(Tree(++id, 1, 1, 100 + (stage + 1) * 3, 100, stage));
+    }
 
     var root = new GameObject("Apple stage validation");
     var stageView = root.AddComponent<S2MAppleOrchardView>();
     stageView.Initialize(orchard, vegetation, new S2MVegetationRenderSettings(), .5f, new S2MSceneryModelScales());
     int bark = 0, leaves = 0;
     foreach (var renderer in root.GetComponentsInChildren<MeshRenderer>(true))
+    {
       foreach (var material in renderer.sharedMaterials)
       {
         var texture = material.GetTexture("_BaseMap");
         if (texture == null)
+        {
           continue;
+        }
 
         if (texture.name.Equals("wood_walls", StringComparison.OrdinalIgnoreCase))
         {
@@ -317,6 +336,7 @@ public static class AppleFarmValidation
           Check(material.IsKeywordEnabled("_ALPHATEST_ON"), "Apple foliage lost its alpha cutout");
         }
       }
+    }
 
     Check(bark == 4 && leaves == 5, "Expected four opaque trunk groups and five cutout leaf groups");
     var placementsField = typeof(S2MAppleOrchardView).GetField("placements", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -358,16 +378,20 @@ public static class AppleFarmValidation
     var farmers = plan.Jobs.OfType<AppleFarmerJob>().ToArray();
     AppleFarmerJob selected = null;
     foreach (var farmer in farmers)
+    {
       if (inv.Estate(farmer.EstateId).Buildings.Any(b => b.Kind == StorageKind.Granary && geometry.AccessPoints(b.BuildingId).Any(p => nav.CanReach(farmer.Approach, p))))
       {
         selected = farmer;
         break;
       }
+    }
 
     bool synthetic = selected == null;
     selected ??= farmers[0];
     if (synthetic)
+    {
       inv.Register(-900, selected.EstateId, StorageKind.Granary);
+    }
 
     var locator = new StorageLocator(inv, nav, new NativeAccess(geometry, selected.Approach), StorageKind.Granary);
     selected.ConfigureStorage(inv, locator);
@@ -384,7 +408,9 @@ public static class AppleFarmValidation
       worker.Advance(.1f, 1);
       phases.Add(selected.Phase);
       foreach (var tree in plan.AppleOrchards.FarmTrees(selected.BuildingId))
+      {
         stages.Add(tree.Stage);
+      }
     }
 
     report.Add($"Chapter 8 live farm={selected.BuildingId}, estate={selected.EstateId}, delivered={selected.DeliveredApples}, remaining={selected.Cargo}, phase={selected.Phase}, granary={(synthetic ? "registered fixture at farm entrance" : "authored same-estate granary")}; phases={string.Join(",", phases)}; stages={string.Join(",", stages)}");
@@ -400,7 +426,9 @@ public static class AppleFarmValidation
     )
   {
     foreach (var t in root.GetComponentsInChildren<Transform>(true))
+    {
       t.gameObject.layer = 30;
+    }
 
     var camera = new GameObject().AddComponent<Camera>();
     camera.cullingMask = 1 << 30;
@@ -413,9 +441,13 @@ public static class AppleFarmValidation
     var sun = new GameObject().AddComponent<Light>();
     sun.type = LightType.Directional;
     sun.transform.rotation = Quaternion.Euler(50, -25, 0);
+
     RenderSettings.ambientLight = Color.gray;
+
     var rt = new RenderTexture(1400, 700, 24);
+
     camera.targetTexture = rt;
+
     var image = new Texture2D(1400, 700, TextureFormat.RGB24, false);
     view.Draw(camera);
     typeof(PitchRigValidation).GetMethod("Submit", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, new object[] { actors, camera });

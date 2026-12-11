@@ -16,7 +16,9 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
       )
     {
       if (x < 0 || z < 0 || x >= Width || z >= Height || layer < 0 || layer >= Layers.Length)
+      {
         throw new ArgumentOutOfRangeException();
+      }
 
       return Layers[layer][z * Width + x];
     }

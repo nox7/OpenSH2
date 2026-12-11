@@ -62,30 +62,42 @@ namespace Assets.Code.Stronghold2.MapLoading
       policy = settings ?? new EstateSawpitSettings();
       BuildingCompleted += p => world.SetPlannedLabor(p.RuntimeEstateId.Value, "SawPit", 0);
       if (policy.WoodEstateTargetOverride < 0 || policy.WoodEstateTargetOverride > 24)
+      {
         throw new ArgumentOutOfRangeException(nameof(settings));
+      }
     }
 
     public override void Dispose()
     {
       base.Dispose();
       foreach (var search in origins.Values)
+      {
         search.Query?.Dispose();
+      }
 
       origins.Clear();
       foreach (int estate in world.Territories.Keys)
+      {
         world.SetPlannedLabor(estate, "SawPit", 0);
+      }
     }
 
     protected override bool IsSearchOriginCurrent(int estate)
     {
       if (foliage == null)
+      {
         return true;
+      }
 
       if (!origins.TryGetValue(estate, out var search) || !Standing(search.Tree) || search.Stock == null)
+      {
         return false;
+      }
 
       if (StocksCurrent(estate, search))
+      {
         return true;
+      }
 
       search.Query?.Dispose();
       origins.Remove(estate);
@@ -96,12 +108,16 @@ namespace Assets.Code.Stronghold2.MapLoading
     {
       origin = default;
       if (foliage == null)
+      {
         return false;
+      }
 
       int estate = evaluation.Territory.Id;
       origins.TryGetValue(estate, out var search);
       if (search != null && search.Phase == 2 && evaluation.Now < search.RetryAt)
+      {
         return false;
+      }
 
       if (search == null || !StocksCurrent(estate, search) || search.Tree != null && !Standing(search.Tree) || search.Phase == 2)
       {
@@ -109,8 +125,12 @@ namespace Assets.Code.Stronghold2.MapLoading
         search = new OriginSearch { IndexedBuildings = map.BuildingPlacements };
         origins[estate] = search;
         foreach (var b in map.BuildingPlacements)
+        {
           if (b.Type == "StockPile" && S2MCampfireLayout.EstateAtBuilding(map, b) == estate)
+          {
             search.Stocks.Add(b);
+          }
+        }
 
         search.Stocks.Sort((a, b) => a.Id.CompareTo(b.Id));
       }
@@ -126,6 +146,7 @@ namespace Assets.Code.Stronghold2.MapLoading
         var stock = search.Stocks[search.Cursor];
         var f = Assets.Code.Stronghold2.AssetLoading.S2MBuildingFootprint.FromPlacement(stock);
         var center = new MapPoint((f.MinX + f.MaxXExclusive) * .5f, (f.MinZ + f.MaxZExclusive) * .5f);
+
         search.Query ??= foliage.FindNearestTree(center, search.Phase == 1);
         while (!search.Query.Complete && evaluation.Budget.TrySpend())
         {
@@ -134,7 +155,9 @@ namespace Assets.Code.Stronghold2.MapLoading
         }
 
         if (!search.Query.Complete)
+        {
           return false;
+        }
 
         var tree = search.Query.Result;
 
@@ -183,22 +206,30 @@ namespace Assets.Code.Stronghold2.MapLoading
     private bool StocksCurrent(int estate, OriginSearch search)
     {
       if (ReferenceEquals(search.IndexedBuildings, map.BuildingPlacements))
+      {
         return true;
+      }
 
       int count = 0;
       foreach (var stock in map.BuildingPlacements)
       {
         if (stock.Type != "StockPile" || S2MCampfireLayout.EstateAtBuilding(map, stock) != estate)
+        {
           continue;
+        }
 
         if (!search.Stocks.Contains(stock))
+        {
           return false;
+        }
 
         count++;
       }
 
       if (count != search.Stocks.Count)
+      {
         return false;
+      }
 
       search.IndexedBuildings = map.BuildingPlacements;
       return true;
@@ -211,7 +242,9 @@ namespace Assets.Code.Stronghold2.MapLoading
     {
       int target = territory.SawpitTarget;
       if (territory.ProducesWood && policy.WoodEstateTargetOverride > 0)
+      {
         target = policy.WoodEstateTargetOverride;
+      }
 
       world.SetSawpitGoal(territory.Id, target);
       int current = territory.BuildingCount("SawPit");
@@ -219,7 +252,9 @@ namespace Assets.Code.Stronghold2.MapLoading
       // Housing sees one prospective worker only when this next production slot is affordable and otherwise ready.
       world.SetPlannedLabor(territory.Id, "SawPit", ready && inventory.AvailableAmount(territory.Id, Goods.Wood) >= 3 ? 1 : 0);
       if (!ready)
+      {
         return current;
+      }
 
       var supply = labor.GetLaborSupply(territory.Id);
       var demand = labor.GetLaborDemand(territory.Id);

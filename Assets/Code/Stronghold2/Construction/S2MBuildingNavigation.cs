@@ -34,7 +34,9 @@ namespace Assets.Code.Stronghold2.Construction
       catch
       {
         foreach (long id in ids)
+        {
           nav.SetObstacle(id, default, 0, false);
+        }
 
         throw;
       }
@@ -48,7 +50,9 @@ namespace Assets.Code.Stronghold2.Construction
         )
       {
         if (x1 <= x0 || z1 <= z0)
+        {
           return;
+        }
 
         var a = Point(p, x0, z0);
         var b = Point(p, x1, z1);
@@ -81,7 +85,9 @@ namespace Assets.Code.Stronghold2.Construction
       {
         var point = Point(p, (float)Math.Floor(w / 2) + .5f, z);
         if (!walkableOnly || nav.IsWalkable(point))
+        {
           result.Add(point);
+        }
       }
 
       return result.AsReadOnly();
@@ -101,10 +107,14 @@ namespace Assets.Code.Stronghold2.Construction
       public void Dispose()
       {
         if (nav == null)
+        {
           return;
+        }
 
         foreach (long id in ids)
+        {
           nav.SetObstacle(id, default, 0, false);
+        }
 
         nav = null;
       }

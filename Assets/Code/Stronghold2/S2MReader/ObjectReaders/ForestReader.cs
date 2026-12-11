@@ -16,7 +16,9 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
     {
       byte[] payload = ReadPayloadToTrailer(reader);
       if (payload.Length < 8)
+      {
         throw new InvalidDataException("Forest payload is shorter than its array header.");
+      }
 
       using var stream = new MemoryStream(payload, writable: false);
       using var payloadReader = new BinaryReader(stream);
@@ -24,11 +26,15 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
       int count = payloadReader.ReadInt32();
       // The leading length covers everything after the length field itself.
       if (declaredLength != payload.Length - sizeof(int))
+      {
         throw new InvalidDataException(
           $"Forest declares {declaredLength} following bytes but contains {payload.Length - sizeof(int)}.");
+      }
 
       if (count < 0 || count > (payload.Length - 8) / RecordSize)
+      {
         throw new InvalidDataException($"Forest contains an invalid placement count {count}.");
+      }
 
       var instances = new List<ForestInstance>(count);
       for (int i = 0; i < count; i++)

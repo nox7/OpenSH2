@@ -30,6 +30,7 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
         S2MIronMineAssets.Carry,
         S2MIronMineAssets.Return
       })
+      {
         yield return new ActorPlacement
         {
           Id = actor.Id,
@@ -40,24 +41,32 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
           EstateId = actor.EstateId,
           AnimationLoops = false
         };
+      }
     }
 
     public override IEnumerable<LaborEquipment> Equipment(LaborJob job)
     {
       for (int i = 0; i < EquipmentCountFor(job); i++)
+      {
         yield return GetEquipment(job, i);
+      }
     }
 
     public override IEnumerable<ActorPlacement> EquipmentPlacements(LaborJob job)
     {
       if (((IronMinerJob)job).SlotIndex != 0)
+      {
         yield break;
+      }
 
       for (int i = 0; i < 3; i++)
+      {
         yield return GetEquipment(job, i).Placement();
+      }
 
       var miner = (IronMinerJob)job;
       for (int n = 1; n <= 10; n++)
+      {
         yield return new ActorPlacement
         {
           Id = miner.EquipmentBaseId + 3,
@@ -68,6 +77,7 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
           RawY = miner.RawHeight,
           EstateId = miner.EstateId
         };
+      }
     }
 
     public override LaborEquipment GetEquipment(LaborJob job, int index)
@@ -76,7 +86,9 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
       var production = miner.Production;
       float t = production.NativeTime, speed = production.AnimationRate;
       if (miner.SlotIndex != 0 || index < 0 || index >= 4)
+      {
         throw new ArgumentOutOfRangeException(nameof(index));
+      }
 
       if (index == 3)
       {
@@ -108,12 +120,16 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
     public override string Variant(WorkerComponent worker)
     {
       if (worker.State == WorkerState.Traveling)
+      {
         return TravelingVariant;
+      }
 
       var miner = (IronMinerJob)worker.Job;
       float t = miner.Production.NativeTime;
       if (miner.SlotIndex == 1)
+      {
         return S2MIronMineAssets.Lever;
+      }
 
       return t >= IronMineProduction.WalkBack ? S2MIronMineAssets.Return : t >= IronMineProduction.MoveIron ? S2MIronMineAssets.Carry : S2MIronMineAssets.Climb;
     }
@@ -121,21 +137,31 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
     public override float AnimationTime(WorkerComponent worker, float rate)
     {
       if (worker.State == WorkerState.Traveling)
+      {
         return worker.StateTime * rate;
+      }
 
       var miner = (IronMinerJob)worker.Job;
       float t = miner.Production.NativeTime;
       if (miner.SlotIndex == 1)
+      {
         return Math.Max(0, t < IronMineProduction.LeverUp ? 3.5f - t : t - IronMineProduction.LeverUp);
+      }
 
       if (t >= IronMineProduction.WalkBack)
+      {
         return t - IronMineProduction.WalkBack;
+      }
 
       if (t >= IronMineProduction.MoveIron)
+      {
         return t - IronMineProduction.MoveIron;
+      }
 
       if (t >= IronMineProduction.ClimbUp)
+      {
         return Math.Max(0, 2.8666668f - (t - IronMineProduction.ClimbUp));
+      }
 
       return Math.Max(0, t - IronMineProduction.ClimbDown);
     }
@@ -143,13 +169,17 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
     public override float AnimationRate(WorkerComponent worker, float speed)
     {
       if (worker.State == WorkerState.Traveling)
+      {
         return speed;
+      }
 
       var miner = (IronMinerJob)worker.Job;
       var production = miner.Production;
       float t = production.NativeTime;
       if (!production.IsWorking || miner.SlotIndex == 0 && t < IronMineProduction.ClimbDown)
+      {
         return 0;
+      }
 
       bool reverse = miner.SlotIndex == 1 ? t < IronMineProduction.LeverUp : t >= IronMineProduction.ClimbUp && t < IronMineProduction.MoveIron;
       return (reverse ? -1 : 1) * production.AnimationRate;

@@ -14,7 +14,9 @@ public static class AicBlueprintValidation
   static void Check(bool value, string message)
   {
     if (!value)
+    {
       throw new Exception(message);
+    }
   }
 
   static void Reject(Action action)
@@ -44,7 +46,9 @@ public static class AicBlueprintValidation
     )
   {
     for (int i = 0; i < 4; i++)
+    {
       b[at + i] = (byte)(value >> (8 * i));
+    }
   }
 
   public static int Main()
@@ -155,12 +159,18 @@ public static class AicBlueprintValidation
       RotationQuarterTurns = 3
     });
     using (var custom = new S2MCastleBlueprints(map, world, Install, settings))
+    {
       Check(custom.Kingdoms[2].Origin == CastleBlueprintOrigin.Override && custom.Kingdoms[2].Selected.Key == "Keep_only_Stone.aic" && custom.Kingdoms[2].RotationQuarterTurns == 3, "Override lost priority");
+    }
     Set(map, "SourcePath", Path.Combine(Path.GetTempPath(), "war_chapter6.s2m"));
     using (var customMap = new S2MCastleBlueprints(map, world, Install))
+    {
       Check(customMap.WarChapter == null && customMap.Kingdoms[2].Selected == null, "Custom file mistaken for official campaign");
+    }
     settings.KingdomOverrides[0].File = "missing.aic";
     using (var missing = new S2MCastleBlueprints(map, world, Install, settings))
+    {
       Check(missing.Kingdoms[2].Selected == null && missing.Kingdoms[2].Issue != null, "Missing explicit assignment silently replaced");
+    }
   }
 }

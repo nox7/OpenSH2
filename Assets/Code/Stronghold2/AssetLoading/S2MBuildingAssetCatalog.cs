@@ -122,7 +122,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
               || BitConverter.ToInt32(payload, offset + 8) != 0
               || BitConverter.ToInt32(payload, offset + 12) != 28
               || offset + 44 != payload.Length)
+            {
               continue;
+            }
 
             int variant = BitConverter.ToInt32(payload, offset + 20);
 
@@ -140,11 +142,17 @@ namespace Assets.Code.Stronghold2.AssetLoading
         reason = "Hovel appearance block is not decoded; candidates are hovel1.bdg through hovel6.bdg.";
       }
       else if (placement.Type == "Statue")
+      {
         reason = "Ambiguous model variant: statue_horse.bdg or statue_lord.bdg; the selector is not yet mapped.";
+      }
       else if (placement.Type.StartsWith("Constructing", StringComparison.Ordinal))
+      {
         reason = "Construction progress/stage selection is not decoded; completed meshes would misrepresent this object.";
+      }
       else
+      {
         reason = "No verified descriptor mapping for this building type.";
+      }
 
       return false;
     }

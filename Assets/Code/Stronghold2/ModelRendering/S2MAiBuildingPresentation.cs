@@ -51,26 +51,34 @@ namespace Assets.Code.Stronghold2.ModelRendering
         var issues = new List<S2MBuildingAssetIssue>();
         var template = new S2MPlacedBuildingAssetLoader().Load(request, installation, converter, null, issues, settings.AmbientAnimations).SingleOrDefault();
         if (template == null)
+        {
           throw new InvalidOperationException("Unable to prepare " + type + " assets: " + string.Join("; ", issues.Select(i => i.Reason)));
+        }
 
         templates.Add(type, template);
         Warm(template.Closed, template.Collision == null);
         Warm(template.Open, false);
         Warm(template.Collision, true);
         foreach (var part in template.StaticParts)
+        {
           Warm(part, false);
+        }
       }
     }
 
     private void Warm(Granny2ModelData model, bool collision)
     {
       if (model == null)
+      {
         return;
+      }
 
       if (sharedModels.TryGetValue(model, out var existing))
       {
         if (collision)
+        {
           existing.BakeCollision();
+        }
 
         return;
       }
@@ -90,7 +98,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
       try
       {
         while (!view.IsPrepared)
+        {
           view.AdvancePreparation();
+        }
 
         return view;
       }
@@ -104,7 +114,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
     public IPreparedAiBuilding BeginPreparation(BuildingPlacement placement)
     {
       if (parent == null)
+      {
         throw new InvalidOperationException("Map render root is unavailable.");
+      }
 
       var container = new GameObject($"AI {placement.Type} ({placement.Id})");
       container.SetActive(false);
@@ -159,7 +171,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
       public void AdvancePreparation()
       {
         if (steps == null)
+        {
           return;
+        }
 
         if (!steps.MoveNext())
         {
@@ -184,10 +198,14 @@ namespace Assets.Code.Stronghold2.ModelRendering
       public void Show()
       {
         if (root == null || !IsPrepared)
+        {
           throw new InvalidOperationException("Building presentation is not ready.");
+        }
 
         if (placement.Type == "SawPit" && terrain != null && opening == null)
+        {
           opening = terrain.OpenSawpit(placement);
+        }
 
         root.SetActive(true);
       }
@@ -197,12 +215,16 @@ namespace Assets.Code.Stronghold2.ModelRendering
         (steps as IDisposable)?.Dispose();
         steps = null;
         if (root != null)
+        {
           root.SetActive(false);
+        }
 
         opening?.Dispose();
         opening = null;
         if (root != null)
+        {
           Release(root);
+        }
 
         root = null;
       }
@@ -212,9 +234,13 @@ namespace Assets.Code.Stronghold2.ModelRendering
     {
       o.SetActive(false);
       if (Application.isPlaying)
+      {
         UnityEngine.Object.Destroy(o);
+      }
       else
+      {
         UnityEngine.Object.DestroyImmediate(o);
+      }
     }
   }
 }

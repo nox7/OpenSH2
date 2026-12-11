@@ -18,14 +18,20 @@ namespace Assets.Code.Stronghold2.ModelRendering
       )
     {
       if (data.Grass.Count == 0)
+      {
         return;
+      }
 
       if (!(settings.GrassSize > 0f) || float.IsInfinity(settings.GrassSize))
+      {
         throw new ArgumentOutOfRangeException(nameof(settings.GrassSize));
+      }
 
       Shader shader = Shader.Find("OpenSH2/Stronghold 2 Grass");
       if (shader == null)
+      {
         throw new InvalidOperationException("Stronghold 2 grass shader is missing.");
+      }
 
       var root = new GameObject("Grass Billboards");
       root.transform.SetParent(parent, false);
@@ -39,7 +45,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
       {
         var key = new Vector2Int(Mathf.FloorToInt(p.MapX / 16f), Mathf.FloorToInt(p.MapZ / 16f));
         if (!chunks.TryGetValue(key, out var list))
+        {
           chunks.Add(key, list = new List<SceneryInstance>());
+        }
 
         list.Add(p);
       }
@@ -65,7 +73,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
           float u = (p.Family % 4) * 0.25f, v = (p.Family / 4) * 0.25f;
           int n = i * 4;
           for (int c = 0; c < 4; c++)
+          {
             vertices[n + c] = anchor;
+          }
 
           offsets[n] = new Vector2(-size * 0.5f, 0f);
           offsets[n + 1] = new Vector2(size * 0.5f, 0f);
@@ -85,9 +95,13 @@ namespace Assets.Code.Stronghold2.ModelRendering
           indices[t + 5] = n + 3;
           var cardBounds = new Bounds(anchor + Vector3.up * size * 0.5f, new Vector3(size, size, size));
           if (i == 0)
+          {
             bounds = cardBounds;
+          }
           else
+          {
             bounds.Encapsulate(cardBounds);
+          }
         }
 
         var mesh = new Mesh
