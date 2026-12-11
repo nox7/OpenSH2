@@ -7,12 +7,17 @@ namespace Assets.Code.Stronghold2.TerrainRendering
 {
   internal readonly struct S2MWaterVideoBinding
   {
-    public S2MWaterVideoBinding(Material material, string videoPath, float playbackSpeed)
+    public S2MWaterVideoBinding(
+      Material material,
+      string videoPath,
+      float playbackSpeed
+      )
     {
       Material = material ?? throw new ArgumentNullException(nameof(material));
       VideoPath = videoPath ?? throw new ArgumentNullException(nameof(videoPath));
       PlaybackSpeed = playbackSpeed;
     }
+
     public Material Material { get; }
     public string VideoPath { get; }
     public float PlaybackSpeed { get; }
@@ -26,21 +31,33 @@ namespace Assets.Code.Stronghold2.TerrainRendering
 
     public void Initialize(IReadOnlyList<S2MWaterVideoBinding> sourceBindings)
     {
-      if (sourceBindings == null) throw new ArgumentNullException(nameof(sourceBindings));
+      if (sourceBindings == null)
+        throw new ArgumentNullException(nameof(sourceBindings));
+
       ReleasePlayers();
       bindings = new S2MWaterVideoBinding[sourceBindings.Count];
-      for (int i = 0; i < bindings.Length; i++) bindings[i] = sourceBindings[i];
-      if (isActiveAndEnabled) StartPlayers();
+      for (int i = 0; i < bindings.Length; i++)
+        bindings[i] = sourceBindings[i];
+
+      if (isActiveAndEnabled)
+        StartPlayers();
     }
 
     private void StartPlayers()
     {
-      if (bindings == null || players.Count != 0) return;
+      if (bindings == null || players.Count != 0)
+        return;
+
       try
       {
-        foreach (var binding in bindings) players.Add(new BinkTexturePlayer(binding.VideoPath, binding.PlaybackSpeed));
+        foreach (var binding in bindings)
+          players.Add(new BinkTexturePlayer(binding.VideoPath, binding.PlaybackSpeed));
       }
-      catch { ReleasePlayers(); throw; }
+      catch
+      {
+        ReleasePlayers();
+        throw;
+      }
     }
 
     private void Update()
@@ -62,10 +79,13 @@ namespace Assets.Code.Stronghold2.TerrainRendering
         var player = players[i];
         if (bindings[i].Material != null && bindings[i].Material.GetTexture("_SurfaceTexture") == player.Texture)
           bindings[i].Material.SetTexture("_SurfaceTexture", Texture2D.blackTexture);
+
         player.Dispose();
       }
+
       players.Clear();
     }
+
     private void OnEnable() => StartPlayers();
     private void OnDisable() => ReleasePlayers();
     private void OnDestroy() => ReleasePlayers();

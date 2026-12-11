@@ -55,3 +55,54 @@
 - Prefer to put individual database models in their own files. Do not define multiple model classes in one file
 - Attributes should be above their defining line and not on the same line
   - Except when in function parameter list. They can be adjacent to the defined parameter.
+
+### Common-Subject Code Group Syntax
+Favor adding new lines between code that may be assigning properties to a single object near other code assigning or creating other objects. For example:
+
+Do not:
+```cs
+var someObject1 = new();
+someObject1.Prop1 = x
+someObject1.Prop2 = y
+var someObject2 = new();
+someObject2.Prop1 = x
+someObject2.Prop2 = y
+```
+
+Do
+```cs
+var someObject1 = new();
+someObject1.Prop1 = x
+someObject1.Prop2 = y
+
+var someObject2 = new();
+someObject2.Prop1 = x
+someObject2.Prop2 = y
+```
+
+The new line is an important "separation of concerns"
+
+### Compact Code Blocks and Conditions Bodies
+Always use brackets for control structures like if statements and their bodies and for loops and their bodies.
+
+Do not:
+```cs
+for (...)
+  Console.WriteLine();
+
+if (...)
+  Console.WriteLine();
+```
+
+Do:
+```cs
+for (...)
+{
+  Console.WriteLine();
+}
+
+if (...)
+{
+  Console.WriteLine();
+}
+```

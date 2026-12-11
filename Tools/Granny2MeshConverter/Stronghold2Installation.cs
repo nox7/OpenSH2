@@ -25,9 +25,13 @@ namespace OpenSH2.Granny2MeshConverter
       string rootPrefix = RootPath + Path.DirectorySeparatorChar;
       if (!fullPath.StartsWith(rootPrefix, StringComparison.OrdinalIgnoreCase))
         throw new InvalidOperationException("The input asset must be inside the validated Stronghold 2 installation.");
+
       if (!string.Equals(Path.GetExtension(fullPath), requiredExtension, StringComparison.OrdinalIgnoreCase))
         throw new InvalidOperationException($"Expected a {requiredExtension} input asset.");
-      if (!File.Exists(fullPath)) throw new FileNotFoundException("The Granny asset does not exist.", fullPath);
+
+      if (!File.Exists(fullPath))
+        throw new FileNotFoundException("The Granny asset does not exist.", fullPath);
+
       return fullPath;
     }
   }

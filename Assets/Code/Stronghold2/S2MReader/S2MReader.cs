@@ -63,39 +63,67 @@ namespace Assets.Code.Stronghold2.S2MReader
         while (true)
         {
           var obj = ReadObjectHeader(chunkReader);
-          if (obj == null) break;
+          if (obj == null)
+            break;
 
           S2Object parsed = ReadObject(chunkReader, obj);
           segmentObjects.Add(parsed);
 
-          if (parsed is RadarMap radarMap) MapFile.RadarMap = radarMap;
-          if (i == 1 && parsed is EstateLayer radarEstateLayer) MapFile.RadarEstateLayer = radarEstateLayer;
-          if (parsed is Landscape landscape) MapFile.Landscape = landscape;
-          if (parsed is Forest forest) MapFile.Forest = forest;
+          if (parsed is RadarMap radarMap)
+            MapFile.RadarMap = radarMap;
+
+          if (i == 1 && parsed is EstateLayer radarEstateLayer)
+            MapFile.RadarEstateLayer = radarEstateLayer;
+
+          if (parsed is Landscape landscape)
+            MapFile.Landscape = landscape;
+
+          if (parsed is Forest forest)
+            MapFile.Forest = forest;
+
           if (i == 2 && parsed is SceneryLayer scenery)
           {
             switch (scenery.Kind)
             {
-              case SceneryKind.Grass: MapFile.Grass = scenery; break;
-              case SceneryKind.Shrubs: MapFile.Shrubs = scenery; break;
-              case SceneryKind.Rocks: MapFile.Rocks = scenery; break;
-              case SceneryKind.NaturalStone: MapFile.NaturalStone = scenery; break;
+              case SceneryKind.Grass:
+                MapFile.Grass = scenery;
+                break;
+              case SceneryKind.Shrubs:
+                MapFile.Shrubs = scenery;
+                break;
+              case SceneryKind.Rocks:
+                MapFile.Rocks = scenery;
+                break;
+              case SceneryKind.NaturalStone:
+                MapFile.NaturalStone = scenery;
+                break;
             }
           }
-          if (parsed is Bridges bridges) MapFile.Bridges = bridges;
+
+          if (parsed is Bridges bridges)
+            MapFile.Bridges = bridges;
+
           if (i == 2 && parsed is RawS2Object mapObject && parsed.Type == "Map")
             MapFile.WallLayer = WallLayerReader.Read(mapObject.Payload);
-          if (parsed is EstateMarkers markers) MapFile.EstateMarkers=markers.Markers.AsReadOnly();
-          if (parsed is Keep keep) keeps.Add(keep);
+
+          if (parsed is EstateMarkers markers)
+            MapFile.EstateMarkers = markers.Markers.AsReadOnly();
+
+          if (parsed is Keep keep)
+            keeps.Add(keep);
+
           if (parsed is HeightLayer heightLayer)
           {
             MapFile.HeightLayer = heightLayer;
           }
         }
 
-        if (i == 0) MapFile.MapHeaderObjects = segmentObjects;
-        else if (i == 1) MapFile.RadarMapObjects = segmentObjects;
-        else MapFile.S2GameObjects = segmentObjects;
+        if (i == 0)
+          MapFile.MapHeaderObjects = segmentObjects;
+        else if (i == 1)
+          MapFile.RadarMapObjects = segmentObjects;
+        else
+          MapFile.S2GameObjects = segmentObjects;
 
         Debug.Log($"Read {segmentObjects.Count} objects from S2M segment {i}.");
       }
@@ -112,6 +140,7 @@ namespace Assets.Code.Stronghold2.S2MReader
           && actor.HasKnightState && actor.PlacedType == 71 && actor.PendingPlayer > 0
           && actor.OnMap && actor.SavedWalkingClass == 0 && !actor.SavedMounted;
       }
+
       MapFile.BuildingPlacements = BuildingPlacementReader.ReadAll(MapFile.S2GameObjects);
       MapFile.ApplyPlayableTerrainSize();
       return MapFile;
@@ -129,6 +158,7 @@ namespace Assets.Code.Stronghold2.S2MReader
         string name = S2MReaderUtils.ReadASCIIString(reader);
         stringOptions[name] = S2MReaderUtils.ReadUtf16String(reader);
       }
+
       MapFile.StringOptions = stringOptions;
       stringOptions.TryGetValue("author", out string author);
       MapFile.Author = author;
@@ -167,13 +197,23 @@ namespace Assets.Code.Stronghold2.S2MReader
         string name = S2MReaderUtils.ReadASCIIString(reader);
         integerOptions[name] = reader.ReadInt32();
       }
+
       MapFile.IntegerOptions = integerOptions;
 
-      if (integerOptions.TryGetValue("balanced", out int balanced)) MapFile.Balanced = balanced == 1;
-      if (integerOptions.TryGetValue("lastsave", out int lastSave)) MapFile.LastSave = lastSave.ToString();
-      if (integerOptions.TryGetValue("mapsize", out int mapSize)) MapFile.MapSize = mapSize;
-      if (integerOptions.TryGetValue("maxplayers", out int maxPlayers)) MapFile.MaxPlayers = maxPlayers;
-      if (integerOptions.TryGetValue("version", out int version)) MapFile.Version = version;
+      if (integerOptions.TryGetValue("balanced", out int balanced))
+        MapFile.Balanced = balanced == 1;
+
+      if (integerOptions.TryGetValue("lastsave", out int lastSave))
+        MapFile.LastSave = lastSave.ToString();
+
+      if (integerOptions.TryGetValue("mapsize", out int mapSize))
+        MapFile.MapSize = mapSize;
+
+      if (integerOptions.TryGetValue("maxplayers", out int maxPlayers))
+        MapFile.MaxPlayers = maxPlayers;
+
+      if (integerOptions.TryGetValue("version", out int version))
+        MapFile.Version = version;
     }
 
     /// <summary>
@@ -202,6 +242,7 @@ namespace Assets.Code.Stronghold2.S2MReader
 
       // Now, check if that type index has been mapped in a dictionary yet
       Types.TryGetValue(typeIndex, out string typeName);
+
       if (typeName == null)
       {
         // If it's null, then the next bytes we will read will be the length of the type name
@@ -224,6 +265,7 @@ namespace Assets.Code.Stronghold2.S2MReader
         if (parentTypeIndex != 0)
         {
           Types.TryGetValue(parentTypeIndex, out string parentTypeName);
+
           if (parentTypeName == null)
           {
             parentTypeName = S2MReaderUtils.ReadASCIIString(reader);
@@ -404,10 +446,13 @@ namespace Assets.Code.Stronghold2.S2MReader
         Buffer.BlockCopy(serializedPayload, 0, rawPayload, 0, rawPayload.Length);
         parsedObject = new RawS2Object { Payload = rawPayload };
       }
+
       parsedObject.Id = obj.Id;
       parsedObject.TypeIndex = obj.TypeIndex;
       parsedObject.Type = obj.Type;
-      if (parsedObject is Scenario scenario) scenario.RawPayload = serializedPayload;
+      if (parsedObject is Scenario scenario)
+        scenario.RawPayload = serializedPayload;
+
       Objects[obj.Id] = parsedObject;
       return parsedObject;
     }
@@ -422,7 +467,8 @@ namespace Assets.Code.Stronghold2.S2MReader
         byte value = reader.ReadByte();
         bytes.Add(value);
         markerWindow = (markerWindow >> 8) | ((uint)value << 24);
-        if (markerWindow == unchecked((uint)S2MReaderUtils.TrailerMarker)) return bytes.ToArray();
+        if (markerWindow == unchecked((uint)S2MReaderUtils.TrailerMarker))
+          return bytes.ToArray();
       }
 
       throw new EndOfStreamException($"Object '{obj.Type}' with Id {obj.Id} has no AF 1E FF FF trailer.");

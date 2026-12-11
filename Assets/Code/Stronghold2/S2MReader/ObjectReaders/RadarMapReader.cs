@@ -6,12 +6,14 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
 {
   internal class RadarMapReader : ObjectReader
   {
-    public RadarMapReader(S2Object obj) : base(obj) { }
+    public RadarMapReader(S2Object obj) : base(obj)
+    { }
 
     public override S2Object Read(BinaryReader reader)
     {
       int byteCount = reader.ReadInt32();
-      if (byteCount < 0) throw new InvalidDataException("RadarMap has a negative pixel byte count.");
+      if (byteCount < 0)
+        throw new InvalidDataException("RadarMap has a negative pixel byte count.");
 
       byte[] pixels = S2MReaderUtils.ReadExactBytes(reader, byteCount);
       int pixelCount = byteCount / 4;

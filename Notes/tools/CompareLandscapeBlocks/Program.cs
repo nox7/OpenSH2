@@ -31,9 +31,11 @@ static LandscapeBlocks ReadLandscape(string path)
   while (offset < data.Length)
   {
     int id = ReadInt32(data, ref offset);
-    if (id == EndOfSegmentMarker) break;
+    if (id == EndOfSegmentMarker)
+      break;
 
     int typeIndex = ReadInt32(data, ref offset);
+
     if (!types.TryGetValue(typeIndex, out string? typeName))
     {
       typeName = ReadAscii(data, ref offset);
@@ -41,11 +43,13 @@ static LandscapeBlocks ReadLandscape(string path)
     }
 
     int parentTypeIndex = ReadInt32(data, ref offset);
+
     if (parentTypeIndex == typeIndex)
     {
       int optionalFieldOffset = offset;
       int optionalField = ReadInt32(data, ref offset);
-      if (optionalField == ObjectTrailerMarker) offset = optionalFieldOffset;
+      if (optionalField == ObjectTrailerMarker)
+        offset = optionalFieldOffset;
     }
     else if (parentTypeIndex != 0 && !types.ContainsKey(parentTypeIndex))
     {
@@ -53,12 +57,16 @@ static LandscapeBlocks ReadLandscape(string path)
     }
 
     int payloadStart = offset;
-    while (offset + sizeof(int) <= data.Length && ReadInt32At(data, offset) != ObjectTrailerMarker) offset++;
+    while (offset + sizeof(int) <= data.Length && ReadInt32At(data, offset) != ObjectTrailerMarker)
+      offset++;
+
     if (offset + sizeof(int) > data.Length)
       throw new InvalidDataException($"{path}: object {typeName} ({id}) has no trailer.");
 
     int payloadLength = offset - payloadStart;
-    if (typeName == "Landscape") return ParseLandscape(data.AsSpan(payloadStart, payloadLength));
+    if (typeName == "Landscape")
+      return ParseLandscape(data.AsSpan(payloadStart, payloadLength));
+
     offset += sizeof(int);
   }
 
@@ -88,10 +96,15 @@ static LandscapeBlocks ParseLandscape(ReadOnlySpan<byte> payload)
     blocks[tag] = bytes.AsSpan(offset, byteCount).ToArray();
     offset += byteCount;
   }
+
   return new LandscapeBlocks(blocks);
 }
 
-static void Compare(string name, LandscapeBlocks before, LandscapeBlocks after)
+static void Compare(
+  string name,
+  LandscapeBlocks before,
+  LandscapeBlocks after
+  )
 {
   Console.WriteLine($"{Environment.NewLine}=== {name} ===");
   foreach ((int tag, byte[] oldData) in before.Blocks.OrderBy(pair => pair.Key))
@@ -101,6 +114,7 @@ static void Compare(string name, LandscapeBlocks before, LandscapeBlocks after)
       Console.WriteLine($"tag {tag}: missing from comparison map");
       continue;
     }
+
     if (oldData.Length != newData.Length)
     {
       Console.WriteLine($"tag {tag}: length {oldData.Length} -> {newData.Length}");
@@ -110,7 +124,8 @@ static void Compare(string name, LandscapeBlocks before, LandscapeBlocks after)
     List<int> changes = Enumerable.Range(0, oldData.Length)
       .Where(index => oldData[index] != newData[index])
       .ToList();
-    if (changes.Count == 0) continue;
+    if (changes.Count == 0)
+      continue;
 
     Console.WriteLine($"tag {tag}: {changes.Count} changed byte(s), {DescribeRanges(changes)}");
     foreach (int index in changes.Take(20))
@@ -134,10 +149,16 @@ static string DescribeRanges(List<int> changes)
   int previous = start;
   foreach (int index in changes.Skip(1))
   {
-    if (index == previous + 1) { previous = index; continue; }
+    if (index == previous + 1)
+    {
+      previous = index;
+      continue;
+    }
+
     ranges.Add(start == previous ? start.ToString() : $"{start}-{previous}");
     start = previous = index;
   }
+
   ranges.Add(start == previous ? start.ToString() : $"{start}-{previous}");
   return "ranges " + string.Join(", ", ranges.Take(12)) + (ranges.Count > 12 ? ", ..." : string.Empty);
 }

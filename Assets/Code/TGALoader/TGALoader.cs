@@ -93,7 +93,12 @@ public static class TGALoader
     return tex;
   }
 
-  private static int GetPixelIndex(int pixelIndex, int width, int height, bool isTopOrigin)
+  private static int GetPixelIndex(
+    int pixelIndex,
+    int width,
+    int height,
+    bool isTopOrigin
+    )
   {
     if (isTopOrigin)
     {

@@ -7,12 +7,17 @@ namespace Assets.Code.Stronghold2.AssetLoading
   {
     public const int TextureArraySliceCount = 28;
 
-    // Keep the original ground/cliff slice layout stable and append cultivated
-    // surfaces. Mirrored by SampleMaterial in Stronghold2Terrain.shader.
+    /// <summary>
+    /// Keep the original ground/cliff slice layout stable and append cultivated
+    /// surfaces. Mirrored by SampleMaterial in Stronghold2Terrain.shader.
+    /// </summary>
     public static byte GetMaterialIdForSlice(int slice) => slice switch
     {
       >= 0 and < 24 => (byte)(slice + 8),
-      24 => 0x27, 25 => 0x25, 26 => 0x26, 27 => 0x23,
+      24 => 0x27,
+      25 => 0x25,
+      26 => 0x26,
+      27 => 0x23,
       _ => throw new System.ArgumentOutOfRangeException(nameof(slice))
     };
     private static readonly IReadOnlyDictionary<byte, string> AssetPaths =

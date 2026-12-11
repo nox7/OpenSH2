@@ -6,7 +6,8 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
 {
   internal class HeightLayerReader : ObjectReader
   {
-    public HeightLayerReader(S2Object obj) : base(obj) { }
+    public HeightLayerReader(S2Object obj) : base(obj)
+    { }
 
     public override S2Object Read(BinaryReader reader)
     {
@@ -16,6 +17,7 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
       int headerLength = reader.ReadInt32();
       if (headerTag != 3 || headerLength < 0 || headerLength > reader.BaseStream.Length - reader.BaseStream.Position)
         throw new InvalidDataException($"Invalid HeightLayer header (tag {headerTag}, length {headerLength}).");
+
       reader.BaseStream.Seek(headerLength, SeekOrigin.Current);
       ReadDataPayloadMarker(reader, isEmpty: false);
 
@@ -24,7 +26,8 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
         throw new InvalidDataException($"Invalid HeightLayer primary-plane value count {valueCount}.");
 
       var heights = new float[valueCount];
-      for (int i = 0; i < heights.Length; i++) heights[i] = reader.ReadSingle();
+      for (int i = 0; i < heights.Length; i++)
+        heights[i] = reader.ReadSingle();
 
       int additionalBlockTag = reader.ReadInt32();
       int additionalBlockLength = reader.ReadInt32();
@@ -47,7 +50,9 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
             $"HeightLayer corner-height plane {plane} has {cellCount} cells; expected {valueCount}.");
 
         var cornerHeights = new float[valuesPerPlane];
-        for (int i = 0; i < cornerHeights.Length; i++) cornerHeights[i] = reader.ReadSingle();
+        for (int i = 0; i < cornerHeights.Length; i++)
+          cornerHeights[i] = reader.ReadSingle();
+
         cornerHeightPlanes[plane] = cornerHeights;
       }
 

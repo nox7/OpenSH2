@@ -17,7 +17,11 @@ namespace Assets.Code.UI.Screens.PathOfWarSelection
     private readonly ScreenContext context;
     private readonly Font font;
 
-    public PathOfWarSelectionScreen(VisualElement root, Action back, Action campaign)
+    public PathOfWarSelectionScreen(
+      VisualElement root,
+      Action back,
+      Action campaign
+      )
     {
       this.root = root;
       this.back = back;
@@ -36,10 +40,15 @@ namespace Assets.Code.UI.Screens.PathOfWarSelection
       context.Bind(previous, "Previous menu");
       previous.clicked += back;
       font = Font.CreateDynamicFontFromOSFont(new[] { "Georgia", "Times New Roman" }, 28);
-      if (font != null) root.style.unityFontDefinition = FontDefinition.FromFont(font);
+      if (font != null)
+        root.style.unityFontDefinition = FontDefinition.FromFont(font);
     }
 
-    private void BindMode(string name, string preview, string description)
+    private void BindMode(
+      string name,
+      string preview,
+      string description
+      )
     {
       var button = root.Q<Button>(name);
       SetArtwork(button.Q(className: "normal-art"), UIAssets.FancyButtonTexture);
@@ -50,12 +59,26 @@ namespace Assets.Code.UI.Screens.PathOfWarSelection
     private void SetArtwork(VisualElement element, string path)
     {
       var texture = assets.Load(path);
-      if (texture != null) element.style.backgroundImage = new StyleBackground(texture);
+      if (texture != null)
+        element.style.backgroundImage = new StyleBackground(texture);
     }
 
-    public void Show() { root.style.display = DisplayStyle.Flex; context.Show(); root.Focus(); }
-    public void Hide() { context.Hide(); root.style.display = DisplayStyle.None; }
-    public void Tick() { }
+    public void Show()
+    {
+      root.style.display = DisplayStyle.Flex;
+      context.Show();
+      root.Focus();
+    }
+
+    public void Hide()
+    {
+      context.Hide();
+      root.style.display = DisplayStyle.None;
+    }
+
+    public void Tick()
+    { }
+
     public void Dispose()
     {
       Hide();
@@ -63,7 +86,8 @@ namespace Assets.Code.UI.Screens.PathOfWarSelection
       root.Q<Button>("war-campaign").clicked -= campaign;
       context.Dispose();
       assets.Dispose();
-      if (font != null) UnityEngine.Object.Destroy(font);
+      if (font != null)
+        UnityEngine.Object.Destroy(font);
     }
   }
 }

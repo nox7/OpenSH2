@@ -28,7 +28,9 @@ namespace Assets.Code.UI.Video.EmbeddedFFmpeg
 
     public void Start()
     {
-      if (started || !HasAudio) return;
+      if (started || !HasAudio)
+        return;
+
       host = new GameObject("Bink streaming audio");
       host.transform.SetParent(parent, false);
       source = host.AddComponent<AudioSource>();
@@ -48,16 +50,23 @@ namespace Assets.Code.UI.Video.EmbeddedFFmpeg
 
     public void Dispose()
     {
-      if (disposed) return;
+      if (disposed)
+        return;
+
       disposed = true;
+
       if (source != null)
       {
         source.Stop();
         source.clip = null;
       }
+
       decoder.Dispose();
-      if (clip != null) UnityEngine.Object.Destroy(clip);
-      if (host != null) UnityEngine.Object.Destroy(host);
+      if (clip != null)
+        UnityEngine.Object.Destroy(clip);
+
+      if (host != null)
+        UnityEngine.Object.Destroy(host);
     }
   }
 }

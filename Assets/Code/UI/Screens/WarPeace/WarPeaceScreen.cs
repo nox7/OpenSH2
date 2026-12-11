@@ -20,7 +20,12 @@ namespace Assets.Code.UI.Screens.WarPeace
     private readonly RuntimeUiAssets assets = new();
     private Font font;
 
-    public WarPeaceScreen(VisualElement root, Action back, Action peace, Action war)
+    public WarPeaceScreen(
+      VisualElement root,
+      Action back,
+      Action peace,
+      Action war
+      )
     {
       this.root = root;
       this.back = back;
@@ -40,10 +45,16 @@ namespace Assets.Code.UI.Screens.WarPeace
       root.Q<Button>("war").clicked += war;
       // Use an installed serif font; no proprietary font is copied into the port.
       font = Font.CreateDynamicFontFromOSFont(new[] { "Georgia", "Times New Roman" }, 16);
-      if (font != null) description.style.unityFontDefinition = FontDefinition.FromFont(font);
+      if (font != null)
+        description.style.unityFontDefinition = FontDefinition.FromFont(font);
     }
 
-    private void Bind(string name, string off, string on, string text)
+    private void Bind(
+      string name,
+      string off,
+      string on,
+      string text
+      )
     {
       var button = root.Q<Button>(name);
       context.Bind(button, text);
@@ -54,7 +65,8 @@ namespace Assets.Code.UI.Screens.WarPeace
     private void SetArtwork(VisualElement element, string path)
     {
       var texture = assets.Load(path);
-      if (texture != null) element.style.backgroundImage = new StyleBackground(texture);
+      if (texture != null)
+        element.style.backgroundImage = new StyleBackground(texture);
     }
 
     public void Show()
@@ -70,7 +82,8 @@ namespace Assets.Code.UI.Screens.WarPeace
       root.style.display = DisplayStyle.None;
     }
 
-    public void Tick() { }
+    public void Tick()
+    { }
 
     public void Dispose()
     {
@@ -80,7 +93,8 @@ namespace Assets.Code.UI.Screens.WarPeace
       root.Q<Button>("war").clicked -= war;
       context.Dispose();
       assets.Dispose();
-      if (font != null) UnityEngine.Object.Destroy(font);
+      if (font != null)
+        UnityEngine.Object.Destroy(font);
     }
   }
 }

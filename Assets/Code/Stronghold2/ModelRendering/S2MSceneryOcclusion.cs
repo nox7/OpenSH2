@@ -12,9 +12,13 @@ namespace Assets.Code.Stronghold2.ModelRendering
 
     internal static S2MBuildingOccupancy GetOrCreate(Transform scope, S2MFile map)
     {
-      if (map == null) throw new ArgumentNullException(nameof(map));
+      if (map == null)
+        throw new ArgumentNullException(nameof(map));
+
       foreach (var context in scope.GetComponentsInParent<S2MSceneryOcclusion>(true))
-        if (ReferenceEquals(context.map, map)) return context.Occupancy;
+        if (ReferenceEquals(context.map, map))
+          return context.Occupancy;
+
       var created = scope.gameObject.AddComponent<S2MSceneryOcclusion>();
       created.map = map;
       created.Occupancy = new S2MBuildingOccupancy(map);

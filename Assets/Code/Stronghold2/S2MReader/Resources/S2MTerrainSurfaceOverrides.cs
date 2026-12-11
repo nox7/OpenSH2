@@ -11,10 +11,19 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
     public byte TextureRotation { get; }
     public IReadOnlyList<int> CellIndices { get; }
 
-    public S2MBuildingSurfacePatch(int objectId, byte materialId, byte textureRotation, IEnumerable<int> cellIndices)
+    public S2MBuildingSurfacePatch(
+      int objectId,
+      byte materialId,
+      byte textureRotation,
+      IEnumerable<int> cellIndices
+      )
     {
-      if (materialId == 0) throw new ArgumentOutOfRangeException(nameof(materialId));
-      if (textureRotation > 3) throw new ArgumentOutOfRangeException(nameof(textureRotation));
+      if (materialId == 0)
+        throw new ArgumentOutOfRangeException(nameof(materialId));
+
+      if (textureRotation > 3)
+        throw new ArgumentOutOfRangeException(nameof(textureRotation));
+
       ObjectId = objectId;
       MaterialId = materialId;
       TextureRotation = textureRotation;
@@ -32,10 +41,18 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
     public int Height { get; }
     public IReadOnlyList<S2MBuildingSurfacePatch> Patches { get; }
 
-    public S2MTerrainSurfaceOverrides(int width, int height, IEnumerable<S2MBuildingSurfacePatch> patches)
+    public S2MTerrainSurfaceOverrides(
+      int width,
+      int height,
+      IEnumerable<S2MBuildingSurfacePatch> patches
+      )
     {
-      if (width <= 0) throw new ArgumentOutOfRangeException(nameof(width));
-      if (height <= 0) throw new ArgumentOutOfRangeException(nameof(height));
+      if (width <= 0)
+        throw new ArgumentOutOfRangeException(nameof(width));
+
+      if (height <= 0)
+        throw new ArgumentOutOfRangeException(nameof(height));
+
       Width = width;
       Height = height;
       materialIds = new byte[checked(width * height)];
@@ -46,9 +63,11 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
         {
           if (index < 0 || index >= materialIds.Length)
             throw new ArgumentException("Surface patch cell is outside the map.", nameof(patches));
+
           materialIds[index] = patch.MaterialId;
           rotations[index] = patch.TextureRotation;
         }
+
       Patches = retained.AsReadOnly();
     }
 

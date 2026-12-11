@@ -20,7 +20,10 @@ namespace Assets.Code.UI.Screens
         next = factories[id]();
         screens.Add(id, next);
       }
-      if (current == next) return;
+
+      if (current == next)
+        return;
+
       current?.Hide();
       current = next;
       CurrentScreen = id;
@@ -38,7 +41,9 @@ namespace Assets.Code.UI.Screens
 
     public void Dispose()
     {
-      foreach (var screen in screens.Values) screen.Dispose();
+      foreach (var screen in screens.Values)
+        screen.Dispose();
+
       screens.Clear();
       factories.Clear();
       current = null;

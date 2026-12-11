@@ -44,6 +44,7 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
       for (int i = 0; i < 16; i++)
       {
         int lordId = reader.ReadInt32();
+
         if (lordId == 0)
         {
           obj.EstateOwnership[i] = Enums.S2MLords.NoLord;
@@ -97,6 +98,7 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
       for (int i = 0; i < 16; i++)
       {
         int productionTypeId = reader.ReadInt32();
+
         if (productionTypeId == 0)
         {
           obj.EstateProductionTypes[i] = Enums.EstateProductionType.Apples;
@@ -209,6 +211,7 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
       for (int i = 0; i < 16; i++)
       {
         byte buildingPlacementType = reader.ReadByte();
+
         if (buildingPlacementType == 0)
         {
           obj.EstateAIBuildingPlacements[i] = Enums.EstateAIBuildingPlacement.AIPlacesBuildings;

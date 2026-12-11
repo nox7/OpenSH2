@@ -12,12 +12,19 @@ namespace Assets.Code.Stronghold2.AssetLoading
   {
     private readonly Dictionary<string, Texture2D> textureCache = new(StringComparer.OrdinalIgnoreCase);
 
-    public S2MTerrainTextureData Load(S2MFile map, string gameInstallPath, bool[] primaryHeightCells = null,
-      S2MTerrainSurfaceOverrides surfaceOverrides = null)
+    public S2MTerrainTextureData Load(
+      S2MFile map,
+      string gameInstallPath,
+      bool[] primaryHeightCells = null,
+      S2MTerrainSurfaceOverrides surfaceOverrides = null
+      )
     {
-      if (map == null) throw new ArgumentNullException(nameof(map));
+      if (map == null)
+        throw new ArgumentNullException(nameof(map));
+
       if (map.WaterLayer?.SurfaceMaterialIds == null)
         throw new InvalidDataException("The loaded map does not contain Landscape surface-material IDs.");
+
       if (string.IsNullOrWhiteSpace(gameInstallPath))
         throw new ArgumentException("A Stronghold 2 installation path is required.", nameof(gameInstallPath));
 
@@ -25,7 +32,9 @@ namespace Assets.Code.Stronghold2.AssetLoading
       var unsupported = new HashSet<byte>();
       foreach (byte materialId in S2MTerrainSurfaceMaterialGrid.Create(map, primaryHeightCells, surfaceOverrides))
       {
-        if (textures.ContainsKey(materialId) || unsupported.Contains(materialId)) continue;
+        if (textures.ContainsKey(materialId) || unsupported.Contains(materialId))
+          continue;
+
         if (!S2MTerrainTextureAssetCatalog.TryGetAssetPath(materialId, out string relativePath))
         {
           unsupported.Add(materialId);
@@ -33,6 +42,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
         }
 
         string texturePath = ResolveFile(gameInstallPath, relativePath);
+
         if (!textureCache.TryGetValue(texturePath, out Texture2D texture))
         {
           // The terrain renderer packs heterogeneous DDS dimensions into one Texture2DArray.
@@ -40,6 +50,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
           texture = DdsTextureLoader.Load(texturePath, keepReadable: true);
           textureCache.Add(texturePath, texture);
         }
+
         textures.Add(materialId, texture);
       }
 
@@ -54,17 +65,21 @@ namespace Assets.Code.Stronghold2.AssetLoading
     private static string ResolveFile(string gameInstallPath, string relativePath)
     {
       string directPath = Path.Combine(gameInstallPath, relativePath);
-      if (File.Exists(directPath)) return directPath;
+      if (File.Exists(directPath))
+        return directPath;
 
       string directory = Path.GetDirectoryName(directPath);
       string fileName = Path.GetFileName(directPath);
+
       if (Directory.Exists(directory))
       {
         foreach (string candidate in Directory.EnumerateFiles(directory))
         {
-          if (string.Equals(Path.GetFileName(candidate), fileName, StringComparison.OrdinalIgnoreCase)) return candidate;
+          if (string.Equals(Path.GetFileName(candidate), fileName, StringComparison.OrdinalIgnoreCase))
+            return candidate;
         }
       }
+
       throw new FileNotFoundException($"Required Stronghold 2 terrain texture was not found: {relativePath}", directPath);
     }
   }

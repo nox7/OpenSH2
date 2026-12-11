@@ -5,7 +5,7 @@ namespace Assets.Code.Simulation.Population
   [Serializable]
   public sealed class PopulationSettings
   {
-    // Saved ContextLayer cells take precedence over decorative building geometry.
+    /// <summary>Saved ContextLayer cells take precedence over decorative building geometry.</summary>
     public bool PreferSavedWalkingSurfaces = true;
     public float SpawnIntervalSeconds = 5f;
     public float HovelSeatedSeconds = 2f;
@@ -21,11 +21,28 @@ namespace Assets.Code.Simulation.Population
 
     public void Validate()
     {
-      foreach (float value in new[] { SpawnIntervalSeconds, RunSpeedCellsPerSecond, WalkSpeedCellsPerSecond, FirstRingRadius, RingSpacing,
-        SeatSpacing, MaximumStepHeight, JobAssignmentIntervalSeconds })
-        if (!(value > 0) || float.IsInfinity(value)) throw new ArgumentOutOfRangeException(nameof(PopulationSettings), "Timing, spacing, speed and step height must be finite and positive.");
-      foreach (float value in new[] { HovelSeatedSeconds, KeepStairBaseOffset, HovelDoorOffset })
-        if (!(value >= 0) || float.IsInfinity(value)) throw new ArgumentOutOfRangeException(nameof(PopulationSettings));
+      foreach (float value in new[]
+      {
+        SpawnIntervalSeconds,
+        RunSpeedCellsPerSecond,
+        WalkSpeedCellsPerSecond,
+        FirstRingRadius,
+        RingSpacing,
+        SeatSpacing,
+        MaximumStepHeight,
+        JobAssignmentIntervalSeconds
+      })
+        if (!(value > 0) || float.IsInfinity(value))
+          throw new ArgumentOutOfRangeException(nameof(PopulationSettings), "Timing, spacing, speed and step height must be finite and positive.");
+
+      foreach (float value in new[]
+      {
+        HovelSeatedSeconds,
+        KeepStairBaseOffset,
+        HovelDoorOffset
+      })
+        if (!(value >= 0) || float.IsInfinity(value))
+          throw new ArgumentOutOfRangeException(nameof(PopulationSettings));
     }
   }
 }

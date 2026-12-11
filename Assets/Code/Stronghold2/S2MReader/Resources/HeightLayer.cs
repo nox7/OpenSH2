@@ -23,12 +23,23 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
     /// Returns one of the four serialized corner heights for a cell. Corner
     /// ordering is documented in Notes/FileFormats/S2M/S2GameSegment/HeightLayer.md.
     /// </summary>
-    public float GetCornerHeight(int plane, int cellIndex, int corner)
+    public float GetCornerHeight(
+      int plane,
+      int cellIndex,
+      int corner
+      )
     {
-      if (CornerHeightPlanes == null) throw new InvalidOperationException("Corner height planes have not been loaded.");
-      if (plane < 0 || plane >= CornerHeightPlanes.Length) throw new ArgumentOutOfRangeException(nameof(plane));
-      if (cellIndex < 0 || cellIndex >= Width * Height) throw new ArgumentOutOfRangeException(nameof(cellIndex));
-      if (corner < 0 || corner >= CornersPerCell) throw new ArgumentOutOfRangeException(nameof(corner));
+      if (CornerHeightPlanes == null)
+        throw new InvalidOperationException("Corner height planes have not been loaded.");
+
+      if (plane < 0 || plane >= CornerHeightPlanes.Length)
+        throw new ArgumentOutOfRangeException(nameof(plane));
+
+      if (cellIndex < 0 || cellIndex >= Width * Height)
+        throw new ArgumentOutOfRangeException(nameof(cellIndex));
+
+      if (corner < 0 || corner >= CornersPerCell)
+        throw new ArgumentOutOfRangeException(nameof(corner));
 
       return CornerHeightPlanes[plane][cellIndex * CornersPerCell + corner];
     }

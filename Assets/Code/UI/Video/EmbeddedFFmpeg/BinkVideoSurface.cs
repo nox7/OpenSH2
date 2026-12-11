@@ -26,39 +26,70 @@ namespace Assets.Code.UI.Video.EmbeddedFFmpeg
     public string Error { get; private set; }
     public event Action FirstFrame;
 
-    public BinkVideoSurface(Image image, string path, bool loop, bool autoplay = true,
-      Transform audioParent = null, bool withAudio = false)
+    public BinkVideoSurface(
+      Image image,
+      string path,
+      bool loop,
+      bool autoplay = true,
+      Transform audioParent = null,
+      bool withAudio = false
+      )
     {
-      if (withAudio && loop) throw new ArgumentException("Looped audio is not supported; menu loops are silent.", nameof(loop));
+      if (withAudio && loop)
+        throw new ArgumentException("Looped audio is not supported; menu loops are silent.", nameof(loop));
+
       this.image = image;
       image.image = null;
       image.scaleMode = ScaleMode.ScaleToFit;
       playRequested = autoplay;
       decoder = new BinkFrameDecoder(path, loop);
-      if (withAudio) audio = new BinkAudioPlayback(audioParent, path);
+      if (withAudio)
+        audio = new BinkAudioPlayback(audioParent, path);
     }
 
     public void Play()
     {
-      if (!playRequested) preparation.Restart();
+      if (!playRequested)
+        preparation.Restart();
+
       playRequested = true;
     }
 
     public void Tick()
     {
-      if (disposed || IsFinished) return;
-      if (decoder.Failure != null) { Fail(decoder.Failure.Message); return; }
-      if (audio?.Failure != null) { Fail(audio.Failure.Message); return; }
+      if (disposed || IsFinished)
+        return;
+
+      if (decoder.Failure != null)
+      {
+        Fail(decoder.Failure.Message);
+        return;
+      }
+
+      if (audio?.Failure != null)
+      {
+        Fail(audio.Failure.Message);
+        return;
+      }
+
       if (!firstFrame && preparation.Elapsed.TotalSeconds > 30 && playRequested)
-      { Fail("Timed out waiting for a decoded Bink frame."); return; }
+      {
+        Fail("Timed out waiting for a decoded Bink frame.");
+        return;
+      }
+
       var info = decoder.Info;
-      if (info == null || !playRequested || (texture == null && audio != null && !audio.IsReady)) return;
+      if (info == null || !playRequested || (texture == null && audio != null && !audio.IsReady))
+        return;
+
       if (pending == null && !decoder.TryTake(out pending))
       {
         if (firstFrame && decoder.HasEnded && PlaybackSeconds >= lastSeconds + info.FrameSeconds && (audio == null || audio.IsFinished))
           IsFinished = true;
+
         return;
       }
+
       if (texture == null)
       {
         texture = new Texture2D(info.Width, info.Height, TextureFormat.RGBA32, false, false);
@@ -69,13 +100,17 @@ namespace Assets.Code.UI.Video.EmbeddedFFmpeg
         audio?.Start();
         clock.Start();
       }
+
       BinkFrame selected = null;
       while (pending != null && pending.Seconds <= PlaybackSeconds)
       {
-        if (selected != null) decoder.Recycle(selected);
+        if (selected != null)
+          decoder.Recycle(selected);
+
         selected = pending;
         pending = decoder.TryTake(out var next) ? next : null;
       }
+
       if (selected != null)
       {
         texture.LoadRawTextureData(selected.Pixels);
@@ -84,6 +119,7 @@ namespace Assets.Code.UI.Video.EmbeddedFFmpeg
         CompletedLoops = selected.Loop;
         PresentedFrames++;
         decoder.Recycle(selected);
+
         if (!firstFrame)
         {
           firstFrame = true;
@@ -91,6 +127,7 @@ namespace Assets.Code.UI.Video.EmbeddedFFmpeg
           FirstFrame?.Invoke();
         }
       }
+
       if (pending == null && decoder.HasEnded && PlaybackSeconds >= lastSeconds + info.FrameSeconds && (audio == null || audio.IsFinished))
         IsFinished = true;
     }
@@ -108,13 +145,19 @@ namespace Assets.Code.UI.Video.EmbeddedFFmpeg
 
     public void Dispose()
     {
-      if (disposed) return;
+      if (disposed)
+        return;
+
       disposed = true;
       audio?.Dispose();
       decoder.Dispose();
       pending = null;
-      if (image.image == texture) image.image = null;
-      if (texture != null) UnityEngine.Object.Destroy(texture);
+      if (image.image == texture)
+        image.image = null;
+
+      if (texture != null)
+        UnityEngine.Object.Destroy(texture);
+
       clock.Stop();
     }
   }

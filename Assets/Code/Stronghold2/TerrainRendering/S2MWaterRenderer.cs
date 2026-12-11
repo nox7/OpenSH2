@@ -16,9 +16,12 @@ namespace Assets.Code.Stronghold2.TerrainRendering
       S2MFile map,
       Transform parent = null,
       S2MWaterSettings settings = null,
-      string waterName = null)
+      string waterName = null
+      )
     {
-      if (map == null) throw new ArgumentNullException(nameof(map));
+      if (map == null)
+        throw new ArgumentNullException(nameof(map));
+
       if (map.WaterLayer == null)
         throw new InvalidDataException("The loaded S2M map does not contain a decodable Landscape water layer.");
 
@@ -42,7 +45,8 @@ namespace Assets.Code.Stronghold2.TerrainRendering
         for (int x = 0; x < water.Width; x++)
         {
           S2MWaterType waterType = water.GetWaterType(x, z);
-          if (!water.HasWaterLikeSurface(x, z)) continue;
+          if (!water.HasWaterLikeSurface(x, z))
+            continue;
 
           int cellIndex = z * water.Width + x;
           int heightPlane = waterType == S2MWaterType.Moat
@@ -60,17 +64,22 @@ namespace Assets.Code.Stronghold2.TerrainRendering
 
           float angle = (water.GetFlowAngleDegrees(x, z) + settings.FlowAngleOffsetDegrees) * Mathf.Deg2Rad;
           var flow = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-          if (settings.FlipX) flow.x = -flow.x;
-          if (settings.FlipZ) flow.y = -flow.y;
+          if (settings.FlipX)
+            flow.x = -flow.x;
+
+          if (settings.FlipZ)
+            flow.y = -flow.y;
           // S2M direction tags point opposite to the visible Stronghold 2 video flow.
           flow = -flow;
-          for (int i = 0; i < 4; i++) flowVectors.Add(flow);
+          for (int i = 0; i < 4; i++)
+            flowVectors.Add(flow);
 
           byte rawWater = water.GetRawLandscapeFeatureValue(x, z);
           byte materialId = water.SurfaceMaterialIds[cellIndex];
           byte direction = water.GetFlowDirection(x, z);
           var encodedCell = new Color32(rawWater, materialId, direction, 255);
-          for (int i = 0; i < 4; i++) cellData.Add(encodedCell);
+          for (int i = 0; i < 4; i++)
+            cellData.Add(encodedCell);
 
           List<int> triangles = waterType switch
           {
@@ -103,7 +112,9 @@ namespace Assets.Code.Stronghold2.TerrainRendering
       mesh.RecalculateBounds();
 
       var waterObject = new GameObject(string.IsNullOrWhiteSpace(waterName) ? "S2M Water" : waterName);
-      if (parent != null) waterObject.transform.SetParent(parent, worldPositionStays: false);
+      if (parent != null)
+        waterObject.transform.SetParent(parent, worldPositionStays: false);
+
       waterObject.AddComponent<MeshFilter>().sharedMesh = mesh;
       MeshRenderer meshRenderer = waterObject.AddComponent<MeshRenderer>();
 
@@ -128,6 +139,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
       AddVideoBinding(videoBindings, meshRenderer.sharedMaterials[3], settings.GameInstallPath, settings.MoatVideoRelativePath, settings.MoatPlaybackSpeed);
       if (videoBindings.Count > 0)
         waterObject.AddComponent<S2MWaterVideoPlayer>().Initialize(videoBindings);
+
       return waterObject;
     }
 
@@ -140,7 +152,8 @@ namespace Assets.Code.Stronghold2.TerrainRendering
       int cellIndex,
       int gridX,
       int gridZ,
-      int corner)
+      int corner
+      )
     {
       float x = settings.FlipX ? heights.Width - gridX : gridX;
       float z = settings.FlipZ ? heights.Height - gridZ : gridZ;
@@ -154,7 +167,8 @@ namespace Assets.Code.Stronghold2.TerrainRendering
       List<Vector2> worldCoordinates,
       int x,
       int z,
-      float scale)
+      float scale
+      )
     {
       localCoordinates.Add(new Vector2(0f, 0f));
       localCoordinates.Add(new Vector2(1f, 0f));
@@ -190,7 +204,11 @@ namespace Assets.Code.Stronghold2.TerrainRendering
       };
     }
 
-    private static void AddCellTriangles(List<int> triangles, int start, bool reverseWinding)
+    private static void AddCellTriangles(
+      List<int> triangles,
+      int start,
+      bool reverseWinding
+      )
     {
       if (!reverseWinding)
       {
@@ -221,12 +239,15 @@ namespace Assets.Code.Stronghold2.TerrainRendering
       float opacity,
       bool flowProjectedVideo,
       S2MWaterSettings settings,
-      List<Material> generatedMaterials)
+      List<Material> generatedMaterials
+      )
     {
-      if (configuredMaterial != null) return configuredMaterial;
+      if (configuredMaterial != null)
+        return configuredMaterial;
 
       Shader shader = Shader.Find("OpenSH2/Stronghold 2 Water");
-      if (shader == null) throw new InvalidOperationException("The OpenSH2 water shader was not found.");
+      if (shader == null)
+        throw new InvalidOperationException("The OpenSH2 water shader was not found.");
 
       var material = new Material(shader) { name = name };
       material.SetColor("_BaseColor", color);
@@ -248,19 +269,28 @@ namespace Assets.Code.Stronghold2.TerrainRendering
       Material material,
       string gameInstallPath,
       string relativePath,
-      float playbackSpeed)
+      float playbackSpeed
+      )
     {
       if (material == null || !material.HasProperty("_SurfaceTexture")
-        || string.IsNullOrWhiteSpace(gameInstallPath) || string.IsNullOrWhiteSpace(relativePath)) return;
+        || string.IsNullOrWhiteSpace(gameInstallPath) || string.IsNullOrWhiteSpace(relativePath))
+        return;
+
       bindings.Add(new S2MWaterVideoBinding(
-        material,
-        ResolveGameAssetPath(gameInstallPath, relativePath),
-        playbackSpeed));
+              material,
+              ResolveGameAssetPath(gameInstallPath, relativePath),
+              playbackSpeed));
     }
 
-    private static Texture2D LoadGameTexture(string gameInstallPath, string relativePath, List<Texture2D> generatedTextures)
+    private static Texture2D LoadGameTexture(
+      string gameInstallPath,
+      string relativePath,
+      List<Texture2D> generatedTextures
+      )
     {
-      if (string.IsNullOrWhiteSpace(gameInstallPath) || string.IsNullOrWhiteSpace(relativePath)) return null;
+      if (string.IsNullOrWhiteSpace(gameInstallPath) || string.IsNullOrWhiteSpace(relativePath))
+        return null;
+
       string directPath = ResolveGameAssetPath(gameInstallPath, relativePath);
 
       Texture2D texture = DdsTextureLoader.Load(directPath);
@@ -271,16 +301,20 @@ namespace Assets.Code.Stronghold2.TerrainRendering
     private static string ResolveGameAssetPath(string gameInstallPath, string relativePath)
     {
       string directPath = Path.Combine(gameInstallPath, relativePath);
-      if (File.Exists(directPath)) return directPath;
+      if (File.Exists(directPath))
+        return directPath;
 
       string directory = Path.GetDirectoryName(directPath);
       string fileName = Path.GetFileName(directPath);
       if (!Directory.Exists(directory))
         throw new DirectoryNotFoundException($"Stronghold 2 water-asset directory was not found: {directory}");
+
       foreach (string candidate in Directory.EnumerateFiles(directory))
       {
-        if (string.Equals(Path.GetFileName(candidate), fileName, StringComparison.OrdinalIgnoreCase)) return candidate;
+        if (string.Equals(Path.GetFileName(candidate), fileName, StringComparison.OrdinalIgnoreCase))
+          return candidate;
       }
+
       throw new FileNotFoundException($"Stronghold 2 water asset was not found: {relativePath}", directPath);
     }
 
@@ -288,36 +322,51 @@ namespace Assets.Code.Stronghold2.TerrainRendering
     {
       if (settings.HorizontalCellSize <= 0f)
         throw new ArgumentOutOfRangeException(nameof(settings.HorizontalCellSize));
+
       if (settings.HeightUnitScale <= 0f)
         throw new ArgumentOutOfRangeException(nameof(settings.HeightUnitScale));
+
       if (settings.RiverTextureScale <= 0f)
         throw new ArgumentOutOfRangeException(nameof(settings.RiverTextureScale));
+
       if (settings.SeaTextureScale <= 0f)
         throw new ArgumentOutOfRangeException(nameof(settings.SeaTextureScale));
+
       if (settings.PitchSwampTextureScale <= 0f)
         throw new ArgumentOutOfRangeException(nameof(settings.PitchSwampTextureScale));
+
       if (settings.MoatTextureScale <= 0f)
         throw new ArgumentOutOfRangeException(nameof(settings.MoatTextureScale));
+
       if (settings.RiverPlaybackSpeed < 0f)
         throw new ArgumentOutOfRangeException(nameof(settings.RiverPlaybackSpeed));
+
       if (settings.SeaPlaybackSpeed < 0f)
         throw new ArgumentOutOfRangeException(nameof(settings.SeaPlaybackSpeed));
+
       if (settings.MoatPlaybackSpeed < 0f)
         throw new ArgumentOutOfRangeException(nameof(settings.MoatPlaybackSpeed));
+
       if (settings.SurfaceBrightness < 0f)
         throw new ArgumentOutOfRangeException(nameof(settings.SurfaceBrightness));
+
       if (settings.SunGlintIntensity < 0f)
         throw new ArgumentOutOfRangeException(nameof(settings.SunGlintIntensity));
+
       if (settings.SunGlintSharpness < 4f)
         throw new ArgumentOutOfRangeException(nameof(settings.SunGlintSharpness));
+
       if (settings.WaveNormalStrength < 0f)
         throw new ArgumentOutOfRangeException(nameof(settings.WaveNormalStrength));
+
       if (map.HeightLayer?.CornerHeightPlanes == null
-        || settings.SurfaceHeightPlane < 0
-        || settings.SurfaceHeightPlane >= map.HeightLayer.CornerHeightPlanes.Length)
+              || settings.SurfaceHeightPlane < 0
+              || settings.SurfaceHeightPlane >= map.HeightLayer.CornerHeightPlanes.Length)
         throw new InvalidDataException("The selected water-surface corner-height plane is unavailable.");
+
       if (settings.MoatHeightPlane < 0 || settings.MoatHeightPlane >= map.HeightLayer.CornerHeightPlanes.Length)
         throw new InvalidDataException("The selected moat corner-height plane is unavailable.");
+
       if (map.WaterLayer.Width != map.HeightLayer.Width || map.WaterLayer.Height != map.HeightLayer.Height)
         throw new InvalidDataException("Landscape and HeightLayer dimensions do not match.");
     }
@@ -329,7 +378,11 @@ namespace Assets.Code.Stronghold2.TerrainRendering
     private IReadOnlyList<Material> GeneratedMaterials { get; set; }
     private IReadOnlyList<Texture2D> GeneratedTextures { get; set; }
 
-    public void Initialize(Mesh mesh, IReadOnlyList<Material> materials, IReadOnlyList<Texture2D> textures)
+    public void Initialize(
+      Mesh mesh,
+      IReadOnlyList<Material> materials,
+      IReadOnlyList<Texture2D> textures
+      )
     {
       GeneratedMesh = mesh;
       GeneratedMaterials = materials;
@@ -340,16 +393,23 @@ namespace Assets.Code.Stronghold2.TerrainRendering
     {
       DestroyGenerated(GeneratedMesh);
       if (GeneratedMaterials != null)
-        foreach (Material material in GeneratedMaterials) DestroyGenerated(material);
+        foreach (Material material in GeneratedMaterials)
+          DestroyGenerated(material);
+
       if (GeneratedTextures != null)
-        foreach (Texture2D texture in GeneratedTextures) DestroyGenerated(texture);
+        foreach (Texture2D texture in GeneratedTextures)
+          DestroyGenerated(texture);
     }
 
     private static void DestroyGenerated(UnityEngine.Object generatedObject)
     {
-      if (generatedObject == null) return;
-      if (Application.isPlaying) Destroy(generatedObject);
-      else DestroyImmediate(generatedObject);
+      if (generatedObject == null)
+        return;
+
+      if (Application.isPlaying)
+        Destroy(generatedObject);
+      else
+        DestroyImmediate(generatedObject);
     }
   }
 }

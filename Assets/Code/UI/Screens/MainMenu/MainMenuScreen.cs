@@ -27,14 +27,18 @@ namespace Assets.Code.UI.Screens.MainMenu
       this.play = play;
       root.Q<Label>("build-version").text = $"v{Constants.Version} OpenSH2";
       font = Font.CreateDynamicFontFromOSFont(new[] { "Georgia", "Times New Roman" }, 18);
-      if (font != null) root.style.unityFontDefinition = FontDefinition.FromFont(font);
+      if (font != null)
+        root.style.unityFontDefinition = FontDefinition.FromFont(font);
+
       root.Q<Button>("play").clicked += play;
       root.Q<Button>("exit").clicked += Exit;
     }
 
     public void Show()
     {
-      if (shown) return;
+      if (shown)
+        return;
+
       shown = true;
       root.Q<Image>("logo").image = assets.Load(UIAssets.LogoTexture);
       foreach (var button in root.Query<Button>().ToList())
@@ -42,6 +46,7 @@ namespace Assets.Code.UI.Screens.MainMenu
         SetBackground(button, UIAssets.FancyButtonTexture);
         SetBackground(button.Q(className: "button-highlight"), UIAssets.FancyButtonHighlightTexture);
       }
+
       root.style.display = DisplayStyle.Flex;
       background = Video("background-video", VideoFilePaths.MainMenuBackground, true);
       opening = Video("curtain-opening", VideoFilePaths.MainMenuCurtainOpen, false);
@@ -50,7 +55,12 @@ namespace Assets.Code.UI.Screens.MainMenu
       idle.FirstFrame += HideOpening;
     }
 
-    private IVideoSurface Video(string element, string path, bool loop, bool autoplay = true)
+    private IVideoSurface Video(
+      string element,
+      string path,
+      bool loop,
+      bool autoplay = true
+      )
     {
       var image = root.Q<Image>(element);
       return new BinkVideoSurface(image, path, loop, autoplay);
@@ -59,15 +69,19 @@ namespace Assets.Code.UI.Screens.MainMenu
     private void SetBackground(VisualElement element, string path)
     {
       var texture = assets.Load(path);
-      if (texture != null) element.style.backgroundImage = new StyleBackground(texture);
+      if (texture != null)
+        element.style.backgroundImage = new StyleBackground(texture);
     }
 
     public void Tick()
     {
-      if (!shown) return;
+      if (!shown)
+        return;
+
       background?.Tick();
       opening?.Tick();
       idle?.Tick();
+
       if (!idleRequested && opening != null && opening.IsFinished)
       {
         idleRequested = true;
@@ -95,7 +109,9 @@ namespace Assets.Code.UI.Screens.MainMenu
       root.style.display = DisplayStyle.None;
       background?.Dispose();
       opening?.Dispose();
-      if (idle != null) idle.FirstFrame -= HideOpening;
+      if (idle != null)
+        idle.FirstFrame -= HideOpening;
+
       idle?.Dispose();
       background = opening = idle = null;
       idleRequested = false;
@@ -108,7 +124,8 @@ namespace Assets.Code.UI.Screens.MainMenu
       root.Q<Button>("play").clicked -= play;
       root.Q<Button>("exit").clicked -= Exit;
       assets.Dispose();
-      if (font != null) UnityEngine.Object.Destroy(font);
+      if (font != null)
+        UnityEngine.Object.Destroy(font);
     }
   }
 }

@@ -11,10 +11,20 @@ namespace Assets.Code.UI.Screens.CampaignSelection
   {
     private const string Art = Constants.GamePath + "/ui/campaign_screen/";
     private const string General = Constants.GamePath + "/ui/general/";
-    private static readonly string[] Titles = {
-      "The Search for the King", "First Command", "Edwin's Rescue", "The Bull in the Borderlands",
-      "Return to the Monastery", "Olaf Grimtooth, Your Time Has Come", "Defense of the Abbey",
-      "Hawks Nest", "Lord Barclay's Castle", "Siege of the Abbey", "Treachery", "To Capture a King"
+    private static readonly string[] Titles =
+    {
+      "The Search for the King",
+      "First Command",
+      "Edwin's Rescue",
+      "The Bull in the Borderlands",
+      "Return to the Monastery",
+      "Olaf Grimtooth, Your Time Has Come",
+      "Defense of the Abbey",
+      "Hawks Nest",
+      "Lord Barclay's Castle",
+      "Siege of the Abbey",
+      "Treachery",
+      "To Capture a King"
     };
     private readonly VisualElement root;
     private readonly UserProfileStore profile;
@@ -27,9 +37,17 @@ namespace Assets.Code.UI.Screens.CampaignSelection
     private int selected = 1;
     private bool nextHovered;
 
-    public CampaignSelectionScreen(VisualElement root, Action back, UserProfileStore profile, Action<int> launch = null)
+    public CampaignSelectionScreen(
+      VisualElement root,
+      Action back,
+      UserProfileStore profile,
+      Action<int> launch = null
+      )
     {
-      this.root = root; this.back = back; this.profile = profile; this.launch = launch;
+      this.root = root;
+      this.back = back;
+      this.profile = profile;
+      this.launch = launch;
       progress = new CampaignProgress(profile);
       for (int chapter = 1; chapter <= 12; chapter++)
       {
@@ -41,6 +59,7 @@ namespace Assets.Code.UI.Screens.CampaignSelection
         button.clicked += select;
         unbind.Add(() => button.clicked -= select);
       }
+
       BindNavigation("campaign-back", "nav_left", back);
       BindNavigation("campaign-continue", "nav_right", Continue);
       // The enabled hover region receives pointer events even while mission launch is disabled.
@@ -53,10 +72,15 @@ namespace Assets.Code.UI.Screens.CampaignSelection
       next.SetEnabled(launch != null);
       next.tooltip = launch == null ? "Campaign mission loading is not implemented yet." : "Play selected chapter";
       font = Font.CreateDynamicFontFromOSFont(new[] { "Georgia", "Times New Roman" }, 18);
-      if (font != null) root.style.unityFontDefinition = FontDefinition.FromFont(font);
+      if (font != null)
+        root.style.unityFontDefinition = FontDefinition.FromFont(font);
     }
 
-    private void BindNavigation(string name, string art, Action action)
+    private void BindNavigation(
+      string name,
+      string art,
+      Action action
+      )
     {
       var button = root.Q<Button>(name);
       SetArt(button.Q(className: "normal-art"), General + art + ".tga");
@@ -68,7 +92,8 @@ namespace Assets.Code.UI.Screens.CampaignSelection
     private void SetArt(VisualElement element, string path)
     {
       var texture = assets.Load(path);
-      if (texture != null) element.style.backgroundImage = new StyleBackground(texture);
+      if (texture != null)
+        element.style.backgroundImage = new StyleBackground(texture);
     }
 
     private void RefreshProgress()
@@ -78,7 +103,9 @@ namespace Assets.Code.UI.Screens.CampaignSelection
         var button = root.Q<Button>("campaign-chapter-" + chapter);
         bool visible = progress.IsVisible(chapter);
         button.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
-        if (!visible) continue;
+        if (!visible)
+          continue;
+
         string faction = chapter <= 6 ? "red" : chapter <= 9 ? "good" : "bad";
         string state = chapter == progress.LastAttempted || !progress.IsCompleted(chapter) ? "current" : "complete";
         SetArt(button.Q(className: "chapter-symbol"), Art + "symbol_" + faction + "_" + state + ".tga");
@@ -87,7 +114,9 @@ namespace Assets.Code.UI.Screens.CampaignSelection
 
     private void Select(int chapter)
     {
-      if (!progress.IsVisible(chapter)) return;
+      if (!progress.IsVisible(chapter))
+        return;
+
       selected = chapter;
       SetArt(root.Q("campaign-background"), Art + "campaign_chapter" + chapter + ".jpg");
       RefreshTitle();
@@ -95,8 +124,18 @@ namespace Assets.Code.UI.Screens.CampaignSelection
         root.Q<Button>("campaign-chapter-" + i).EnableInClassList("selected", i == chapter);
     }
 
-    private void OnNextEnter(PointerEnterEvent evt) { nextHovered = true; RefreshTitle(); }
-    private void OnNextLeave(PointerLeaveEvent evt) { nextHovered = false; RefreshTitle(); }
+    private void OnNextEnter(PointerEnterEvent evt)
+    {
+      nextHovered = true;
+      RefreshTitle();
+    }
+
+    private void OnNextLeave(PointerLeaveEvent evt)
+    {
+      nextHovered = false;
+      RefreshTitle();
+    }
+
     private void RefreshTitle()
     {
       root.Q<Label>("campaign-title").text = nextHovered ? $"Play Mission {selected}" : Titles[selected - 1];
@@ -104,7 +143,9 @@ namespace Assets.Code.UI.Screens.CampaignSelection
 
     private void Continue()
     {
-      if (launch == null) return;
+      if (launch == null)
+        return;
+
       profile.RecordWarChapterAttempt(selected);
       launch(selected);
     }
@@ -113,19 +154,34 @@ namespace Assets.Code.UI.Screens.CampaignSelection
     {
       nextHovered = false;
       RefreshProgress();
-      if (!progress.IsVisible(selected)) selected = 1;
+      if (!progress.IsVisible(selected))
+        selected = 1;
+
       Select(selected);
       root.style.display = DisplayStyle.Flex;
       root.Focus();
     }
-    public void Hide() { nextHovered = false; RefreshTitle(); root.style.display = DisplayStyle.None; }
-    public void Tick() { }
+
+    public void Hide()
+    {
+      nextHovered = false;
+      RefreshTitle();
+      root.style.display = DisplayStyle.None;
+    }
+
+    public void Tick()
+    { }
+
     public void Dispose()
     {
       Hide();
-      foreach (var remove in unbind) remove();
-      unbind.Clear(); assets.Dispose();
-      if (font != null) UnityEngine.Object.Destroy(font);
+      foreach (var remove in unbind)
+        remove();
+
+      unbind.Clear();
+      assets.Dispose();
+      if (font != null)
+        UnityEngine.Object.Destroy(font);
     }
   }
 }

@@ -11,11 +11,21 @@ namespace Assets.Code.Simulation.Population
     public int EstateId { get; }
     public int Capacity { get; }
     public IReadOnlyList<CampfireSeat> Seats { get; }
-    public CampfirePopulation(int keepId, int estateId, int hovelCount, PopulationSettings settings = null)
+
+    public CampfirePopulation(
+      int keepId,
+      int estateId,
+      int hovelCount,
+      PopulationSettings settings = null
+      )
     {
-      if (hovelCount < 0) throw new ArgumentOutOfRangeException(nameof(hovelCount));
-      settings ??= new PopulationSettings(); settings.Validate();
-      KeepId = keepId; EstateId = estateId;
+      if (hovelCount < 0)
+        throw new ArgumentOutOfRangeException(nameof(hovelCount));
+
+      settings ??= new PopulationSettings();
+      settings.Validate();
+      KeepId = keepId;
+      EstateId = estateId;
       Capacity = checked(8 + PeasantsPerHovel * hovelCount);
       var seats = new List<CampfireSeat>(Capacity);
       for (int ring = 0; seats.Count < Capacity; ring++)
@@ -29,6 +39,7 @@ namespace Assets.Code.Simulation.Population
             (float)(angle * 180 / Math.PI + 180), ring));
         }
       }
+
       Seats = seats.AsReadOnly();
     }
   }
@@ -39,7 +50,18 @@ namespace Assets.Code.Simulation.Population
     public float Z { get; }
     public float HeadingDegrees { get; }
     public int Ring { get; }
-    public CampfireSeat(float x, float z, float heading, int ring)
-    { X = x; Z = z; HeadingDegrees = heading; Ring = ring; }
+
+    public CampfireSeat(
+      float x,
+      float z,
+      float heading,
+      int ring
+      )
+    {
+      X = x;
+      Z = z;
+      HeadingDegrees = heading;
+      Ring = ring;
+    }
   }
 }

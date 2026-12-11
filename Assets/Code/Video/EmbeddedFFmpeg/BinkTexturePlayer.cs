@@ -24,6 +24,7 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
     {
       if (float.IsNaN(playbackSpeed) || float.IsInfinity(playbackSpeed) || playbackSpeed < 0)
         throw new ArgumentOutOfRangeException(nameof(playbackSpeed));
+
       this.path = path;
       PlaybackSpeed = playbackSpeed;
       decoder = new BinkFrameDecoder(path, true);
@@ -31,29 +32,56 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
 
     public void Tick(float deltaTime)
     {
-      if (disposed || Error != null) return;
-      if (decoder.Failure != null) { Fail(decoder.Failure.Message); return; }
-      if (!started && preparation.Elapsed.TotalSeconds > 30) { Fail("Preparation timed out."); return; }
+      if (disposed || Error != null)
+        return;
+
+      if (decoder.Failure != null)
+      {
+        Fail(decoder.Failure.Message);
+        return;
+      }
+
+      if (!started && preparation.Elapsed.TotalSeconds > 30)
+      {
+        Fail("Preparation timed out.");
+        return;
+      }
+
       var info = decoder.Info;
-      if (info == null) return;
+      if (info == null)
+        return;
+
       if (started && !float.IsNaN(deltaTime) && !float.IsInfinity(deltaTime))
         seconds += Math.Max(0, deltaTime) * PlaybackSpeed;
-      if (pending == null && !decoder.TryTake(out pending)) return;
+
+      if (pending == null && !decoder.TryTake(out pending))
+        return;
+
       if (!started)
       {
         // A zero-speed player still shows frame zero. Loading time never advances its clock.
         Texture = new Texture2D(info.Width, info.Height, TextureFormat.RGBA32, false, false)
-        { name = "Bink terrain: " + System.IO.Path.GetFileName(path), wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear };
+        {
+          name = "Bink terrain: " + System.IO.Path.GetFileName(path),
+          wrapMode = TextureWrapMode.Repeat,
+          filterMode = FilterMode.Bilinear
+        };
         started = true;
       }
+
       BinkFrame selected = null;
       while (pending != null && pending.Seconds <= seconds)
       {
-        if (selected != null) decoder.Recycle(selected);
+        if (selected != null)
+          decoder.Recycle(selected);
+
         selected = pending;
         pending = decoder.TryTake(out var next) ? next : null;
       }
-      if (selected == null) return;
+
+      if (selected == null)
+        return;
+
       Texture.LoadRawTextureData(selected.Pixels);
       Texture.Apply(false, false);
       PresentedSeconds = selected.Seconds;
@@ -71,14 +99,19 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
 
     public void Dispose()
     {
-      if (disposed) return;
+      if (disposed)
+        return;
+
       disposed = true;
       decoder.Dispose();
       pending = null;
+
       if (Texture != null)
       {
-        if (Application.isPlaying) UnityEngine.Object.Destroy(Texture);
-        else UnityEngine.Object.DestroyImmediate(Texture);
+        if (Application.isPlaying)
+          UnityEngine.Object.Destroy(Texture);
+        else
+          UnityEngine.Object.DestroyImmediate(Texture);
       }
     }
   }

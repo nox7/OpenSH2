@@ -55,6 +55,7 @@ public static class WallRenderValidation
           Check(material.mainTexture != null, "Missing installed wall texture");
           Check(!ShaderUtil.ShaderHasError(material.shader), "Material shader error");
         }
+
         for (int i = 0; i < indices.Length; i += 3)
         {
           int a = indices[i], b = indices[i + 1], c = indices[i + 2];
@@ -66,6 +67,7 @@ public static class WallRenderValidation
         foreach (int index in mesh.GetTriangles(1))
           Check(normals[index].y > 0f, "Wall-top material leaked onto a vertical exterior face");
       }
+
       Physics.SyncTransforms();
       Check(Hit(walls, new Ray(new Vector3(198.5f, 1f, 14.5f), Vector3.forward), out _), "North exterior side missing/backfacing");
       Check(Hit(walls, new Ray(new Vector3(198.5f, 10f, 15.5f), Vector3.down), out float top) && Mathf.Abs(top - 3.25f) < 0.01f, "Saved stone walk/collider height");
@@ -82,7 +84,13 @@ public static class WallRenderValidation
 
       // Exercise reflections and non-default scale, including collider transforms.
       var flipped = S2MWallRenderer.Render(map, Installation, null,
-        new S2MTerrainSettings { FlipX = true, FlipZ = true, HorizontalCellSize = 2f, HeightUnitScale = 2f / 1024f });
+        new S2MTerrainSettings
+        {
+          FlipX = true,
+          FlipZ = true,
+          HorizontalCellSize = 2f,
+          HeightUnitScale = 2f / 1024f
+        });
       Physics.SyncTransforms();
       Check(Hit(flipped, new Ray(new Vector3((256f - 198.5f) * 2f, 20f, (256f - 15.5f) * 2f), Vector3.down), out float flippedTop)
         && Mathf.Abs(flippedTop - 6.5f) < 0.01f, "Scaled/flipped saved walk collider");
@@ -101,15 +109,18 @@ public static class WallRenderValidation
       RenderSettings.ambientLight = new Color(0.55f, 0.55f, 0.55f);
       RenderSettings.ambientIntensity = 1f;
       var sun = new GameObject("Sun").AddComponent<Light>();
-      sun.type = LightType.Directional; sun.intensity = 1.1f;
+      sun.type = LightType.Directional;
+      sun.intensity = 1.1f;
       sun.transform.rotation = Quaternion.Euler(45f, -35f, 0f);
       sun.shadows = LightShadows.Soft;
       GameObject terrain = S2MTerrainRenderer.Render(map, world.transform, settings);
       var textureData = new S2MTerrainTextureAssetLoader().Load(map, Installation);
       S2MTerrainTextureRenderer.Apply(terrain, textureData);
       Camera camera = new GameObject("Wall preview").AddComponent<Camera>();
-      camera.enabled = false; camera.orthographic = true;
-      camera.nearClipPlane = 0.1f; camera.farClipPlane = 600f;
+      camera.enabled = false;
+      camera.orthographic = true;
+      camera.nearClipPlane = 0.1f;
+      camera.farClipPlane = 600f;
       camera.clearFlags = CameraClearFlags.SolidColor;
       camera.backgroundColor = new Color(0.12f, 0.15f, 0.18f);
       camera.GetUniversalAdditionalCameraData().renderPostProcessing = false;
@@ -139,16 +150,29 @@ public static class WallRenderValidation
     {
       using var stream = new MemoryStream();
       using var writer = new BinaryWriter(stream);
-      writer.Write(referenceBytes); writer.Write(new byte[referenceBytes]);
-      if (insertBlock) { writer.Write(99); writer.Write(7); writer.Write(new byte[7]); }
-      writer.Write(14); writer.Write(24 * 4);
+      writer.Write(referenceBytes);
+      writer.Write(new byte[referenceBytes]);
+
+      if (insertBlock)
+      {
+        writer.Write(99);
+        writer.Write(7);
+        writer.Write(new byte[7]);
+      }
+
+      writer.Write(14);
+      writer.Write(24 * 4);
       for (int i = 0; i < 4; i++)
       {
-        for (int c = 0; c < 4; c++) writer.Write(1024f + i * 20 + c);
+        for (int c = 0; c < 4; c++)
+          writer.Write(1024f + i * 20 + c);
+
         writer.Write(new byte[] { 1, 2, 8, 8, 7, 6, 5, 4 });
       }
+
       return stream.ToArray();
     }
+
     WallLayer a = WallLayerReader.Read(Payload(4, false));
     WallLayer b = WallLayerReader.Read(Payload(108, true));
     Check(a.Width == 2 && b.GetCell(1, 1).Height3 == 1087f, "Reader assumes fixed stride/offset");
@@ -158,7 +182,15 @@ public static class WallRenderValidation
     byte[] invalid = Payload(4, false);
     Array.Resize(ref invalid, invalid.Length - 1);
     bool rejected = false;
-    try { WallLayerReader.Read(invalid); } catch (InvalidDataException) { rejected = true; }
+    try
+    {
+      WallLayerReader.Read(invalid);
+    }
+    catch (InvalidDataException)
+    {
+      rejected = true;
+    }
+
     Check(rejected, "Truncated layer accepted");
   }
 
@@ -168,19 +200,34 @@ public static class WallRenderValidation
     WallCell[] original = (WallCell[])cells.Clone();
     GameObject step = null;
     int left = 20 * map.WallLayer.Width + 31, right = left + 1;
-    WallCell Cell(float h0, float h1, float h2, float h3, byte sides, byte flags = 0, byte tops = 0)
-      => new(h0, h1, h2, h3, 1, flags, tops, sides, 0, 0, 0, 0);
+
+    WallCell Cell(
+      float h0,
+      float h1,
+      float h2,
+      float h3,
+      byte sides,
+      byte flags = 0,
+      byte tops = 0
+      )
+          => new(h0, h1, h2, h3, 1, flags, tops, sides, 0, 0, 0, 0);
+
     void RenderCells(bool battlements = false)
     {
-      if (step != null) UnityEngine.Object.DestroyImmediate(step);
+      if (step != null)
+        UnityEngine.Object.DestroyImmediate(step);
+
       step = S2MWallRenderer.Render(map, Installation, null, null, new S2MWallRenderSettings { RenderBattlements = battlements });
       Physics.SyncTransforms();
     }
+
     void RenderPair(WallCell a, WallCell b)
     {
-      cells[left] = a; cells[right] = b;
+      cells[left] = a;
+      cells[right] = b;
       RenderCells();
     }
+
     try
     {
       Array.Clear(cells, 0, cells.Length);
@@ -231,7 +278,9 @@ public static class WallRenderValidation
     }
     finally
     {
-      if (step != null) UnityEngine.Object.DestroyImmediate(step);
+      if (step != null)
+        UnityEngine.Object.DestroyImmediate(step);
+
       Array.Copy(original, cells, cells.Length);
     }
   }
@@ -241,19 +290,30 @@ public static class WallRenderValidation
     WallCell[] cells = map.WallLayer.Cells;
     WallCell[] original = (WallCell[])cells.Clone();
     GameObject corner = null;
+
     WallCell Cell(byte top) => new(3328, 3328, 3328, 3328, 1, 0, top, 15, 0, 0, 0, 0);
+
     void Render()
     {
-      if (corner != null) UnityEngine.Object.DestroyImmediate(corner);
+      if (corner != null)
+        UnityEngine.Object.DestroyImmediate(corner);
+
       corner = S2MWallRenderer.Render(map, Installation);
       Physics.SyncTransforms();
     }
+
     try
     {
       // All four convex turns: one corner block covers the former sliver of
       // walkway, with regular gaps on both arms and no internal diagonal faces.
       byte[] masks = { 12, 6, 3, 9 };
-      Vector2[] vertices = { new(31, 31), new(32, 31), new(32, 32), new(31, 32) };
+      Vector2[] vertices =
+      {
+        new(31, 31),
+        new(32, 31),
+        new(32, 32),
+        new(31, 32)
+      };
       Vector2[] inward = { new(1, 1), new(-1, 1), new(-1, -1), new(1, -1) };
       for (int turn = 0; turn < masks.Length; turn++)
       {
@@ -273,11 +333,19 @@ public static class WallRenderValidation
             Vector2 point = vertices[turn] + new Vector2(inward[turn].x * (axis == 0 ? distance : 0.05f),
               inward[turn].y * (axis == 1 ? distance : 0.05f));
             bool merlon = Hit(corner, new Ray(new Vector3(point.x, 10f, point.y), Vector3.down), out float top) && top > 3.8f;
-            if (!merlon) { foundGap = true; gapSamples++; }
-            else if (foundGap) break;
+
+            if (!merlon)
+            {
+              foundGap = true;
+              gapSamples++;
+            }
+            else if (foundGap)
+              break;
           }
+
           Check(Math.Abs(gapSamples - 150) <= 2, $"Corner arm {axis} has irregular gap: {gapSamples / 1000f}");
         }
+
         Vector2 other = vertices[turn] + inward[turn] * 0.49f;
         float minX = Mathf.Min(vertices[turn].x, other.x), maxX = Mathf.Max(vertices[turn].x, other.x);
         float minZ = Mathf.Min(vertices[turn].y, other.y), maxZ = Mathf.Max(vertices[turn].y, other.y);
@@ -288,15 +356,20 @@ public static class WallRenderValidation
           Vector3[] v = mesh.vertices, n = mesh.normals;
           int[] cap = mesh.GetTriangles(2);
           for (int i = 0; i < cap.Length; i += 3)
-            if (Enumerable.Range(0, 3).All(j => v[cap[i+j]].y > 3.8f
-              && v[cap[i+j]].x >= minX - 0.0001f && v[cap[i+j]].x <= maxX + 0.0001f
-              && v[cap[i+j]].z >= minZ - 0.0001f && v[cap[i+j]].z <= maxZ + 0.0001f)) caps++;
+            if (Enumerable.Range(0, 3).All(j => v[cap[i + j]].y > 3.8f
+              && v[cap[i + j]].x >= minX - 0.0001f && v[cap[i + j]].x <= maxX + 0.0001f
+              && v[cap[i + j]].z >= minZ - 0.0001f && v[cap[i + j]].z <= maxZ + 0.0001f))
+              caps++;
+
           foreach (int index in mesh.GetTriangles(0))
-            if (Mathf.Abs(n[index].y) < 0.01f && Mathf.Abs(n[index].x) > 0.3f && Mathf.Abs(n[index].z) > 0.3f) internalFaces++;
+            if (Mathf.Abs(n[index].y) < 0.01f && Mathf.Abs(n[index].x) > 0.3f && Mathf.Abs(n[index].z) > 0.3f)
+              internalFaces++;
         }
+
         Check(caps == 4, $"Extended corner cap should have two joined quads, got {caps} triangles");
         Check(internalFaces == 0, "Corner contains an internal diagonal wall face");
-        if (turn == 0) Preview(camera, new Vector3(31.2f, 3.6f, 31.2f), new Vector3(-3f, 4f, -4f), 1f, "merged-corner-detail.png");
+        if (turn == 0)
+          Preview(camera, new Vector3(31.2f, 3.6f, 31.2f), new Vector3(-3f, 4f, -4f), 1f, "merged-corner-detail.png");
       }
 
       // Concave turn using two edge owners on opposite sides of X=32, with
@@ -313,21 +386,37 @@ public static class WallRenderValidation
     }
     finally
     {
-      if (corner != null) UnityEngine.Object.DestroyImmediate(corner);
+      if (corner != null)
+        UnityEngine.Object.DestroyImmediate(corner);
+
       Array.Copy(original, cells, cells.Length);
     }
   }
 
-  private static bool Hit(GameObject root, Ray ray, out float y)
+  private static bool Hit(
+    GameObject root,
+    Ray ray,
+    out float y
+    )
   {
-    float closest = float.PositiveInfinity; y = 0f;
+    float closest = float.PositiveInfinity;
+    y = 0f;
     foreach (MeshCollider collider in root.GetComponentsInChildren<MeshCollider>())
       if (collider.Raycast(ray, out RaycastHit hit, 50f) && hit.distance < closest)
-      { closest = hit.distance; y = hit.point.y; }
+      {
+        closest = hit.distance;
+        y = hit.point.y;
+      }
+
     return !float.IsPositiveInfinity(closest);
   }
 
-  private static void SolarChecks(S2MFile map, GameObject walls, Camera camera, Transform parent)
+  private static void SolarChecks(
+    S2MFile map,
+    GameObject walls,
+    Camera camera,
+    Transform parent
+    )
   {
     // Inspect/render the installed bedchamber, rather than patching its height
     // or inventing an extra building-owned wall-top mesh.
@@ -346,7 +435,9 @@ public static class WallRenderValidation
         foreach (Granny2TriangleGroup group in mesh.TriangleGroups)
         {
           string path = mesh.Materials[group.MaterialIndex].TexturePath.Replace('\\', '/');
-          if (!path.EndsWith("/walltop.DDS", StringComparison.OrdinalIgnoreCase)) continue;
+          if (!path.EndsWith("/walltop.DDS", StringComparison.OrdinalIgnoreCase))
+            continue;
+
           for (int tri = group.TriangleFirst; tri < group.TriangleFirst + group.TriangleCount; tri++)
           {
             Vector3 point = Vector3.zero;
@@ -355,35 +446,49 @@ public static class WallRenderValidation
               int index = mesh.Indices[tri * 3 + j] * 8;
               point += new Vector3(mesh.VertexData[index], mesh.VertexData[index + 2], mesh.VertexData[index + 1]) / (204.8f * 3f);
             }
+
             point = solar.transform.TransformPoint(point);
             int x = Mathf.FloorToInt(point.x), z = Mathf.FloorToInt(point.z);
-            if (x < 0 || z < 0 || x >= map.MapSize || z >= map.MapSize) continue;
+            if (x < 0 || z < 0 || x >= map.MapSize || z >= map.MapSize)
+              continue;
+
             WallCell cell = map.WallLayer.GetCell(x, z);
-            if (!cell.HasWall) continue;
+            if (!cell.HasWall)
+              continue;
+
             float tx = point.x - x, tz = point.z - z;
             float saved = Mathf.Lerp(Mathf.Lerp(cell.GetHeight(2), cell.GetHeight(3), tx),
               Mathf.Lerp(cell.GetHeight(0), cell.GetHeight(1), tx), tz) / 1024f;
             float gap = Mathf.Abs(saved - point.y);
             Check(gap < 0.02f, "Saved wall height does not meet existing bedchamber deck");
             maximumGap = Mathf.Max(maximumGap, gap);
+
             if (Hit(walls, new Ray(new Vector3(point.x, saved + 2f, point.z), Vector3.down), out float rendered)
-              && Mathf.Abs(rendered - saved) < 0.005f)
+                          && Mathf.Abs(rendered - saved) < 0.005f)
             {
               compared++;
               Check(Mathf.Abs(rendered - point.y) < 0.02f, "Rendered wall deck floats over the building deck");
             }
           }
         }
+
       Vector3 target = solar.transform.TransformPoint(new Vector3(2f, 3.25f, 2f));
       Preview(camera, target, new Vector3(-7f, 4f, -8f), 4.2f, $"bedchamber-join-{preview}.png");
       Preview(camera, target, new Vector3(7f, 0.2f, 8f), 3f, $"bedchamber-back-{preview}.png");
       preview++;
     }
+
     Check(compared > 0, "No bedchamber deck samples compared to rendered wall");
     File.WriteAllText(Path.Combine(Output, "building-join.txt"), $"{compared} deck triangle samples compared; maximum saved/model difference {maximumGap:F6} map units.\n");
   }
 
-  private static void Preview(Camera camera, Vector3 target, Vector3 offset, float size, string name)
+  private static void Preview(
+    Camera camera,
+    Vector3 target,
+    Vector3 offset,
+    float size,
+    string name
+    )
   {
     camera.transform.position = target + offset;
     camera.transform.LookAt(target);
@@ -394,17 +499,24 @@ public static class WallRenderValidation
     RenderPipeline.SubmitRenderRequest(camera, new UniversalRenderPipeline.SingleCameraRequest { destination = render });
     RenderTexture.active = render;
     var image = new Texture2D(1200, 900, TextureFormat.RGB24, false);
-    image.ReadPixels(new Rect(0, 0, 1200, 900), 0, 0); image.Apply();
+    image.ReadPixels(new Rect(0, 0, 1200, 900), 0, 0);
+    image.Apply();
     File.WriteAllBytes(Path.Combine(Output, name), image.EncodeToPNG());
     RenderTexture.active = null;
-    UnityEngine.Object.DestroyImmediate(image); UnityEngine.Object.DestroyImmediate(render);
+    UnityEngine.Object.DestroyImmediate(image);
+    UnityEngine.Object.DestroyImmediate(render);
   }
 
   private static void Check(bool condition, string reason)
   {
-    if (!condition) throw new Exception(reason);
+    if (!condition)
+      throw new Exception(reason);
   }
 
-  private static bool ShortHit(GameObject root, Ray ray, float distance)
+  private static bool ShortHit(
+    GameObject root,
+    Ray ray,
+    float distance
+    )
     => root.GetComponentsInChildren<MeshCollider>().Any(c => c.Raycast(ray, out _, distance));
 }

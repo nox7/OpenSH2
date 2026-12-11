@@ -18,6 +18,7 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
     {
       // Data payload marker
       var payloadMarker = reader.ReadInt32();
+
       if (payloadMarker != S2MReaderUtils.DataPayloadMarker)
       {
         throw new InvalidDataException($"Expected data payload marker {S2MReaderUtils.DataPayloadMarker}, but got {payloadMarker}");
@@ -36,6 +37,7 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
     {
       // Read 4 object-terminator bytes (AF1EFFFF)
       var terminator = reader.ReadInt32();
+
       if (terminator != S2MReaderUtils.TrailerMarker)
       {
         throw new InvalidDataException($"Invalid object terminator. Got {terminator:X8}");
@@ -52,7 +54,8 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
       {
         byte value = reader.ReadByte();
         payload.Add(value);
-        if (windowCount < 4) window[windowCount++] = value;
+        if (windowCount < 4)
+          window[windowCount++] = value;
         else
         {
           window[0] = window[1];

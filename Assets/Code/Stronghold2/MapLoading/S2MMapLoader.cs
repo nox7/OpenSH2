@@ -22,7 +22,8 @@ namespace Assets.Code.Stronghold2.MapLoading
 
     private void Start()
     {
-      if (loadOnStart) LoadMap();
+      if (loadOnStart)
+        LoadMap();
     }
 
     [ContextMenu("Load S2M Map")]

@@ -2,7 +2,13 @@ using System;
 
 namespace Assets.Code.Stronghold2.S2MReader.Resources
 {
-  public enum KeepSize { Wooden, Small, Medium, Large }
+  public enum KeepSize
+  {
+    Wooden,
+    Small,
+    Medium,
+    Large
+  }
 
   /// <summary>A keep's model transform from its inherited Building payload.</summary>
   public sealed class Keep : BuildingPlacement

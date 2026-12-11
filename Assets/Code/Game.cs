@@ -26,7 +26,11 @@ namespace Assets.Code
     public Simulation.SimulationClock Simulation { get; } = new();
     public Simulation.Economy.EstateInventory Inventory { get; internal set; }
     public Stronghold2.MapLoading.S2MAiRuntime AI { get; internal set; }
-    public bool IsPaused { get => Simulation.IsPaused; set => Simulation.IsPaused = value; }
+    public bool IsPaused
+    {
+      get => Simulation.IsPaused;
+      set => Simulation.IsPaused = value;
+    }
 
   }
 }

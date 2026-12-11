@@ -15,14 +15,22 @@ namespace Assets.Code.UI.Screens.Shared
     private Button hovered, focused;
     private bool shown;
 
-    public ScreenContext(Label description, string defaultText = "", Image preview = null)
+    public ScreenContext(
+      Label description,
+      string defaultText = "",
+      Image preview = null
+      )
     {
       this.description = description;
       this.defaultText = defaultText;
       this.preview = preview;
     }
 
-    public void Bind(Button button, string text, Texture2D image = null)
+    public void Bind(
+      Button button,
+      string text,
+      Texture2D image = null
+      )
     {
       entries.Add(button, (text, image));
       button.RegisterCallback<PointerEnterEvent>(Enter);
@@ -31,22 +39,60 @@ namespace Assets.Code.UI.Screens.Shared
       button.RegisterCallback<FocusOutEvent>(Blur);
     }
 
-    private void Enter(PointerEnterEvent evt) { hovered = (Button)evt.currentTarget; Refresh(); }
-    private void Leave(PointerLeaveEvent evt) { if (hovered == evt.currentTarget) hovered = null; Refresh(); }
-    private void Focus(FocusInEvent evt) { focused = (Button)evt.currentTarget; Refresh(); }
-    private void Blur(FocusOutEvent evt) { if (focused == evt.currentTarget) focused = null; Refresh(); }
+    private void Enter(PointerEnterEvent evt)
+    {
+      hovered = (Button)evt.currentTarget;
+      Refresh();
+    }
+
+    private void Leave(PointerLeaveEvent evt)
+    {
+      if (hovered == evt.currentTarget)
+        hovered = null;
+
+      Refresh();
+    }
+
+    private void Focus(FocusInEvent evt)
+    {
+      focused = (Button)evt.currentTarget;
+      Refresh();
+    }
+
+    private void Blur(FocusOutEvent evt)
+    {
+      if (focused == evt.currentTarget)
+        focused = null;
+
+      Refresh();
+    }
+
     private void Refresh()
     {
       var active = hovered ?? focused;
       bool hasContext = shown && active != null && entries.ContainsKey(active);
       description.text = hasContext ? entries[active].Text : defaultText;
-      if (preview == null) return;
+      if (preview == null)
+        return;
+
       preview.image = hasContext ? entries[active].Preview : null;
       preview.style.display = preview.image == null ? DisplayStyle.None : DisplayStyle.Flex;
     }
 
-    public void Show() { shown = true; hovered = focused = null; Refresh(); }
-    public void Hide() { shown = false; hovered = focused = null; Refresh(); }
+    public void Show()
+    {
+      shown = true;
+      hovered = focused = null;
+      Refresh();
+    }
+
+    public void Hide()
+    {
+      shown = false;
+      hovered = focused = null;
+      Refresh();
+    }
+
     public void Dispose()
     {
       Hide();
@@ -57,6 +103,7 @@ namespace Assets.Code.UI.Screens.Shared
         button.UnregisterCallback<FocusInEvent>(Focus);
         button.UnregisterCallback<FocusOutEvent>(Blur);
       }
+
       entries.Clear();
     }
   }

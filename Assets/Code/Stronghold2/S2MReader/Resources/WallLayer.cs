@@ -11,7 +11,9 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
 
     public WallCell GetCell(int x, int z)
     {
-      if (x < 0 || x >= Width || z < 0 || z >= Height) throw new ArgumentOutOfRangeException();
+      if (x < 0 || x >= Width || z < 0 || z >= Height)
+        throw new ArgumentOutOfRangeException();
+
       return Cells[z * Width + x];
     }
   }
@@ -24,12 +26,33 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
     public bool HasWall => Shape >= 1 && Shape <= 5;
     public bool IsWood => (Flags & 2) != 0;
 
-    public WallCell(float h0, float h1, float h2, float h3, byte shape, byte flags,
-      byte topEdges, byte sideEdges, byte auxiliary, byte unknown21, byte unknown22, byte owner)
+    public WallCell(
+      float h0,
+      float h1,
+      float h2,
+      float h3,
+      byte shape,
+      byte flags,
+      byte topEdges,
+      byte sideEdges,
+      byte auxiliary,
+      byte unknown21,
+      byte unknown22,
+      byte owner
+      )
     {
-      Height0 = h0; Height1 = h1; Height2 = h2; Height3 = h3;
-      Shape = shape; Flags = flags; TopEdges = topEdges; SideEdges = sideEdges;
-      Auxiliary = auxiliary; Unknown21 = unknown21; Unknown22 = unknown22; Owner = owner;
+      Height0 = h0;
+      Height1 = h1;
+      Height2 = h2;
+      Height3 = h3;
+      Shape = shape;
+      Flags = flags;
+      TopEdges = topEdges;
+      SideEdges = sideEdges;
+      Auxiliary = auxiliary;
+      Unknown21 = unknown21;
+      Unknown22 = unknown22;
+      Owner = owner;
     }
 
     /// <summary>
@@ -39,7 +62,10 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
     /// </summary>
     public float GetHeight(int corner) => corner switch
     {
-      0 => Height2, 1 => Height3, 2 => Height0, 3 => Height1,
+      0 => Height2,
+      1 => Height3,
+      2 => Height0,
+      3 => Height1,
       _ => throw new ArgumentOutOfRangeException(nameof(corner))
     };
   }

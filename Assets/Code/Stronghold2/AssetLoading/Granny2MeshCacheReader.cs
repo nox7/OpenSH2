@@ -16,15 +16,20 @@ namespace Assets.Code.Stronghold2.AssetLoading
       byte[] magic = reader.ReadBytes(Magic.Length);
       if (magic.Length != Magic.Length || !Equal(magic, Magic))
         throw new InvalidDataException("This is not an OpenSH2 Granny mesh cache.");
+
       int version = reader.ReadInt32();
-      if (version != 1) throw new InvalidDataException($"Unsupported Granny mesh cache version {version}.");
+      if (version != 1)
+        throw new InvalidDataException($"Unsupported Granny mesh cache version {version}.");
 
       string sourcePath = reader.ReadString();
       string grannyVersion = reader.ReadString();
       int meshCount = ReadCount(reader, "mesh", 100000);
       var meshes = new List<Granny2MeshData>(meshCount);
-      for (int meshIndex = 0; meshIndex < meshCount; meshIndex++) meshes.Add(ReadMesh(reader));
-      if (stream.Position != stream.Length) throw new InvalidDataException("The Granny mesh cache contains trailing data.");
+      for (int meshIndex = 0; meshIndex < meshCount; meshIndex++)
+        meshes.Add(ReadMesh(reader));
+
+      if (stream.Position != stream.Length)
+        throw new InvalidDataException("The Granny mesh cache contains trailing data.");
 
       return new Granny2ModelData
       {
@@ -39,7 +44,8 @@ namespace Assets.Code.Stronghold2.AssetLoading
       string name = reader.ReadString();
       int vertexCount = ReadCount(reader, "vertex", 10000000);
       var vertexData = new float[checked(vertexCount * 8)];
-      for (int i = 0; i < vertexData.Length; i++) vertexData[i] = reader.ReadSingle();
+      for (int i = 0; i < vertexData.Length; i++)
+        vertexData[i] = reader.ReadSingle();
 
       int indexCount = ReadCount(reader, "index", 30000000);
       var indices = new int[indexCount];
@@ -66,6 +72,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
           || triangleFirst < 0 || triangleCount < 0
           || checked((triangleFirst + triangleCount) * 3) > indexCount)
           throw new InvalidDataException($"Mesh '{name}' contains an invalid triangle group.");
+
         groups.Add(new Granny2TriangleGroup(materialIndex, triangleFirst, triangleCount));
       }
 
@@ -79,16 +86,25 @@ namespace Assets.Code.Stronghold2.AssetLoading
       };
     }
 
-    private static int ReadCount(BinaryReader reader, string description, int maximum)
+    private static int ReadCount(
+      BinaryReader reader,
+      string description,
+      int maximum
+      )
     {
       int value = reader.ReadInt32();
-      if (value < 0 || value > maximum) throw new InvalidDataException($"Invalid {description} count {value}.");
+      if (value < 0 || value > maximum)
+        throw new InvalidDataException($"Invalid {description} count {value}.");
+
       return value;
     }
 
     private static bool Equal(byte[] left, byte[] right)
     {
-      for (int i = 0; i < left.Length; i++) if (left[i] != right[i]) return false;
+      for (int i = 0; i < left.Length; i++)
+        if (left[i] != right[i])
+          return false;
+
       return true;
     }
   }

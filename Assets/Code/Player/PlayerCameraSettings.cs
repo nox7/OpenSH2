@@ -11,12 +11,14 @@ namespace Assets.Code.Player
     public float Pitch = 50;
     [Tooltip("Initial/current compass heading in degrees. WASD follows this heading on the horizontal plane.")]
     public float Yaw;
-    [Range(15, 75)] public float FieldOfView = 35;
+    [Range(15, 75)]
+    public float FieldOfView = 35;
     [Min(1), Tooltip("Minimum distance along the centre viewing ray above terrain/buildings, in unscaled map units.")]
     public float MinSurfaceDistance = 12;
     [Min(1), Tooltip("Maximum distance along the centre viewing ray above terrain/buildings, in unscaled map units.")]
     public float MaxSurfaceDistance = 120;
-    [Min(1)] public float InitialSurfaceDistance = 65;
+    [Min(1)]
+    public float InitialSurfaceDistance = 65;
     [FormerlySerializedAs("MoveSpeed")]
     [Min(0), Tooltip("Pan speed when movement begins, in map units per second.")]
     public float InitialMoveSpeed = 30;
@@ -38,8 +40,9 @@ namespace Assets.Code.Player
       if (!Finite(Pitch) || !Finite(Yaw) || !Finite(FieldOfView) || !Finite(MinSurfaceDistance) ||
           !Finite(MaxSurfaceDistance) || !Finite(InitialSurfaceDistance) || !Finite(InitialMoveSpeed) || !Finite(MaxMoveSpeed) || !Finite(MoveSpeedInterpolationTime) || !Finite(ZoomSpeed) || !Finite(KeyboardRotationSpeed) || !Finite(MouseRotationSensitivity))
         throw new ArgumentOutOfRangeException(nameof(PlayerCameraSettings));
+
       if (Pitch < 15 || Pitch > 85 || FieldOfView < 15 || FieldOfView > 75 || MinSurfaceDistance < 1 ||
-          MaxSurfaceDistance < MinSurfaceDistance || InitialSurfaceDistance < 1 || InitialMoveSpeed < 0 || MaxMoveSpeed < InitialMoveSpeed || MoveSpeedInterpolationTime < 0 || ZoomSpeed < 0 || KeyboardRotationSpeed < 0 || MouseRotationSensitivity < 0)
+                MaxSurfaceDistance < MinSurfaceDistance || InitialSurfaceDistance < 1 || InitialMoveSpeed < 0 || MaxMoveSpeed < InitialMoveSpeed || MoveSpeedInterpolationTime < 0 || ZoomSpeed < 0 || KeyboardRotationSpeed < 0 || MouseRotationSensitivity < 0)
         throw new ArgumentOutOfRangeException(nameof(PlayerCameraSettings));
     }
   }

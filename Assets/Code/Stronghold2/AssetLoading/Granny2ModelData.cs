@@ -33,7 +33,11 @@ namespace Assets.Code.Stronghold2.AssetLoading
     public int TriangleFirst { get; }
     public int TriangleCount { get; }
 
-    public Granny2TriangleGroup(int materialIndex, int triangleFirst, int triangleCount)
+    public Granny2TriangleGroup(
+      int materialIndex,
+      int triangleFirst,
+      int triangleCount
+      )
     {
       MaterialIndex = materialIndex;
       TriangleFirst = triangleFirst;

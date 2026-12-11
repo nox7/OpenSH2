@@ -5,7 +5,8 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
 {
   internal class RawObjectReader : ObjectReader
   {
-    public RawObjectReader(S2Object obj) : base(obj) { }
+    public RawObjectReader(S2Object obj) : base(obj)
+    { }
 
     public override S2Object Read(BinaryReader reader)
     {

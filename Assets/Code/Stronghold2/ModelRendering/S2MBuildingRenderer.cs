@@ -13,28 +13,74 @@ namespace Assets.Code.Stronghold2.ModelRendering
   {
     public const float ModelUnitsPerCell = 204.8f;
 
-    public static GameObject Render(S2MBuildingData data, Transform parent = null,
-      S2MTerrainSettings terrainSettings = null, S2MBuildingRenderSettings settings = null)
+    public static GameObject Render(
+      S2MBuildingData data,
+      Transform parent = null,
+      S2MTerrainSettings terrainSettings = null,
+      S2MBuildingRenderSettings settings = null
+      )
     {
-      var preparation=BeginRender(data,parent,terrainSettings,settings);
-      try{while(preparation.Steps.MoveNext()){}return preparation.Root;}
-      catch{if(Application.isPlaying)UnityEngine.Object.Destroy(preparation.Root);else UnityEngine.Object.DestroyImmediate(preparation.Root);throw;}
-      finally{(preparation.Steps as IDisposable)?.Dispose();}
+      var preparation = BeginRender(data, parent, terrainSettings, settings);
+      try
+      {
+        while (preparation.Steps.MoveNext())
+        { }
+
+        return preparation.Root;
+      }
+      catch
+      {
+        if (Application.isPlaying)
+          UnityEngine.Object.Destroy(preparation.Root);
+        else
+          UnityEngine.Object.DestroyImmediate(preparation.Root);
+
+        throw;
+      }
+      finally
+      {
+        (preparation.Steps as IDisposable)?.Dispose();
+      }
     }
-    internal delegate GameObject ModelFactory(Granny2ModelData model,IReadOnlyList<Granny2ModelInstance> instances,Transform parent,Granny2ModelRenderSettings settings,string name);
-    internal static (GameObject Root,IEnumerator Steps) BeginRender(S2MBuildingData data,Transform parent,S2MTerrainSettings terrainSettings,
-      S2MBuildingRenderSettings settings,ModelFactory factory=null)
+
+    internal delegate GameObject ModelFactory(
+      Granny2ModelData model,
+      IReadOnlyList<Granny2ModelInstance> instances,
+      Transform parent,
+      Granny2ModelRenderSettings settings,
+      string name
+      );
+
+    internal static (GameObject Root, IEnumerator Steps) BeginRender(
+      S2MBuildingData data,
+      Transform parent,
+      S2MTerrainSettings terrainSettings,
+      S2MBuildingRenderSettings settings,
+      ModelFactory factory = null
+      )
     {
-      if (data == null) throw new ArgumentNullException(nameof(data));
+      if (data == null)
+        throw new ArgumentNullException(nameof(data));
+
       terrainSettings ??= new S2MTerrainSettings();
       settings ??= new S2MBuildingRenderSettings();
       settings.AmbientAnimations ??= new S2MBuildingAnimationSettings();
       var root = new GameObject("S2M Buildings");
       root.AddComponent<Assets.Code.Player.CameraSurface>();
-      if (parent != null) root.transform.SetParent(parent, false);
-      return (root,RenderSteps(data,root,parent,terrainSettings,settings,factory??Granny2ModelRenderer.RenderInstances));
+      if (parent != null)
+        root.transform.SetParent(parent, false);
+
+      return (root, RenderSteps(data, root, parent, terrainSettings, settings, factory ?? Granny2ModelRenderer.RenderInstances));
     }
-    private static IEnumerator RenderSteps(S2MBuildingData data,GameObject root,Transform parent,S2MTerrainSettings terrainSettings,S2MBuildingRenderSettings settings,ModelFactory model)
+
+    private static IEnumerator RenderSteps(
+      S2MBuildingData data,
+      GameObject root,
+      Transform parent,
+      S2MTerrainSettings terrainSettings,
+      S2MBuildingRenderSettings settings,
+      ModelFactory model
+      )
     {
       S2MSceneryOcclusion.GetOrCreate(parent != null ? parent : root.transform, data.Map);
       S2MKeepRenderer.Render(data.Keeps, root.transform, terrainSettings, settings);
@@ -47,7 +93,8 @@ namespace Assets.Code.Stronghold2.ModelRendering
       placed.transform.localScale = new Vector3(terrainSettings.FlipX ? -1f : 1f, 1f, terrainSettings.FlipZ ? -1f : 1f);
       var modelSettings = new Granny2ModelRenderSettings
       {
-        UnitScale = terrainSettings.HorizontalCellSize / ModelUnitsPerCell, UseFoliageMaterials = false,
+        UnitScale = terrainSettings.HorizontalCellSize / ModelUnitsPerCell,
+        UseFoliageMaterials = false,
         FallbackMaterial = Resources.Load<Material>("StaticOriginalModel"),
         Livery = S2MLiveryContext.Find(parent)
       };
@@ -57,12 +104,15 @@ namespace Assets.Code.Stronghold2.ModelRendering
         Transform[] buildingRoots = CreateBuildingRoots(batch.Placements, placed.transform, data.Map);
         var modelBatches = new List<GameObject>();
         var instances = new List<Granny2ModelInstance>(batch.Placements.Count);
-        foreach (BuildingPlacement placement in batch.Placements) instances.Add(CreateInstance(placement, terrainSettings,data.Map));
+        foreach (BuildingPlacement placement in batch.Placements)
+          instances.Add(CreateInstance(placement, terrainSettings, data.Map));
+
         string name = System.IO.Path.GetFileNameWithoutExtension(batch.Descriptor.RelativePath);
         GameObject closed = model(batch.Closed, instances,
           placed.transform, modelSettings, name + " Exteriors");
         modelBatches.Add(closed);
         yield return null;
+
         if (batch.Open != null)
         {
           GameObject open = model(batch.Open, instances,
@@ -81,35 +131,49 @@ namespace Assets.Code.Stronghold2.ModelRendering
               closed.transform.GetChild(i).gameObject, open.transform.GetChild(i).gameObject, null, bounds);
           }
         }
+
         yield return null;
         foreach (Granny2ModelData part in batch.StaticParts)
         {
-          var partInstances=new List<Granny2ModelInstance>(instances.Count);
-          var partStates=new List<Assets.Code.Stronghold2.MapLoading.S2MGatePartState>(instances.Count);
-          for(int i=0;i<instances.Count;i++)
+          var partInstances = new List<Granny2ModelInstance>(instances.Count);
+          var partStates = new List<Assets.Code.Stronghold2.MapLoading.S2MGatePartState>(instances.Count);
+          for (int i = 0; i < instances.Count; i++)
           {
-            var state=Assets.Code.Stronghold2.MapLoading.S2MGatePartState.Resolve(data.Map,batch.Placements[i],part);
-            var instance=instances[i];partStates.Add(state);
-            bool estateFlag=batch.Placements[i].Type=="VillageFlagPole" && System.IO.Path.GetFileName(part.SourcePath).Equals("flag_keep.GR2",StringComparison.OrdinalIgnoreCase);
+            var state = Assets.Code.Stronghold2.MapLoading.S2MGatePartState.Resolve(data.Map, batch.Placements[i], part);
+            var instance = instances[i];
+            partStates.Add(state);
+            bool estateFlag = batch.Placements[i].Type == "VillageFlagPole" && System.IO.Path.GetFileName(part.SourcePath).Equals("flag_keep.GR2", StringComparison.OrdinalIgnoreCase);
             // The support mesh includes the mast. The separate cloth uses a fixed world turn
             // and the native origin offset (544,512,512) in raw map units.
-            var flagOffset=estateFlag?new Vector3(.53125f*terrainSettings.HorizontalCellSize,512*terrainSettings.HeightUnitScale,.5f*terrainSettings.HorizontalCellSize):Vector3.zero;
-            partInstances.Add(new Granny2ModelInstance(instance.Name,instance.Position+flagOffset+Vector3.up*state.Lift*terrainSettings.HorizontalCellSize,
-              estateFlag?new Vector3(0,180,0):instance.EulerAngles,instance.Scale,instance.Sway));
+            var flagOffset = estateFlag ? new Vector3(.53125f * terrainSettings.HorizontalCellSize, 512 * terrainSettings.HeightUnitScale, .5f * terrainSettings.HorizontalCellSize) : Vector3.zero;
+            partInstances.Add(new Granny2ModelInstance(instance.Name, instance.Position + flagOffset + Vector3.up * state.Lift * terrainSettings.HorizontalCellSize,
+              estateFlag ? new Vector3(0, 180, 0) : instance.EulerAngles, instance.Scale, instance.Sway));
           }
+
           GameObject rendered = null;
+
           if (settings.AmbientAnimations.Enabled && batch.AmbientAnimations.TryGetValue(part.SourcePath, out var animation))
           {
-            try { rendered = S2MBuildingAmbientAnimation.Render(part, animation, partInstances, batch.Placements,
-              placed.transform, modelSettings, settings.AmbientAnimations); }
+            try
+            {
+              rendered = S2MBuildingAmbientAnimation.Render(part, animation, partInstances, batch.Placements,
+                            placed.transform, modelSettings, settings.AmbientAnimations);
+            }
             catch (Exception e) when (e is NotSupportedException || e is InvalidOperationException)
-            { Debug.LogWarning($"Building animation {part.SourcePath}: {e.Message}; using static geometry."); }
+            {
+              Debug.LogWarning($"Building animation {part.SourcePath}: {e.Message}; using static geometry.");
+            }
           }
-          rendered ??= model(part, partInstances, placed.transform, modelSettings,System.IO.Path.GetFileName(part.SourcePath));
-          for(int i=0;i<partStates.Count;i++)if(!partStates[i].Visible)rendered.transform.GetChild(i).gameObject.SetActive(false);
+
+          rendered ??= model(part, partInstances, placed.transform, modelSettings, System.IO.Path.GetFileName(part.SourcePath));
+          for (int i = 0; i < partStates.Count; i++)
+            if (!partStates[i].Visible)
+              rendered.transform.GetChild(i).gameObject.SetActive(false);
+
           modelBatches.Add(rendered);
           yield return null;
         }
+
         if (terrainSettings.GenerateMeshColliders)
         {
           if (batch.Collision != null)
@@ -117,7 +181,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
             GameObject collision = model(batch.Collision, instances,
               placed.transform, modelSettings, name + " Collision");
             modelBatches.Add(collision);
-            foreach (MeshRenderer renderer in collision.GetComponentsInChildren<MeshRenderer>()) renderer.enabled = false;
+            foreach (MeshRenderer renderer in collision.GetComponentsInChildren<MeshRenderer>())
+              renderer.enabled = false;
+
             foreach (MeshFilter filter in collision.GetComponentsInChildren<MeshFilter>())
               filter.gameObject.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
           }
@@ -137,17 +203,25 @@ namespace Assets.Code.Stronghold2.ModelRendering
             }
           }
         }
+
         yield return null;
         foreach (GameObject modelBatch in modelBatches)
         {
-          if (modelSettings.Livery != null) modelSettings.Livery.ApplyBuildings(modelBatch, batch.Placements);
+          if (modelSettings.Livery != null)
+            modelSettings.Livery.ApplyBuildings(modelBatch, batch.Placements);
+
           ParentInstances(modelBatch, buildingRoots);
         }
       }
+
       yield break;
     }
 
-    internal static Transform[] CreateBuildingRoots(IReadOnlyList<BuildingPlacement> placements, Transform parent, S2MFile map)
+    internal static Transform[] CreateBuildingRoots(
+      IReadOnlyList<BuildingPlacement> placements,
+      Transform parent,
+      S2MFile map
+      )
     {
       var occupancy = S2MSceneryOcclusion.GetOrCreate(parent, map);
       var roots = new Transform[placements.Count];
@@ -157,8 +231,10 @@ namespace Assets.Code.Stronghold2.ModelRendering
         var root = new GameObject($"{placement.Type} ({placement.Id}) Building");
         root.transform.SetParent(parent, false);
         roots[i] = root.transform;
-        if (S2MBuildingOccupancy.CanResolve(placement)) root.AddComponent<S2MBuildingPresence>().Initialize(occupancy, placement);
+        if (S2MBuildingOccupancy.CanResolve(placement))
+          root.AddComponent<S2MBuildingPresence>().Initialize(occupancy, placement);
       }
+
       return roots;
     }
 
@@ -166,12 +242,17 @@ namespace Assets.Code.Stronghold2.ModelRendering
     {
       // Roots have identity transforms in their common map frame. Preserve each
       // instance's placement and shared batch resources while grouping its lifetime.
-      for (int i = 0; i < roots.Length; i++) batch.transform.GetChild(0).SetParent(roots[i], false);
+      for (int i = 0; i < roots.Length; i++)
+        batch.transform.GetChild(0).SetParent(roots[i], false);
     }
 
-    internal static Granny2ModelInstance CreateInstance(BuildingPlacement building, S2MTerrainSettings settings,S2MFile map=null) => new(
+    internal static Granny2ModelInstance CreateInstance(
+      BuildingPlacement building,
+      S2MTerrainSettings settings,
+      S2MFile map = null
+      ) => new(
       $"{building.Type} ({building.Id})",
-      new Vector3(building.MapX * settings.HorizontalCellSize, (building.Type=="PitchRig" && map!=null?Assets.Code.Stronghold2.MapLoading.S2MPitchRigLayout.RawHeight(map,building):building.RawY) * settings.HeightUnitScale,
+      new Vector3(building.MapX * settings.HorizontalCellSize, (building.Type == "PitchRig" && map != null ? Assets.Code.Stronghold2.MapLoading.S2MPitchRigLayout.RawHeight(map, building) : building.RawY) * settings.HeightUnitScale,
         building.MapZ * settings.HorizontalCellSize), new Vector3(0f, building.RotationDegrees, 0f),
       new Vector3(1f, settings.HeightUnitScale * 1024f / settings.HorizontalCellSize, 1f));
   }

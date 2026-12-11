@@ -22,7 +22,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
     internal void Register(SceneryInstance source, GameObject model)
     {
       var key = (Mathf.FloorToInt(source.MapX), Mathf.FloorToInt(source.MapZ));
-      if (!stones.TryGetValue(key, out var renderers)) stones.Add(key, renderers = new List<Renderer>());
+      if (!stones.TryGetValue(key, out var renderers))
+        stones.Add(key, renderers = new List<Renderer>());
+
       foreach (Renderer renderer in model.GetComponentsInChildren<Renderer>(true))
       {
         renderers.Add(renderer);
@@ -37,13 +39,16 @@ namespace Assets.Code.Stronghold2.ModelRendering
           if (stones.TryGetValue((x, z), out var renderers))
           {
             bool hidden = occupancy.IsOccupied(x, z);
-            foreach (Renderer renderer in renderers) if (renderer != null) renderer.forceRenderingOff = hidden;
+            foreach (Renderer renderer in renderers)
+              if (renderer != null)
+                renderer.forceRenderingOff = hidden;
           }
     }
 
     private void OnDestroy()
     {
-      if (occupancy != null) occupancy.FootprintChanged -= Refresh;
+      if (occupancy != null)
+        occupancy.FootprintChanged -= Refresh;
     }
   }
 }

@@ -6,13 +6,19 @@ namespace Assets.Code.Lighting
   [ExecuteAlways, DisallowMultipleComponent]
   public sealed class AtmosphereController : MonoBehaviour
   {
-    [SerializeField] private Light sun;
+    [SerializeField]
+    private Light sun;
     [Tooltip("Optional shared preset. Leave empty to use the settings below.")]
-    [SerializeField] private AtmosphereProfile profile;
-    [SerializeField] private AtmosphereSettings settings = new();
-    [SerializeField, Range(0f, 24f)] private float timeOfDay = 17.5f;
-    [SerializeField] private bool advanceTime;
-    [SerializeField, Min(1f)] private float dayLengthSeconds = 600f;
+    [SerializeField]
+    private AtmosphereProfile profile;
+    [SerializeField]
+    private AtmosphereSettings settings = new();
+    [SerializeField, Range(0f, 24f)]
+    private float timeOfDay = 17.5f;
+    [SerializeField]
+    private bool advanceTime;
+    [SerializeField, Min(1f)]
+    private float dayLengthSeconds = 600f;
 
     public static AtmosphereController Active { get; private set; }
     public AtmosphereSettings Settings => profile != null ? profile.Settings : settings;
@@ -20,8 +26,14 @@ namespace Assets.Code.Lighting
     public float TimeOfDay
     {
       get => timeOfDay;
-      set { timeOfDay = Mathf.Repeat(value, 24f); if (isActiveAndEnabled) Apply(); }
+      set
+      {
+        timeOfDay = Mathf.Repeat(value, 24f);
+        if (isActiveAndEnabled)
+          Apply();
+      }
     }
+
     public Light Sun => sun;
     public Color CurrentFogColor { get; private set; }
     public Color CurrentSunColor { get; private set; }
@@ -46,6 +58,7 @@ namespace Assets.Code.Lighting
         enabled = false;
         return;
       }
+
       Active = this;
       previousSky = RenderSettings.skybox;
       previousSun = RenderSettings.sun;
@@ -54,10 +67,17 @@ namespace Assets.Code.Lighting
       previousAmbientSky = RenderSettings.ambientSkyColor;
       previousAmbientEquator = RenderSettings.ambientEquatorColor;
       previousAmbientGround = RenderSettings.ambientGroundColor;
-      if (sun == null) sun = RenderSettings.sun;
+      if (sun == null)
+        sun = RenderSettings.sun;
+
       if (sun == null)
         foreach (Light candidate in FindObjectsByType<Light>())
-          if (candidate.type == LightType.Directional && candidate.isActiveAndEnabled) { sun = candidate; break; }
+          if (candidate.type == LightType.Directional && candidate.isActiveAndEnabled)
+          {
+            sun = candidate;
+            break;
+          }
+
       if (sun == null)
       {
         var root = new GameObject("Atmosphere Sun") { hideFlags = HideFlags.HideAndDontSave };
@@ -65,27 +85,36 @@ namespace Assets.Code.Lighting
         sun.type = LightType.Directional;
         ownsSun = true;
       }
+
       previousSunRotation = sun.transform.rotation;
       previousSunColor = sun.color;
       previousSunIntensity = sun.intensity;
       previousShadows = sun.shadows;
       Shader shader = Resources.Load<Shader>("OpenSH2Sky");
-      if (shader != null) sky = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
-      else Debug.LogError("OpenSH2 sky shader is missing from Lighting/Resources.", this);
+      if (shader != null)
+        sky = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
+      else
+        Debug.LogError("OpenSH2 sky shader is missing from Lighting/Resources.", this);
+
       Apply();
     }
 
     private void Update()
     {
-      if (Active != this) return;
+      if (Active != this)
+        return;
+
       if (Application.isPlaying && advanceTime)
         timeOfDay = Mathf.Repeat(timeOfDay + (Game.GetInstance()?.Simulation.DeltaTime ?? Time.deltaTime) * 24f / Mathf.Max(1f, dayLengthSeconds), 24f);
+
       Apply();
     }
 
     public void Apply()
     {
-      if (Active != this || sun == null || Settings == null) return;
+      if (Active != this || sun == null || Settings == null)
+        return;
+
       AtmosphereSettings s = Settings;
       float t = Mathf.Repeat(timeOfDay, 24f) / 24f;
       float elevation = Mathf.Sin((t - 0.25f) * Mathf.PI * 2f);
@@ -109,7 +138,9 @@ namespace Assets.Code.Lighting
       RenderSettings.ambientSkyColor = ambient;
       RenderSettings.ambientEquatorColor = Color.Lerp(ambient, s.SunsetColor * s.AmbientIntensity, sunset * 0.25f);
       RenderSettings.ambientGroundColor = ambient * 0.35f;
-      if (sky == null) return;
+      if (sky == null)
+        return;
+
       sky.SetColor("_Zenith", s.ZenithColor.Evaluate(daylight).linear);
       sky.SetColor("_Horizon", s.HorizonColor.Evaluate(daylight).linear);
       sky.SetColor("_Sunset", s.SunsetColor.linear);
@@ -122,7 +153,9 @@ namespace Assets.Code.Lighting
 
     private void OnDisable()
     {
-      if (Active != this) return;
+      if (Active != this)
+        return;
+
       Active = null;
       Shader.SetGlobalVector("_OpenSH2FogParams", Vector4.zero);
       RenderSettings.skybox = previousSky;
@@ -132,21 +165,35 @@ namespace Assets.Code.Lighting
       RenderSettings.ambientSkyColor = previousAmbientSky;
       RenderSettings.ambientEquatorColor = previousAmbientEquator;
       RenderSettings.ambientGroundColor = previousAmbientGround;
+
       if (sun != null)
       {
         sun.transform.rotation = previousSunRotation;
         sun.color = previousSunColor;
         sun.intensity = previousSunIntensity;
         sun.shadows = previousShadows;
-        if (ownsSun) { Release(sun.gameObject); sun = null; ownsSun = false; }
+
+        if (ownsSun)
+        {
+          Release(sun.gameObject);
+          sun = null;
+          ownsSun = false;
+        }
       }
-      if (sky != null) { Release(sky); sky = null; }
+
+      if (sky != null)
+      {
+        Release(sky);
+        sky = null;
+      }
     }
 
     private static void Release(Object obj)
     {
-      if (Application.isPlaying) Destroy(obj);
-      else DestroyImmediate(obj);
+      if (Application.isPlaying)
+        Destroy(obj);
+      else
+        DestroyImmediate(obj);
     }
   }
 }

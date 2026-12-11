@@ -33,11 +33,15 @@ namespace Assets.Code.UserData
 
     private static UserProfile Read(string path)
     {
-      if (!File.Exists(path)) return null;
+      if (!File.Exists(path))
+        return null;
+
       try
       {
         var data = JsonUtility.FromJson<UserProfile>(File.ReadAllText(path));
-        if (data == null || data.version != 1) throw new InvalidDataException("Unsupported profile version.");
+        if (data == null || data.version != 1)
+          throw new InvalidDataException("Unsupported profile version.");
+
         return data;
       }
       catch (Exception error) when (error is IOException || error is ArgumentException || error is UnauthorizedAccessException)
@@ -54,8 +58,11 @@ namespace Assets.Code.UserData
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(FilePath)));
         var temporary = FilePath + ".tmp";
         File.WriteAllText(temporary, JsonUtility.ToJson(Profile, true));
-        if (File.Exists(FilePath)) File.Replace(temporary, FilePath, FilePath + ".bak");
-        else File.Move(temporary, FilePath);
+        if (File.Exists(FilePath))
+          File.Replace(temporary, FilePath, FilePath + ".bak");
+        else
+          File.Move(temporary, FilePath);
+
         return true;
       }
       catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
@@ -76,13 +83,16 @@ namespace Assets.Code.UserData
     {
       ValidateChapter(chapter);
       Profile.lastAttemptedWarChapter = chapter;
-      if (!Profile.completedWarChapters.Contains(chapter)) Profile.completedWarChapters.Add(chapter);
+      if (!Profile.completedWarChapters.Contains(chapter))
+        Profile.completedWarChapters.Add(chapter);
+
       Save();
     }
 
     private static void ValidateChapter(int chapter)
     {
-      if (chapter < 1 || chapter > 12) throw new ArgumentOutOfRangeException(nameof(chapter));
+      if (chapter < 1 || chapter > 12)
+        throw new ArgumentOutOfRangeException(nameof(chapter));
     }
   }
 }

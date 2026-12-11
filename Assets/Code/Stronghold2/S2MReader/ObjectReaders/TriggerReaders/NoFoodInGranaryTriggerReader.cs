@@ -19,7 +19,7 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders.TriggerReaders
       ReadDataPayloadMarker(reader, false);
 
       obj.FlagColor = (FlagColor)reader.ReadInt32();
-      obj.FlagNumber= reader.ReadInt32();
+      obj.FlagNumber = reader.ReadInt32();
 
       ReadObjectTrailerMarker(reader);
 

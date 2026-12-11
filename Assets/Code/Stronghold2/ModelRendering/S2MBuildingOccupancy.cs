@@ -17,11 +17,14 @@ namespace Assets.Code.Stronghold2.ModelRendering
 
     public S2MBuildingOccupancy(S2MFile map)
     {
-      if (map == null) throw new ArgumentNullException(nameof(map));
+      if (map == null)
+        throw new ArgumentNullException(nameof(map));
+
       Width = map.HeightLayer?.Width ?? map.MapSize;
       Height = map.HeightLayer?.Height ?? map.MapSize;
       foreach (BuildingPlacement building in map.BuildingPlacements)
-        if (CanResolve(building)) SetBuilding(building);
+        if (CanResolve(building))
+          SetBuilding(building);
     }
 
     public bool IsOccupied(int x, int z) => cells.ContainsKey((x, z));
@@ -29,25 +32,38 @@ namespace Assets.Code.Stronghold2.ModelRendering
     /// <summary>Adds or moves a building. Call when simulation placement/footprint changes.</summary>
     public void SetBuilding(BuildingPlacement building)
     {
-      if (building == null) throw new ArgumentNullException(nameof(building));
-      if (!CanResolve(building)) throw new ArgumentException("A building needs a positive, quarter-turn footprint.", nameof(building));
+      if (building == null)
+        throw new ArgumentNullException(nameof(building));
+
+      if (!CanResolve(building))
+        throw new ArgumentException("A building needs a positive, quarter-turn footprint.", nameof(building));
+
       S2MBuildingFootprint next = S2MBuildingFootprint.FromPlacement(building);
       bool hadPrevious = buildings.TryGetValue(building.Id, out S2MBuildingFootprint previous);
       if (hadPrevious && previous.MinX == next.MinX && previous.MinZ == next.MinZ
-        && previous.MaxXExclusive == next.MaxXExclusive && previous.MaxZExclusive == next.MaxZExclusive) return;
-      if (hadPrevious) Adjust(previous, -1);
+        && previous.MaxXExclusive == next.MaxXExclusive && previous.MaxZExclusive == next.MaxZExclusive)
+        return;
+
+      if (hadPrevious)
+        Adjust(previous, -1);
+
       buildings[building.Id] = next;
       Adjust(next, 1);
       // Notify after both changes, so overlapping footprints never flash visible.
-      if (hadPrevious) FootprintChanged?.Invoke(previous);
+      if (hadPrevious)
+        FootprintChanged?.Invoke(previous);
+
       FootprintChanged?.Invoke(next);
     }
 
     /// <summary>Releases coverage without changing the saved map or its stone resources.</summary>
     public bool RemoveBuilding(int buildingId)
     {
-      if (!buildings.TryGetValue(buildingId, out S2MBuildingFootprint footprint)) return false;
-      buildings.Remove(buildingId); owners.Remove(buildingId);
+      if (!buildings.TryGetValue(buildingId, out S2MBuildingFootprint footprint))
+        return false;
+
+      buildings.Remove(buildingId);
+      owners.Remove(buildingId);
       Adjust(footprint, -1);
       FootprintChanged?.Invoke(footprint);
       return true;
@@ -66,7 +82,8 @@ namespace Assets.Code.Stronghold2.ModelRendering
     internal void Untrack(int buildingId, object owner)
     {
       // An old renderer being replaced must not unregister its replacement.
-      if (owners.TryGetValue(buildingId, out object current) && ReferenceEquals(current, owner)) RemoveBuilding(buildingId);
+      if (owners.TryGetValue(buildingId, out object current) && ReferenceEquals(current, owner))
+        RemoveBuilding(buildingId);
     }
 
     private void Adjust(S2MBuildingFootprint footprint, int delta)
@@ -76,7 +93,10 @@ namespace Assets.Code.Stronghold2.ModelRendering
         {
           cells.TryGetValue((x, z), out int count);
           count += delta;
-          if (count == 0) cells.Remove((x, z)); else cells[(x, z)] = count;
+          if (count == 0)
+            cells.Remove((x, z));
+          else
+            cells[(x, z)] = count;
         }
     }
   }

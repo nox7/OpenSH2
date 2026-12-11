@@ -24,9 +24,14 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
     public long CallbackCount => Interlocked.Read(ref callbackCount);
     public long UnderrunFrames => Interlocked.Read(ref underrunFrames);
     public float Peak => peak;
+
     public bool IsReady
     {
-      get { lock (gate) return opened && (!hasAudio || ended || writePosition - readPosition >= SampleRate * Channels); }
+      get
+      {
+        lock (gate)
+          return opened && (!hasAudio || ended || writePosition - readPosition >= SampleRate * Channels);
+      }
     }
 
     public BinkAudioDecoder(string path)
@@ -42,16 +47,31 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
       try
       {
         handle = BinkNative.osh2_bink_audio_open(path, error, error.Capacity);
-        if (handle == IntPtr.Zero && error.Length > 0) throw new InvalidOperationException($"Bink audio open failed: {error}");
+        if (handle == IntPtr.Zero && error.Length > 0)
+          throw new InvalidOperationException($"Bink audio open failed: {error}");
+
         hasAudio = handle != IntPtr.Zero;
         opened = true;
-        if (!hasAudio) { ended = true; return; }
+
+        if (!hasAudio)
+        {
+          ended = true;
+          return;
+        }
+
         var samples = new float[4096 * Channels];
         while (!stopped)
         {
           int frames = BinkNative.osh2_bink_audio_read(handle, samples, samples.Length / Channels, error, error.Capacity);
-          if (frames < 0) throw new InvalidOperationException($"Bink audio decode failed: {error}");
-          if (frames == 0) { ended = true; break; }
+          if (frames < 0)
+            throw new InvalidOperationException($"Bink audio decode failed: {error}");
+
+          if (frames == 0)
+          {
+            ended = true;
+            break;
+          }
+
           Interlocked.Add(ref decodedFrames, frames);
           int offset = 0, count = frames * Channels;
           lock (gate)
@@ -62,40 +82,65 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
               if (writePosition < readPosition)
               {
                 int skip = (int)Math.Min(count - offset, readPosition - writePosition);
-                offset += skip; writePosition += skip;
+                offset += skip;
+                writePosition += skip;
                 continue;
               }
+
               int room = ring.Length - (int)(writePosition - readPosition);
-              if (room == 0) { Monitor.Wait(gate); continue; }
+
+              if (room == 0)
+              {
+                Monitor.Wait(gate);
+                continue;
+              }
+
               int index = (int)(writePosition % ring.Length);
               int copy = Math.Min(count - offset, Math.Min(room, ring.Length - index));
               Array.Copy(samples, offset, ring, index, copy);
-              offset += copy; writePosition += copy;
+              offset += copy;
+              writePosition += copy;
             }
           }
         }
       }
-      catch (Exception exception) { if (!stopped) failure = exception; }
-      finally { if (handle != IntPtr.Zero) BinkNative.osh2_bink_audio_close(handle); }
+      catch (Exception exception)
+      {
+        if (!stopped)
+          failure = exception;
+      }
+      finally
+      {
+        if (handle != IntPtr.Zero)
+          BinkNative.osh2_bink_audio_close(handle);
+      }
     }
 
-    // PCMReaderCallback: no allocation, decoding, waiting for data, or Unity API calls.
+    /// <summary>PCMReaderCallback: no allocation, decoding, waiting for data, or Unity API calls.</summary>
     public void Read(float[] samples)
     {
       Array.Clear(samples, 0, samples.Length);
       lock (gate)
       {
-        if (stopped) return;
+        if (stopped)
+          return;
+
         int available = (int)Math.Min(samples.Length, Math.Max(0, writePosition - readPosition));
         int index = (int)(readPosition % ring.Length);
         int first = Math.Min(available, ring.Length - index);
         Array.Copy(ring, index, samples, 0, first);
-        if (first < available) Array.Copy(ring, 0, samples, first, available - first);
+        if (first < available)
+          Array.Copy(ring, 0, samples, first, available - first);
+
         readPosition += samples.Length;
         Interlocked.Add(ref deliveredFrames, available / Channels);
         Interlocked.Increment(ref callbackCount);
-        if (!ended) Interlocked.Add(ref underrunFrames, (samples.Length - available) / Channels);
-        for (int i = 0; i < available; i++) peak = Math.Max(peak, Math.Abs(samples[i]));
+        if (!ended)
+          Interlocked.Add(ref underrunFrames, (samples.Length - available) / Channels);
+
+        for (int i = 0; i < available; i++)
+          peak = Math.Max(peak, Math.Abs(samples[i]));
+
         Monitor.PulseAll(gate);
       }
     }
@@ -104,7 +149,9 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
     {
       lock (gate)
       {
-        if (stopped) return;
+        if (stopped)
+          return;
+
         stopped = true;
         Monitor.PulseAll(gate);
       }

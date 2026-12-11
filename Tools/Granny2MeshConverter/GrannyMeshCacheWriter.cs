@@ -7,11 +7,17 @@ namespace OpenSH2.Granny2MeshConverter
   {
     private static readonly byte[] Magic = Encoding.ASCII.GetBytes("OSH2GR2\0");
 
-    public static void Write(string outputPath, string sourcePath, string grannyVersion, GrannyModel model)
+    public static void Write(
+      string outputPath,
+      string sourcePath,
+      string grannyVersion,
+      GrannyModel model
+      )
     {
       string fullOutputPath = Path.GetFullPath(outputPath);
       string directory = Path.GetDirectoryName(fullOutputPath);
-      if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
+      if (!string.IsNullOrEmpty(directory))
+        Directory.CreateDirectory(directory);
 
       string temporaryPath = fullOutputPath + ".tmp";
       using (var stream = File.Create(temporaryPath))
@@ -26,9 +32,12 @@ namespace OpenSH2.Granny2MeshConverter
         {
           writer.Write(mesh.Name ?? string.Empty);
           writer.Write(mesh.Vertices.Length / 8);
-          foreach (float value in mesh.Vertices) writer.Write(value);
+          foreach (float value in mesh.Vertices)
+            writer.Write(value);
+
           writer.Write(mesh.Indices.Length);
-          foreach (int index in mesh.Indices) writer.Write(index);
+          foreach (int index in mesh.Indices)
+            writer.Write(index);
 
           writer.Write(mesh.Materials.Count);
           foreach (GrannyMaterial material in mesh.Materials)
@@ -47,7 +56,9 @@ namespace OpenSH2.Granny2MeshConverter
         }
       }
 
-      if (File.Exists(fullOutputPath)) File.Delete(fullOutputPath);
+      if (File.Exists(fullOutputPath))
+        File.Delete(fullOutputPath);
+
       File.Move(temporaryPath, fullOutputPath);
     }
   }

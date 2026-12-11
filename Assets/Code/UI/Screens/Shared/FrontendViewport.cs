@@ -15,13 +15,16 @@ namespace Assets.Code.UI.Screens.Shared
     {
       this.root = root;
       frame = root.Q("screen-frame");
-      left = root.Q("left-sidebar"); right = root.Q("right-sidebar");
+      left = root.Q("left-sidebar");
+      right = root.Q("right-sidebar");
       var stone = assets.Load(UIAssets.StoneSidebar2KTexture);
+
       if (stone != null)
       {
         left.style.backgroundImage = new StyleBackground(stone);
         right.style.backgroundImage = new StyleBackground(stone);
       }
+
       root.RegisterCallback<GeometryChangedEvent>(Resize);
       Fit(root.contentRect.width, root.contentRect.height);
     }
@@ -30,7 +33,9 @@ namespace Assets.Code.UI.Screens.Shared
 
     private void Fit(float width, float height)
     {
-      if (width <= 0 || height <= 0) return;
+      if (width <= 0 || height <= 0)
+        return;
+
       float scale = Mathf.Min(width / 1024f, height / 768f);
       float gutter = Mathf.Max(0, (width - 1024f * scale) / 2f);
       frame.style.scale = new Scale(new Vector3(scale, scale, 1));

@@ -64,8 +64,12 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
 
     private int GetIndex(int x, int z)
     {
-      if (x < 0 || x >= Width) throw new ArgumentOutOfRangeException(nameof(x));
-      if (z < 0 || z >= Height) throw new ArgumentOutOfRangeException(nameof(z));
+      if (x < 0 || x >= Width)
+        throw new ArgumentOutOfRangeException(nameof(x));
+
+      if (z < 0 || z >= Height)
+        throw new ArgumentOutOfRangeException(nameof(z));
+
       return z * Width + x;
     }
   }
