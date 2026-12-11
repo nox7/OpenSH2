@@ -9,8 +9,11 @@ namespace Assets.Code.UI.Screens.WarPeace
   /// <summary>The original path selection artwork and pointer/keyboard context descriptions.</summary>
   internal sealed class WarPeaceScreen : IFrontendScreen
   {
-    private const string Art = Constants.GamePath + "/ui/war_peace_menu/";
-    private const string General = Constants.GamePath + "/ui/general/";
+    /// <summary>
+    /// I know Const... Its Private for now and static.
+    /// </summary>
+    private static string Art = Game.GetInstance().Configs.GamePath + "/ui/war_peace_menu/";
+    private static string General = Game.GetInstance().Configs.GamePath + "/ui/general/";
     private readonly VisualElement root;
     private readonly Label description;
     private readonly ScreenContext context;

@@ -14,7 +14,7 @@ namespace Assets.Code.Stronghold2.MapLoading
         throw new ArgumentOutOfRangeException(nameof(chapter));
       }
 
-      return Path.Combine(Constants.GamePath, "maps", $"war_chapter{chapter}.s2m");
+      return Path.Combine(Game.GetInstance().Configs.GamePath, "maps", $"war_chapter{chapter}.s2m");
     }
   }
 }
