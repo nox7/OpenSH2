@@ -31,6 +31,7 @@ namespace Assets.Code.Stronghold2.MapLoading
       bool grille = part.SourcePath.IndexOf("porticulis", StringComparison.OrdinalIgnoreCase) >= 0
               || part.SourcePath.IndexOf("portcullis", StringComparison.OrdinalIgnoreCase) >= 0;
       bool doors = part.SourcePath.IndexOf("_doors.", StringComparison.OrdinalIgnoreCase) >= 0;
+
       if (!grille && !doors)
       {
         return normal;
@@ -39,6 +40,7 @@ namespace Assets.Code.Stronghold2.MapLoading
       var footprint = S2MBuildingFootprint.FromPlacement(building);
       bool passage = false;
       var walking = map.WalkingLayer;
+
       for (int z = Math.Max(0, footprint.MinZ); z < Math.Min(walking.Height, footprint.MaxZExclusive); z++)
       {
         for (int x = Math.Max(0, footprint.MinX); x < Math.Min(walking.Width, footprint.MaxXExclusive); x++)

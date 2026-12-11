@@ -25,12 +25,14 @@ public static class TreeSwayValidation
       material.SetColor("_BaseColor", new Color(.5f, .5f, .5f));
       var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
       var mesh = UnityEngine.Object.Instantiate(cube.GetComponent<MeshFilter>().sharedMesh);
+
       UnityEngine.Object.DestroyImmediate(cube);
       mesh.vertices = mesh.vertices.Select(v => new Vector3(v.x, (v.y + .5f) * 10f, v.z)).ToArray();
       mesh.colors = Enumerable.Repeat(Color.white, mesh.vertexCount).ToArray();
       mesh.RecalculateBounds();
       var matrices = new[] { Matrix4x4.Translate(new Vector3(-2, 0, 0)), Matrix4x4.Translate(new Vector3(2, 0, 0)) };
       var properties = new MaterialPropertyBlock();
+
       properties.SetVectorArray("_ModelSway", new[] { Vector4.zero, Vector4.zero });
       properties.CopySHCoefficientArraysFrom(new UnityEngine.Rendering.SphericalHarmonicsL2[2]);
       foreach (bool alpha in new[] { false, true })
@@ -46,6 +48,7 @@ public static class TreeSwayValidation
 
         var dark = Capture(mesh, material, matrices, properties, "ForwardLit", 0, 0);
         var lit = Capture(mesh, material, matrices, properties, "ForwardLit", 0, 1);
+
         foreach (int x in new[] { 183, 330 })
         {
           Check(lit[256 * 512 + x].r > dark[256 * 512 + x].r + 70, "Forward+ sunlight missing for " + (alpha ? "leaves" : "bark") + ": dark=" + dark[256 * 512 + x] + ", lit=" + lit[256 * 512 + x]);
@@ -90,6 +93,7 @@ public static class TreeSwayValidation
       int animated = 0;
       var phases = new System.Collections.Generic.HashSet<float>();
       var directions = new System.Collections.Generic.HashSet<float>();
+
       foreach (Transform batch in root.transform)
       {
         bool sways = batch.name.Contains("/tree_") || batch.name.Contains("/forest_tree_")
@@ -103,6 +107,7 @@ public static class TreeSwayValidation
         {
           Vector4 first = default;
           var renderers = placement.GetComponentsInChildren<MeshRenderer>();
+
           for (int i = 0; i < renderers.Length; i++)
           {
             var renderer = renderers[i];
@@ -150,11 +155,13 @@ public static class TreeSwayValidation
       var material = new Material(shader) { enableInstancing = true };
       var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
       var meshCopy = UnityEngine.Object.Instantiate(cube.GetComponent<MeshFilter>().sharedMesh);
+
       UnityEngine.Object.DestroyImmediate(cube);
       meshCopy.vertices = meshCopy.vertices.Select(v => new Vector3(v.x, (v.y + .5f) * 10f, v.z)).ToArray();
       meshCopy.RecalculateBounds();
       var matrices = new[] { Matrix4x4.Translate(new Vector3(-2, 0, 0)), Matrix4x4.Translate(new Vector3(2, 0, 0)) };
       var properties = new MaterialPropertyBlock();
+
       properties.SetVectorArray("_ModelSway", new[] { new Vector4(0, 2, 1, 0), new Vector4(2, 2, 1, 2) });
       int differences = 0;
       foreach (string pass in new[]
@@ -170,6 +177,7 @@ public static class TreeSwayValidation
         var c = Capture(meshCopy, material, matrices, properties, pass, 4);
         int delta = a.Zip(b, (x, y) => x.Equals(y) ? 0 : 1).Sum();
         int cycle = a.Zip(c, (x, y) => x.Equals(y) ? 0 : 1).Sum();
+
         if (pass == "DepthOnly" || pass == "DepthNormals")
         {
           Check(delta > 50 && cycle < 5, pass + " did not sway/repeat: " + delta + "/" + cycle);

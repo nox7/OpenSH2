@@ -16,6 +16,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
       Release();
       this.occupancy = occupancy;
       this.placement = placement;
+
       if (isActiveAndEnabled)
       {
         OnEnable();

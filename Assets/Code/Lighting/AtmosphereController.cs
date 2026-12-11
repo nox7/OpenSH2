@@ -69,6 +69,7 @@ namespace Assets.Code.Lighting
       previousAmbientSky = RenderSettings.ambientSkyColor;
       previousAmbientEquator = RenderSettings.ambientEquatorColor;
       previousAmbientGround = RenderSettings.ambientGroundColor;
+
       if (sun == null)
       {
         sun = RenderSettings.sun;
@@ -98,6 +99,7 @@ namespace Assets.Code.Lighting
       previousSunColor = sun.color;
       previousSunIntensity = sun.intensity;
       previousShadows = sun.shadows;
+
       Shader shader = Resources.Load<Shader>("OpenSH2Sky");
       if (shader != null)
       {
@@ -138,12 +140,14 @@ namespace Assets.Code.Lighting
       float elevation = Mathf.Sin((t - 0.25f) * Mathf.PI * 2f);
       float daylight = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.12f, 0.35f, elevation));
       float sunset = (1f - Mathf.SmoothStep(0f, 0.4f, Mathf.Abs(elevation))) * daylight;
+
       sun.transform.rotation = Quaternion.Euler(t * 360f - 90f, s.SunAzimuth, 0f);
       sun.color = s.SunColor.Evaluate(Mathf.Clamp01(elevation));
       sun.intensity = Mathf.Max(0f, s.SunStrength.Evaluate(t) * s.SunIntensity);
       sun.shadows = LightShadows.Soft;
       CurrentSunColor = sun.color.linear * sun.intensity;
       CurrentFogColor = Color.Lerp(s.FogColor.Evaluate(daylight), s.SunsetColor, sunset * 0.45f).linear;
+
       Shader.SetGlobalColor("_OpenSH2FogColor", CurrentFogColor);
       Shader.SetGlobalVector("_OpenSH2FogParams", new Vector4(s.FogEnabled ? Mathf.Max(0f, s.FogDensity) : 0f,
         s.FogBaseHeight, Mathf.Max(0.001f, s.FogHeightFalloff), Mathf.Max(0f, s.FogStartDistance)));

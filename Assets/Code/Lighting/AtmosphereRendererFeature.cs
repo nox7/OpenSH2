@@ -23,6 +23,7 @@ namespace Assets.Code.Lighting
     {
       var controller = AtmosphereController.Active;
       var camera = renderingData.cameraData;
+
       if (material == null || controller == null || controller.Settings == null)
       {
         return;
@@ -69,6 +70,7 @@ namespace Assets.Code.Lighting
         // Opaque geometry and sky are fogged before transparent water and UI.
         renderPassEvent = RenderPassEvent.BeforeRenderingTransparents;
         requiresIntermediateTexture = true;
+
         ConfigureInput(ScriptableRenderPassInput.Depth);
       }
 
@@ -76,6 +78,7 @@ namespace Assets.Code.Lighting
       {
         var controller = AtmosphereController.Active;
         var resources = frameData.Get<UniversalResourceData>();
+
         if (controller == null || resources.isActiveTargetBackBuffer)
         {
           return;
@@ -95,6 +98,7 @@ namespace Assets.Code.Lighting
         var desc = graph.GetTextureDesc(source);
         desc.name = "OpenSH2 Atmosphere";
         desc.clearBuffer = false;
+
         TextureHandle destination = graph.CreateTexture(desc);
         using (var builder = graph.AddRasterRenderPass<PassData>("OpenSH2 Fog and Sun Rays", out var data))
         {

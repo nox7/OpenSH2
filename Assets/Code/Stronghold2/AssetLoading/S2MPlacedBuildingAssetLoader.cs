@@ -46,6 +46,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
       animationSettings.Validate();
       var payloads = new Dictionary<int, byte[]>();
       var placementsById = new Dictionary<int, BuildingPlacement>();
+
       foreach (BuildingPlacement placement in map.BuildingPlacements)
       {
         placementsById[placement.Id] = placement;
@@ -86,12 +87,14 @@ namespace Assets.Code.Stronghold2.AssetLoading
 
       var plans = new List<Plan>();
       var paths = new List<string>();
+
       foreach (KeyValuePair<string, List<BuildingPlacement>> group in groups)
       {
         try
         {
           S2MBuildingDescriptor descriptor = S2MBuildingDescriptorReader.Read(gameInstallPath, group.Key);
           var placements = new List<BuildingPlacement>();
+
           foreach (BuildingPlacement placement in group.Value)
           {
             int w = descriptor.Width, h = descriptor.Height;
@@ -108,6 +111,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
               && placement.LinkedBuildingId.HasValue
               && placementsById.TryGetValue(placement.LinkedBuildingId.Value, out BuildingPlacement kitchen)
               && kitchen.Type == "Kitchen" && kitchen.LinkedBuildingId == placement.Id;
+
             if ((mapWidth >= w && mapHeight >= h) || linkedPantry)
             {
               placements.Add(placement);
@@ -152,10 +156,12 @@ namespace Assets.Code.Stronghold2.AssetLoading
 
       var models = Granny2AssetConverter.LoadOrConvertMany(gameInstallPath, paths, converterPath, cacheDirectory);
       var batches = new List<S2MPlacedBuildingBatch>();
+
       foreach (Plan plan in plans)
       {
         S2MBuildingDescriptor descriptor = plan.Descriptor;
         List<BuildingPlacement> placements = plan.Placements;
+
         try
         {
           var batch = new S2MPlacedBuildingBatch

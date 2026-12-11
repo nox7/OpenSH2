@@ -86,6 +86,7 @@ public static class TerrainBinkUnityValidation
     {
       var decoder = p.GetType().GetField("decoder", Private).GetValue(p);
       var worker = (System.Threading.Thread)decoder.GetType().GetField("worker", Private).GetValue(decoder);
+
       Check(!worker.IsAlive, "Water decoding worker survived cleanup.");
       Check(Texture(p) == null, "Water texture survived cleanup.");
     }
@@ -112,6 +113,7 @@ public static class TerrainBinkUnityValidation
 
     using var sha = SHA256.Create();
     string hash = BitConverter.ToString(sha.ComputeHash(pixels.GetRawTextureData()));
+
     UnityEngine.Object.DestroyImmediate(pixels);
     RenderTexture.ReleaseTemporary(target);
     return hash;
@@ -166,6 +168,7 @@ public static class TerrainBinkUnityValidation
         players = Players(water);
         heldPlayers = Players(held);
         materials = water.GetComponent<MeshRenderer>().sharedMaterials;
+
         Check(players.Length == 3 && heldPlayers.Length == 3, "Expected three terrain bindings.");
         stage = 1;
       }
@@ -178,6 +181,7 @@ public static class TerrainBinkUnityValidation
 
         initial = players.Select((p, i) => GpuHash(p, "start-" + i)).ToArray();
         heldHashes = heldPlayers.Select(p => GpuHash(p, null)).ToArray();
+
         Check(heldPlayers.All(p => Seconds(p) == 0), "Zero speed did not hold frame zero.");
         stage = 2;
       }
@@ -217,6 +221,7 @@ public static class TerrainBinkUnityValidation
         {
           double delta = Seconds(players[i]) - slowSeconds[i];
           double expected = .5 * (float)Property(players[i], "PlaybackSpeed");
+
           Check(Math.Abs(delta - expected) < .2, "Scaled playback speed changed.");
         }
 

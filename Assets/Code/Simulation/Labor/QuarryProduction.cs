@@ -30,6 +30,7 @@ namespace Assets.Code.Simulation.Labor
       int target = index % (GridColumns * GridRows), found = 0, cx = 0, cz = 0, dx = 1, dz = 0, length = 1;
       x = 0;
       z = 0;
+
       if (target == 0)
       {
         return;
@@ -48,6 +49,7 @@ namespace Assets.Code.Simulation.Labor
             {
               x = cx;
               z = cz;
+
               return;
             }
           }
@@ -167,6 +169,7 @@ namespace Assets.Code.Simulation.Labor
 
         double fraction = HammerPhase / CycleSeconds;
         int stage = 0;
+
         while (stage < Settings.RockStageFractions.Length && fraction >= Settings.RockStageFractions[stage])
         {
           stage++;
@@ -257,6 +260,7 @@ namespace Assets.Code.Simulation.Labor
 
       running = false;
       WorkSeconds = 0;
+
       foreach (var job in jobs)
       {
         job.PendingSeconds = 0;
@@ -292,6 +296,7 @@ namespace Assets.Code.Simulation.Labor
         running = true;
         WorkSeconds = 0;
         nextOutputSeconds = FirstBlockSeconds;
+
         Revision++;
       }
       // Split at initial loading, transport resets and output commits, even for long steps.
@@ -300,6 +305,7 @@ namespace Assets.Code.Simulation.Labor
         double nextTransport = (Math.Floor((WorkSeconds + 1e-7) / CycleSeconds) + 1) * CycleSeconds;
         double boundary = Math.Min(nextTransport, nextOutputSeconds);
         double nextHandoff = Math.Floor((WorkSeconds + 1e-7) / CycleSeconds) * CycleSeconds + BenchArrivalSeconds;
+
         if (nextHandoff <= WorkSeconds + 1e-7)
         {
           nextHandoff += CycleSeconds;
@@ -309,6 +315,7 @@ namespace Assets.Code.Simulation.Labor
         double step = Math.Min(seconds, boundary - WorkSeconds);
         WorkSeconds += step;
         seconds -= step;
+
         if (WorkSeconds + 1e-7 < boundary)
         {
           break;

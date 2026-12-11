@@ -19,6 +19,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
 
       bool hasVertex = false;
       var bounds = new Bounds();
+
       foreach (Granny2MeshData mesh in model.Meshes)
       {
         for (int i = 0; i < mesh.VertexData.Length; i += 8)
@@ -68,6 +69,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
 
       var resources = root.AddComponent<Granny2GeneratedModelResources>();
       List<PreparedMesh> meshes = PrepareMeshes(model, settings, resources);
+
       AddPreparedMeshes(meshes, root.transform);
       return root;
     }
@@ -110,10 +112,12 @@ namespace Assets.Code.Stronghold2.ModelRendering
 
       var swayProperties = new MaterialPropertyBlock();
       int swayId = Shader.PropertyToID("_ModelSway");
+
       for (int i = 0; i < instances.Count; i++)
       {
         Granny2ModelInstance instance = instances[i];
         var instanceObject = new GameObject(string.IsNullOrWhiteSpace(instance.Name) ? $"Instance {i}" : instance.Name);
+
         instanceObject.transform.SetParent(root.transform, false);
         instanceObject.transform.localPosition = instance.Position;
         instanceObject.transform.localRotation = Quaternion.Euler(instance.EulerAngles);
@@ -129,12 +133,14 @@ namespace Assets.Code.Stronghold2.ModelRendering
             // The GPU rotates around the root; CPU culling must include that swept volume.
             Bounds bounds = renderer.localBounds;
             Vector3 size = renderer.transform.lossyScale;
+
             size = new Vector3(Mathf.Abs(size.x), Mathf.Abs(size.y), Mathf.Abs(size.z));
             float ratio = Mathf.Max(size.x, Mathf.Max(size.y, size.z))
               / Mathf.Max(0.000001f, Mathf.Min(size.x, Mathf.Min(size.y, size.z)));
             Vector3 center = bounds.center;
             float radius = (new Vector3(Mathf.Abs(center.x), Mathf.Abs(center.y), Mathf.Abs(center.z)) + bounds.extents).magnitude;
             float displacement = 2f * radius * Mathf.Sin(instance.Sway.y * Mathf.Deg2Rad) * ratio;
+
             bounds.Expand(2f * displacement);
             renderer.localBounds = bounds;
           }
@@ -252,11 +258,13 @@ namespace Assets.Code.Stronghold2.ModelRendering
       var normals = new Vector3[vertexCount];
       var uvs = new Vector2[vertexCount];
       var colors = new Color[vertexCount];
+
       for (int i = 0; i < vertexCount; i++)
       {
         int offset = i * 8;
         Vector3 position = new(source.VertexData[offset], source.VertexData[offset + 1], source.VertexData[offset + 2]);
         Vector3 normal = new(source.VertexData[offset + 3], source.VertexData[offset + 4], source.VertexData[offset + 5]);
+
         positions[i] = ConvertAxis(position, settings.ConvertZUpToUnityYUp) * settings.UnitScale;
         normals[i] = ConvertAxis(normal, settings.ConvertZUpToUnityYUp).normalized;
         uvs[i] = new Vector2(source.VertexData[offset + 6], source.VertexData[offset + 7]);
@@ -280,6 +288,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
       {
         Granny2TriangleGroup group = source.TriangleGroups[groupIndex];
         int[] triangles = new int[group.TriangleCount * 3];
+
         Array.Copy(source.Indices, group.TriangleFirst * 3, triangles, 0, triangles.Length);
         if (settings.ConvertZUpToUnityYUp)
         {
@@ -296,6 +305,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
       {
         int materialIndex = source.TriangleGroups[i].MaterialIndex;
         Granny2MaterialData materialData = materialIndex < source.Materials.Count ? source.Materials[materialIndex] : null;
+
         materials[i] = CreateMaterial(materialData, sourcePath, settings, resources);
         if (settings.Livery != null)
         {
@@ -347,6 +357,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
     {
       bool isFoliage = settings.UseFoliageMaterials && IsFoliageMaterial(data);
       bool alphaTest = isFoliage || (data?.TexturePath?.IndexOf(".alphatest.", StringComparison.OrdinalIgnoreCase) ?? -1) >= 0;
+
       Material material;
 
       if (settings.FallbackMaterial != null)

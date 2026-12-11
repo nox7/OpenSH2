@@ -44,6 +44,7 @@ public static class LiveryValidation
       Check(map.Actors.Where(a => a.Type == "Knight").All(a => a.SavedLivery == a.PendingPlayer), "Knight ownership mismatch");
       var world = new GameObject("Livery validation map");
       var context = S2MLiveryContext.Create(map, Install, world.transform);
+
       CheckSavedPlayerNumbering(world.transform);
       Check(context.CrestArray.depth == 14, "Crest array dimensions");
       var classify = typeof(S2MLiveryContext).GetMethod("Classify", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -63,6 +64,7 @@ public static class LiveryValidation
       }).ToString() == "Crest", "Horse heraldry classification");
       var red = map.Actors.First(a => a.Type == "Archer" && a.SavedLivery == 1);
       var green = map.Actors.First(a => a.Type == "Archer" && a.SavedLivery == 3);
+
       Check(context.ResolveActor(red).Crest == 1 && context.ResolveActor(green).Crest == 3, "Actor crest fallback");
       Check(context.ResolveEstate(10).Crest == 9 && context.ResolveEstate(3).Crest == 7, "Estate/lord conflation");
       var unknown = new ActorPlacement();
@@ -80,6 +82,7 @@ public static class LiveryValidation
       var data = new S2MActorAssetLoader().Load(map, Install, converterPath: converter);
       var actors = S2MActorRenderer.Render(data, world.transform);
       var actorMaterials = actors.GetComponentsInChildren<MeshRenderer>(true).SelectMany(r => r.sharedMaterials).ToArray();
+
       Check(actorMaterials.Any(m => m.GetFloat("_LiveryMode") == 1), "No team-colored unit groups");
       Check(actorMaterials.Any(m => m.GetFloat("_LiveryMode") == 3), "No crest surfaces");
       foreach (var batch in data.Batches)
@@ -131,6 +134,7 @@ public static class LiveryValidation
 
       var target = new RenderTexture(1200, 640, 24);
       var image = new Texture2D(1200, 640, TextureFormat.RGB24, false);
+
       typeof(S2MActorRenderer).GetMethod("LateUpdate", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(actors, null);
       RenderPipeline.SubmitRenderRequest(camera, new UniversalRenderPipeline.SingleCameraRequest { destination = target });
       RenderTexture.active = target;
@@ -150,6 +154,7 @@ public static class LiveryValidation
       var buildingData = new S2MBuildingAssetLoader().Load(map, Install, converter);
       var buildings = S2MBuildingRenderer.Render(buildingData, world.transform, new S2MTerrainSettings { GenerateMeshColliders = false });
       var buildingMaterials = buildings.GetComponentsInChildren<MeshRenderer>(true).SelectMany(r => r.sharedMaterials).ToArray();
+
       Check(context.BuildingMaterialVariantCount > 0, "No building crest/color variants");
       Check(!buildingMaterials.Any(m => m.HasProperty("_BaseMap") && m.GetTexture("_BaseMap")?.name.Equals("crest", StringComparison.OrdinalIgnoreCase) == true), "Unreplaced building crest placeholder");
       File.WriteAllLines(Output + "/building-materials.txt", buildingMaterials.Distinct().Select(m =>
@@ -245,6 +250,7 @@ public static class LiveryValidation
     {
       using var s = new MemoryStream();
       using var w = new BinaryWriter(s);
+
       write(w);
       return s.ToArray();
     }

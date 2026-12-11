@@ -85,6 +85,7 @@ namespace Assets.Code.Stronghold2.Castles
       GroupPoints = Array.AsReadOnly(groups);
       ListPointFlags = Array.AsReadOnly(flags);
       TrailingBytes = Array.AsReadOnly(trailing);
+
       var keeps = new List<AicBuildItem>();
       foreach (var item in items)
       {

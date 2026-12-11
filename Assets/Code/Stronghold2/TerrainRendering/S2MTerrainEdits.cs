@@ -24,6 +24,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
       current = settings.TerrainCutoutCells;
       baseline = (bool[])current.Clone();
       references = new int[current.Length];
+
       foreach (var chunk in GetComponentsInChildren<S2MTerrainChunk>())
       {
         chunks.Add((chunk.StartX / chunkSize, chunk.StartZ / chunkSize), chunk);
@@ -52,6 +53,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
         FootprintHeight = turn % 2 == 0 ? 2 : 1
       };
       var f = S2MBuildingFootprint.FromPlacement(physical);
+
       if (f.MinX < 0 || f.MinZ < 0 || f.MaxXExclusive > width || f.MaxZExclusive > height)
       {
         throw new ArgumentOutOfRangeException(nameof(placement));

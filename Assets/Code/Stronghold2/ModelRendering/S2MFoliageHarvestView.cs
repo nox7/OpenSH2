@@ -76,6 +76,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
 
       this.flipX = flipX;
       this.flipZ = flipZ;
+
       if (source.ResourceId < 0)
       {
         source.ResourceId = nextId++;
@@ -100,6 +101,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
 
       properties = new MaterialPropertyBlock();
       pileScale = settings.LogPileScale * settings.UnitScale * cellSize;
+
       var resources = new List<FoliageResource>(entries.Count);
       foreach (var pair in entries)
       {
@@ -175,6 +177,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
       pile.transform.localPosition = position;
       float angle = entry.Resource.FallHeading * Mathf.Deg2Rad;
       float x = Mathf.Sin(angle) * (flipX ? -1 : 1), z = Mathf.Cos(angle) * (flipZ ? -1 : 1);
+
       pile.transform.localRotation = Quaternion.Euler(0, Mathf.Atan2(x, z) * Mathf.Rad2Deg, 0);
       pile.transform.localScale = Vector3.one * pileScale;
 
@@ -250,6 +253,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
         float angle = entry.Resource.FallHeading * Mathf.Deg2Rad;
         var direction = new Vector3(Mathf.Sin(angle) * (flipX ? -1 : 1), 0, Mathf.Cos(angle) * (flipZ ? -1 : 1));
         var axis = Vector3.Cross(Vector3.up, direction);
+
         entry.Transform.localRotation = Quaternion.AngleAxis(Mathf.SmoothStep(0, 1, entry.Resource.FallProgress) * 90, axis) * entry.Rotation;
       }
     }

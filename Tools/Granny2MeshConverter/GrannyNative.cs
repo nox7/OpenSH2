@@ -81,6 +81,7 @@ namespace OpenSH2.Granny2MeshConverter
         {
           IntPtr meshPointer = Marshal.ReadIntPtr(info.Meshes, i * IntPtr.Size);
           GrannyMesh mesh = ReadMesh(meshPointer);
+
           if (mesh != null)
           {
             model.Meshes.Add(mesh);
@@ -150,6 +151,7 @@ namespace OpenSH2.Granny2MeshConverter
           {
             IntPtr track = IntPtr.Add(group.Texts, t * 12);
             int count = Marshal.ReadInt32(track, 4);
+
             ValidateCount(count, "text entry");
             report.AppendFormat("; text={0}", ReadString(Marshal.ReadIntPtr(track)));
             IntPtr entries = Marshal.ReadIntPtr(track, 8);
@@ -180,6 +182,7 @@ namespace OpenSH2.Granny2MeshConverter
       int indexCount = getMeshIndexCount(meshPointer);
       int sourceIndexSize = getMeshBytesPerIndex(meshPointer);
       int groupCount = getMeshTriangleGroupCount(meshPointer);
+
       ValidateCount(vertexCount, "vertex");
       ValidateCount(indexCount, "index");
       ValidateCount(groupCount, "triangle group");
@@ -248,6 +251,7 @@ namespace OpenSH2.Granny2MeshConverter
     {
       int floatCount = checked(vertexCount * FloatsPerVertex);
       IntPtr buffer = Marshal.AllocHGlobal(checked(floatCount * sizeof(float)));
+
       try
       {
         copyMeshVertices(mesh, pnt332VertexType, buffer);
@@ -305,6 +309,7 @@ namespace OpenSH2.Granny2MeshConverter
       {
         GrannyTexture32 texture = Marshal.PtrToStructure<GrannyTexture32>(material.Texture);
         string path = ReadString(texture.FromFileName);
+
         if (!string.IsNullOrWhiteSpace(path))
         {
           return path;
@@ -320,6 +325,7 @@ namespace OpenSH2.Granny2MeshConverter
       {
         IntPtr childMaterial = Marshal.ReadIntPtr(material.Maps, i * 8 + 4);
         string path = FindTexturePath(childMaterial, depth + 1);
+
         if (!string.IsNullOrWhiteSpace(path))
         {
           return path;

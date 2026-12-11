@@ -183,6 +183,7 @@ public static class CampaignMapLaunchUnityValidation
       var controller = UnityEngine.Object.FindAnyObjectByType<Assets.Code.UI.Frontend.FrontendController>();
       var document = UnityEngine.Object.FindAnyObjectByType<UIDocument>();
       var root = document != null ? document.rootVisualElement : null;
+
       main = UnityEngine.Object.FindAnyObjectByType<Main>();
 
       if (stage == 0 || stage == 1)

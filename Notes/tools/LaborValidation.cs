@@ -48,6 +48,7 @@ public static class LaborValidation
       var nav = S2MNavigationBuilder.Build(map, settings, buildings);
       var plans = S2MRecruitmentPlan.Create(map, nav, settings);
       var labor = S2MLaborPlan.Create(map, nav);
+
       Debug.unityLogger.logEnabled = true;
       var woodJobs = labor.Jobs.OfType<WoodcutterJob>().ToArray();
       Check(map.WalkingLayer != null && map.WalkingLayer.Width == 256, "Walking grid missing");
@@ -73,11 +74,13 @@ public static class LaborValidation
       Check(data.Issues.Count == 0, "Labor assets: " + string.Join(";", data.Issues));
       var horse = data.Batches.First(b => b.Asset.ModelPath.EndsWith("/cart_horse.GR2", StringComparison.OrdinalIgnoreCase));
       var rider = data.Batches.First(b => b.Asset.Variant == S2MWoodcutterAssets.Riding);
+
       Check(Math.Abs(horse.Asset.LocalOffset.z - 2.5f) < .001 && Math.Abs(rider.Asset.LocalOffset.z + .7f) < .001, "Horse-only alignment moved the rider");
       var custom = S2MWoodcutterAssets.Overrides(new HorseCartAssemblySettings { HorseForwardOffset = 3 }).ToArray();
       Check(custom.First(a => a.ObjectType == "JobWoodcutterCart").LocalOffset.z == 3 && custom.First(a => a.ObjectType == "JobWoodcutterRide").LocalOffset.z == -.7f, "Custom horse offset moved rider");
       var wheels = data.Batches.First(b => b.Asset.ModelPath.EndsWith("cart_horse_wheels.GR2", StringComparison.OrdinalIgnoreCase));
       Vector3 axle = Quaternion.Euler(wheels.Asset.LocalEulerAngles) * Vector3.right;
+
       Check(Math.Abs(axle.y) < .001, "Cart wheels still horizontal");
       var wheelBounds = Granny2ModelRenderer.GetLocalBounds(wheels.Model, .01f);
       Check(wheels.Asset.LocalOffset.y - wheelBounds.extents.y >= 0 && wheels.Asset.LocalOffset.y - wheelBounds.extents.y < .05f, "Wheel ground clearance");
@@ -89,6 +92,7 @@ public static class LaborValidation
       var clock = new SimulationClock();
       var root = new GameObject("Labor validation");
       var controller = root.AddComponent<S2MPopulationController>();
+
       controller.Initialize(map, nav, plans, data, new S2MTerrainSettings(), new S2MActorRenderSettings(), settings, clock, jobs: labor.Jobs);
       var renderer = root.GetComponentInChildren<S2MActorRenderer>();
       Check(Visible(renderer, woodJobs.Select(j => j.CartActorId)) == 0, "Vacant carts visible at start");
@@ -169,6 +173,7 @@ public static class LaborValidation
   {
     var actors = (System.Collections.IDictionary)typeof(S2MActorRenderer).GetField("actors", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(renderer);
     int count = 0;
+
     foreach (int id in ids)
     {
       foreach (var piece in (System.Collections.IEnumerable)actors[id])
@@ -176,6 +181,7 @@ public static class LaborValidation
         var type = piece.GetType();
         var batch = type.GetField("Item1").GetValue(piece);
         int index = (int)type.GetField("Item2").GetValue(piece);
+
         if (((bool[])batch.GetType().GetField("Visible").GetValue(batch))[index])
         {
           count++;
@@ -196,6 +202,7 @@ public static class LaborValidation
   {
     const int size = 16;
     var map = new S2MFile { MapSize = size };
+
     Set(map, "HeightLayer", new HeightLayer
     {
       Width = size,
@@ -297,10 +304,12 @@ public static class LaborValidation
   {
     var legacy = S2MNavigationBuilder.Build(map, new PopulationSettings { PreferSavedWalkingSurfaces = false }, buildings);
     var report = new List<string>();
+
     foreach (var building in map.BuildingPlacements.Where(b => b.Type == "BlacksmithWorkshop"))
     {
       float width = S2MNavigationBuilder.UnrotatedWidth(building);
       float depth = Math.Abs((int)Math.Round(building.RotationDegrees / 90)) % 2 == 0 ? building.FootprintHeight : building.FootprintWidth;
+
       for (float z = -1.875f; z < depth + 2; z += .25f)
       {
         for (float x = -1.875f; x < width + 2; x += .25f)
@@ -332,12 +341,14 @@ public static class LaborValidation
     };
     var p = new Peasant(-1, 1, false, new MapPoint(.5f, .5f), new MapPoint(.5f, .5f), new MapPoint(.5f, .5f), 0, 0, 1);
     var k = new PeasantRecruitment(new[] { p }, nav, settings, 1);
+
     k.Advance(1);
     var wrong = new WoodcutterJob(2, 2, -100, new MapPoint(2.5f, .5f), new MapPoint(2.5f, .5f), 0, 0);
     var unreachable = new WoodcutterJob(3, 1, -101, new MapPoint(9.5f, 9.5f), new MapPoint(9.5f, 9.5f), 0, 0);
     var job = new WoodcutterJob(4, 1, -102, new MapPoint(2.5f, .5f), new MapPoint(2.5f, .5f), 0, 0);
     var other = new WoodcutterJob(5, 1, -103, new MapPoint(3.5f, .5f), new MapPoint(3.5f, .5f), 0, 0);
     var labor = new LaborManager(new[] { wrong, unreachable, job, other }, new[] { k }, nav, settings);
+
     labor.Advance(0);
     labor.Advance(1.99f);
     Check(p.Job == null, "Custom job interval ignored");
@@ -376,6 +387,7 @@ public static class LaborValidation
     var movement = new MovementComponent(new MapPoint(.5f, .5f), 0);
     var worker = new WorkerComponent(12, movement);
     var job = new WorkCycleFixture();
+
     Check(worker.TryAssign(job, new[] { movement.Position, job.Approach }), "Generic job assignment failed");
     worker.Advance(1, 1);
     Check(worker.State == WorkerState.Traveling && !job.IsOccupied && Math.Abs(movement.Position.X - 1.5f) < .001, "Worker travel speed ignored");
@@ -387,6 +399,7 @@ public static class LaborValidation
     var walking = new MovementComponent(new MapPoint(.5f, .5f), 0);
     var running = new MovementComponent(walking.Position, 0);
     var route = new[] { walking.Position, new MapPoint(8.5f, .5f) };
+
     walking.Follow(route);
     running.Follow(route);
     float walkTime = 1, runTime = 1;

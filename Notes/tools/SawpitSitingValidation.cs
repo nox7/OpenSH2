@@ -34,6 +34,7 @@ public static class SawpitSitingValidation
       var nav = new NavigationGrid(64, 64, 1, Enumerable.Repeat(true, 4096).ToArray(), new float[4096], .4f);
       var random = new Random(57);
       var trees = new List<FoliageResource>();
+
       for (int i = 0; i < 600; i++)
       {
         var t = new FoliageResource(i, new MapPoint((float)random.NextDouble() * 63, (float)random.NextDouble() * 63), .05f, i % 5 == 0);
@@ -53,6 +54,7 @@ public static class SawpitSitingValidation
           var from = new MapPoint((float)random.NextDouble() * 63, (float)random.NextDouble() * 63);
           using var query = foliage.FindNearestTree(from, bushes);
           int steps = 0;
+
           while (!query.Complete && steps++ < 10000)
           {
             query.Step();
@@ -139,6 +141,7 @@ public static class SawpitSitingValidation
 
         var second = Stock(3, 2, 50, 10);
         var foreign = Stock(4, 3, 2, 50);
+
         Set(f.Map, "BuildingPlacements", f.Map.BuildingPlacements.Concat(new[] { second, foreign }).ToArray());
         f.World.UpsertBuilding(new AiBuilding(3, 2, "StockPile"));
         var resources = new FoliageResources(new[]

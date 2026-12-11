@@ -73,6 +73,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
       {
         var catalog = new LaborPresentationCatalog(assembly);
         var roles = new HashSet<LaborRole>();
+
         if (jobs != null)
         {
           foreach (var job in jobs)

@@ -24,6 +24,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
 
       Width = map.HeightLayer?.Width ?? map.MapSize;
       Height = map.HeightLayer?.Height ?? map.MapSize;
+
       foreach (BuildingPlacement building in map.BuildingPlacements)
       {
         if (CanResolve(building))
@@ -50,6 +51,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
 
       S2MBuildingFootprint next = S2MBuildingFootprint.FromPlacement(building);
       bool hadPrevious = buildings.TryGetValue(building.Id, out S2MBuildingFootprint previous);
+
       if (hadPrevious && previous.MinX == next.MinX && previous.MinZ == next.MinZ
         && previous.MaxXExclusive == next.MaxXExclusive && previous.MaxZExclusive == next.MaxZExclusive)
       {

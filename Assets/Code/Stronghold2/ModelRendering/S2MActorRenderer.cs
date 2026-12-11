@@ -83,6 +83,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
       // A Resources material both supplies defaults and preserves instancing variants in player builds.
       Material material = settings.Shader == null ? Resources.Load<Material>("InstancedActor") : null;
       Shader shader = settings.Shader != null ? settings.Shader : material != null ? material.shader : UnityEngine.Shader.Find("OpenSH2/Instanced Actor");
+
       if (shader == null || !shader.isSupported || !SystemInfo.supportsInstancing || !SystemInfo.SupportsTextureFormat(TextureFormat.RGBAFloat))
       {
         throw new NotSupportedException("Actor rendering requires the instanced actor shader and RGBAFloat vertex textures.");
@@ -136,12 +137,14 @@ namespace Assets.Code.Stronghold2.ModelRendering
         Livery = livery,
         TeamGroup = batch.Asset.TeamGroup
       }, "Shared " + batch.Asset.ModelPath);
+
       template.SetActive(false);
       var resources = template.GetComponent<Granny2GeneratedModelResources>();
       var texture = Granny2AnimationRendering.CreatePoseTexture(motion, resources, batch.Asset.Action);
       var filters = new List<MeshFilter>(template.GetComponentsInChildren<MeshFilter>(true));
       var boneIndices = new List<Vector4[]>(motion.BoneIndices);
       var boneWeights = new List<Vector4[]>(motion.BoneWeights);
+
       if (filters.Count != motion.BoneIndices.Count)
       {
         throw new InvalidOperationException("Actor mesh/skin cache mismatch.");
@@ -174,6 +177,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
           int count = filter.sharedMesh.vertexCount;
           var indices = new Vector4[count];
           var weights = new Vector4[count];
+
           for (int v = 0; v < count; v++)
           {
             indices[v] = new Vector4(bone + motion.BoneNames.Count, 0, 0, 0);
@@ -219,6 +223,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
       {
         var p = batch.Placements[i];
         var key = (Mathf.FloorToInt(p.RawX / 1024 / settings.CellsPerBatch), Mathf.FloorToInt(p.RawZ / 1024 / settings.CellsPerBatch));
+
         if (!groups.TryGetValue(key, out var indices))
         {
           groups[key] = indices = new List<int>();
@@ -230,6 +235,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
       Mesh[] sharedMeshes = filters.ConvertAll(f => f.sharedMesh).ToArray();
       Material[][] sharedMaterials = Array.ConvertAll(materials, r => r.sharedMaterials);
       Vector3 spinPivot = batch.Asset.SpinAxis.sqrMagnitude > 0 ? Granny2ModelRenderer.GetLocalBounds(batch.Model, settings.ModelUnitScale).center : Vector3.zero;
+
       foreach (var group in groups.Values)
       {
         // Match shader forcemaxcount; transforms plus both instanced vectors fit within 64 KiB.
@@ -256,10 +262,12 @@ namespace Assets.Code.Stronghold2.ModelRendering
             Materials = sharedMaterials,
             Properties = new MaterialPropertyBlock()
           };
+
           for (int j = 0; j < count; j++)
           {
             int index = group[start + j];
             var p = batch.Placements[index];
+
             draw.Visible[j] = true;
             draw.Livery[j] = livery != null ? livery.ResolveActor(p).Data : new Vector4(1, 1, 1, 13);
             float x = p.RawX / 1024, z = p.RawZ / 1024, yaw = p.HeadingDegrees;
@@ -414,6 +422,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
       {
         var draw = piece.batch;
         var part = draw.PartTransform;
+
         if (draw.SpinAxis.sqrMagnitude > 0 && motionDegrees != 0)
         {
           part *= Matrix4x4.TRS(draw.SpinPivot, Quaternion.AngleAxis(motionDegrees, draw.SpinAxis), Vector3.one) * Matrix4x4.Translate(-draw.SpinPivot);
@@ -584,6 +593,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
         {
           Mesh mesh = draw.Meshes[m];
           Material[] materials = draw.Materials[m];
+
           for (int s = 0; s < mesh.subMeshCount; s++)
           {
             Graphics.DrawMeshInstanced(mesh, s, materials[s], draw.World, visible, draw.Properties,

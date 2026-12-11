@@ -68,6 +68,7 @@ namespace Assets.Code.Stronghold2.MapLoading
         {
           var point = S2MNavigationBuilder.BuildingPoint(building, x + .5f, z + .5f);
           int cx = (int)Math.Floor(point.X), cz = (int)Math.Floor(point.Z);
+
           if (cx >= 0 && cz >= 0 && cx < map.WaterLayer.Width && cz < map.WaterLayer.Height)
           {
             yield return (cx, cz);

@@ -26,6 +26,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
       uint greenMask = BitConverter.ToUInt32(bytes, 96);
       uint blueMask = BitConverter.ToUInt32(bytes, 100);
       uint alphaMask = BitConverter.ToUInt32(bytes, 104);
+
       if (width <= 0 || height <= 0 || width > 16384 || height > 16384)
       {
         throw new InvalidDataException($"Invalid DDS dimensions {width}x{height}.");
@@ -88,6 +89,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
     {
       var pixels = new Color32[checked(width * height)];
       int blockBytes = kind == DxtKind.Dxt1 ? 8 : 16;
+
       for (int blockY = 0; blockY < (height + 3) / 4; blockY++)
       {
         for (int blockX = 0; blockX < (width + 3) / 4; blockX++)
@@ -110,6 +112,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
             {
               int x = blockX * 4 + px;
               int yFromTop = blockY * 4 + py;
+
               if (x >= width || yFromTop >= height)
               {
                 continue;
@@ -117,6 +120,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
 
               int sample = py * 4 + px;
               Color32 color = colors[(int)((selectors >> (sample * 2)) & 3)];
+
               if (alpha != null)
               {
                 color.a = alpha[sample];
@@ -222,6 +226,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
       byte r = (byte)(((value >> 11) & 31) * 255 / 31);
       byte g = (byte)(((value >> 5) & 63) * 255 / 63);
       byte b = (byte)((value & 31) * 255 / 31);
+
       return new Color32(r, g, b, 255);
     }
 

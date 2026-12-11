@@ -20,6 +20,7 @@ namespace Assets.Code.UI.Screens.PathOfPeaceSelection
     {
       this.root = root;
       this.back = back;
+
       SetArtwork(root.Q("peace-selection-background"), Art + "background_lion_side.jpg");
       context = new ScreenContext(root.Q<Label>("peace-selection-description"), preview: root.Q<Image>("peace-selection-preview"));
       BindMode("peace-sim-campaign", "peace_simcampaign.jpg", "Help the King rebuild the county, in this gentler\nSim campaign");

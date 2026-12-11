@@ -43,6 +43,7 @@ public static class StorageValidation
     File.Delete(Output + "/core-pass.txt");
     var inventory = new EstateInventory();
     var catalog = inventory.Catalog;
+
     Check(catalog.All.Count == 29 && (int)Goods.Eels == 13 && (int)Goods.Bows == 29, "GoodsList indices or unknown filtering changed");
     Check(catalog[Goods.Vegetables].Storage == StorageKind.Pantry && catalog[Goods.Cheese].Storage == StorageKind.Granary && catalog[Goods.LeatherArmor].Storage == StorageKind.Armory, "Goods storage classification failed");
     foreach (var g in catalog.All.Where(g => g.Storage == StorageKind.Stockpile))
@@ -66,6 +67,7 @@ public static class StorageValidation
     var b = inventory.Register(2, 1, StorageKind.Stockpile, 1);
     var other = inventory.Register(3, 2, StorageKind.Stockpile, 1);
     int changes = 0;
+
     inventory.Changed += s =>
     {
       changes++;

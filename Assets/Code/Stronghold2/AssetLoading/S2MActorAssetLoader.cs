@@ -105,6 +105,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
 
         var indices = new Vector4[vertices];
         var weights = new Vector4[vertices];
+
         for (int v = 0; v < vertices; v++)
         {
           float sum = 0;
@@ -112,6 +113,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
           {
             int bone = r.ReadInt32();
             float weight = r.ReadSingle();
+
             if (bone < 0 || bone >= motion.Bones || !(weight >= 0 && weight <= 1))
             {
               throw new InvalidDataException("Invalid actor weight.");
@@ -181,6 +183,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
     {
       converterPath ??= Granny2AssetConverter.DefaultConverterPath;
       cacheDirectory ??= Path.Combine(Application.persistentDataPath, "OpenSH2", "Cache", "Actors");
+
       string converter = converterPath, cache = cacheDirectory;
       return Task.Run(() => Load(map, installation, overrides, samplesPerSecond, converter, cache, placements, assembly));
     }
@@ -226,11 +229,13 @@ namespace Assets.Code.Stronghold2.AssetLoading
 
       converterPath ??= Granny2AssetConverter.DefaultConverterPath;
       cacheDirectory ??= Path.Combine(Application.persistentDataPath, "OpenSH2", "Cache", "Actors");
+
       Directory.CreateDirectory(cacheDirectory);
       var result = new S2MActorData { Map = map };
       var catalog = new S2MActorCatalog(installation, overrides, assembly);
       var batches = new Dictionary<string, S2MActorBatchData>(StringComparer.OrdinalIgnoreCase);
       var issues = new HashSet<string>();
+
       foreach (var actor in placements ?? map.Actors)
       {
         if (!actor.OnMap)
@@ -276,6 +281,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
       }
       var models = Granny2AssetConverter.LoadOrConvertMany(installation, paths, converterPath, Path.Combine(cacheDirectory, "Meshes", installationKey));
       var requests = new List<Granny2AnimationRequest>();
+
       foreach (var batch in batches.Values)
       {
         if (models[batch.Asset.ModelPath].Error == null)
@@ -286,12 +292,14 @@ namespace Assets.Code.Stronghold2.AssetLoading
 
       var motions = Granny2AnimationAssetLoader.LoadOrConvertMany(installation, requests, samplesPerSecond, converterPath, cacheDirectory);
       var loadedIds = new HashSet<int>();
+
       foreach (var pair in batches)
       {
         try
         {
           var batch = pair.Value;
           var modelResult = models[batch.Asset.ModelPath];
+
           if (modelResult.Error != null)
           {
             throw new InvalidDataException(modelResult.Error.Message, modelResult.Error);

@@ -74,6 +74,7 @@ namespace Assets.Code.Simulation.Population
       SourceBuildingId = source;
       Spawn = spawn;
       Exit = exit;
+
       Movement.Place(spawn, heading);
     }
 
@@ -218,6 +219,7 @@ namespace Assets.Code.Simulation.Population
         {
           float duration = p.State == PeasantState.HovelSeated ? settings.HovelSeatedSeconds : p.State == PeasantState.StandingUp ? standDuration : 5;
           float step = Math.Min(remaining, Math.Max(0, duration - p.StateTime));
+
           p.StateTime += step;
           remaining -= step;
           if (p.StateTime < duration)

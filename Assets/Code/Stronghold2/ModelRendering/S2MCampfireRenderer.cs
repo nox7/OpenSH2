@@ -31,6 +31,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
       var component = root.AddComponent<S2MCampfireRenderer>();
       var instances = new List<Granny2ModelInstance>();
       var centers = new List<Vector3>();
+
       foreach (var camp in S2MCampfireLayout.Create(data.Map))
       {
         var position = new Vector3(camp.ModelOrigin.x * terrain.HorizontalCellSize,

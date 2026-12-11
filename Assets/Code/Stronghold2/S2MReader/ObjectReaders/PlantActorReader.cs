@@ -27,6 +27,7 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
         // The final inherited payload can register its type name. Require its
         // declared extent to end at the object's boundary, not a random marker.
         int body = -1;
+
         for (int p = b.Length - 16; p >= 45; p--)
         {
           if (BitConverter.ToInt32(b, p) != S2MReaderUtils.DataPayloadMarker)

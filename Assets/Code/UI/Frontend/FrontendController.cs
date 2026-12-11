@@ -41,6 +41,7 @@ namespace Assets.Code.UI.Frontend
       panel.themeStyleSheet = Resources.Load<ThemeStyleSheet>("OpenSH2/Frontend/FrontendTheme");
       panel.scaleMode = PanelScaleMode.ConstantPixelSize;
       panel.sortingOrder = 1000;
+
       document = gameObject.AddComponent<UIDocument>();
       document.panelSettings = panel;
       document.visualTreeAsset = Resources.Load<VisualTreeAsset>("OpenSH2/Frontend/Frontend");
@@ -55,9 +56,11 @@ namespace Assets.Code.UI.Frontend
       loading = root.Q("loading-screen");
       intro = root.Q("intro-screen");
       screenHost = root.Q("screen-host");
+
       intro.RegisterCallback<PointerDownEvent>(OnIntroPointerDown);
       viewport = new FrontendViewport(screenHost);
       screenRouter = new FrontendScreenRouter();
+
       screenRouter.Register(FrontendScreenId.MainMenu, () => mainMenu = new MainMenuScreen(root.Q("menu-screen"),
         () => screenRouter.Navigate(FrontendScreenId.WarPeace)));
       screenRouter.Register(FrontendScreenId.WarPeace, () => new WarPeaceScreen(root.Q("war-peace-screen"),
@@ -150,6 +153,7 @@ namespace Assets.Code.UI.Frontend
       skipRequested = false;
       introVideo = new BinkVideoSurface(intro.Q<Image>("intro-video"), originalPath, false,
         audioParent: transform, withAudio: true);
+
       while (!introVideo.IsFinished && !skipRequested)
       {
         yield return null;
@@ -195,6 +199,7 @@ namespace Assets.Code.UI.Frontend
       screenRouter?.Dispose();
       screenRouter = null;
       mainMenu = null;
+
       viewport?.Dispose();
       intro?.UnregisterCallback<PointerDownEvent>(OnIntroPointerDown);
       if (document != null)

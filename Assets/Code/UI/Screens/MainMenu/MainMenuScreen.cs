@@ -25,6 +25,7 @@ namespace Assets.Code.UI.Screens.MainMenu
     {
       this.root = root;
       this.play = play;
+
       root.Q<Label>("build-version").text = $"v{Constants.Version} OpenSH2";
       font = Font.CreateDynamicFontFromOSFont(new[] { "Georgia", "Times New Roman" }, 18);
       if (font != null)

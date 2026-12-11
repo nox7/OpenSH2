@@ -59,6 +59,7 @@ namespace Assets.Code.Simulation.Labor
       BuildingId = id;
       EstateId = estate;
       StaffingConfigured = configured;
+
       var slots = new List<LaborJob>(jobs);
       foreach (var job in slots)
       {

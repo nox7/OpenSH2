@@ -157,6 +157,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
             seed ^= seed >> 16;
             seed *= 0x7feb352du;
             seed ^= seed >> 15;
+
             ushort variant = (ushort)(seed % 12u);
             S2MVegetationAssetCatalog.TryGetSceneryAsset(SceneryKind.IronOre, 8, variant, out string path);
             Add(path, new SceneryInstance
@@ -232,6 +233,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
 
       var paths = new List<string>(grouped.Keys);
       bool hasAppleFarms = false;
+
       foreach (var b in map.BuildingPlacements)
       {
         if (b.Type == "AppleFarm")
@@ -257,6 +259,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
       var models = Granny2AssetConverter.LoadOrConvertMany(gameInstallPath, paths, converterPath, cacheDirectory);
       var logs = new List<Granny2ModelData>();
       var appleModels = new List<Granny2ModelData>();
+
       if (hasAppleFarms)
       {
         foreach (string model in S2MAppleFarmAssets.TreeModels)

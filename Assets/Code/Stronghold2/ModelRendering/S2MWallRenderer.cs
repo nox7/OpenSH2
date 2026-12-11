@@ -83,6 +83,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
 
       terrainSettings ??= new S2MTerrainSettings();
       settings ??= new S2MWallRenderSettings();
+
       if (!Positive(terrainSettings.HorizontalCellSize) || !Positive(terrainSettings.HeightUnitScale)
         || terrainSettings.CellsPerChunk <= 0 || !Positive(settings.ParapetWidth)
         || !Positive(settings.WoodParapetWidth)
@@ -143,6 +144,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
         var resources = root.AddComponent<Granny2GeneratedModelResources>();
         Material[] materials = CreateMaterials(gameInstallPath, resources);
         var parapets = settings.RenderBattlements ? new ParapetLayout(map.WallLayer, heights, terrainSettings, settings) : null;
+
         for (int z = 0; z < heights.Height; z += terrainSettings.CellsPerChunk)
         {
           for (int x = 0; x < heights.Width; x += terrainSettings.CellsPerChunk)
@@ -254,6 +256,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
       float vertical = terrain.HeightUnitScale * 1024f;
       var top = new Vector3[4];
       var bottom = new Vector3[4];
+
       for (int c = 0; c < 4; c++)
       {
         int vx = x + (int)Corners[c].x, vz = z + (int)Corners[c].y;
@@ -268,6 +271,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
 
       int sideMaterial = cell.IsWood ? 3 : 0, topMaterial = cell.IsWood ? 4 : 1;
       int[] polygon = Polygons[cell.Shape];
+
       for (int i = 1; i + 1 < polygon.Length; i++)
       {
         mesh.Triangle(top[polygon[0]], top[polygon[i]], top[polygon[i + 1]], topMaterial, pitch);
@@ -355,6 +359,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
       Vector3 inwardDirection = Vector3.Cross(Vector3.up, along).normalized;
       Vector3 inward = inwardDirection * ((wood ? settings.WoodParapetWidth : settings.ParapetWidth) * pitch);
       float low = (wood ? settings.WoodParapetHeight : settings.StoneParapetHeight) * vertical;
+
       if (wood)
       {
         mesh.Prism(a, b, inward, low, 3, 5, pitch, vertical);
@@ -370,6 +375,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
           float radius = Math.Min(inward.magnitude * 0.5f, spacing * 0.5f);
           // A repeatable small variation avoids a mechanically level sawtooth.
           float variation = 0.92f + 0.08f * Mathf.Sin(center.x * 13.3f / pitch + center.z * 7.1f / pitch);
+
           mesh.Spike(center, radius, settings.WoodSpikeHeight * vertical * variation,
             new Vector3(along.x, 0f, along.z).normalized);
         }
@@ -380,6 +386,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
           float courseHeight = Math.Max(courseA.y, courseB.y) + low;
           bool startCorner = i == 0 && edge?.StartCorner != null;
           bool endCorner = i == pieces - 1 && edge?.EndCorner != null;
+
           if (startCorner)
           {
             courseHeight = edge.StartCorner.CourseHeight;
@@ -408,6 +415,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
           float endT = endCorner ? 1f : (i + 0.75f) / pieces;
           Vector3 start = Vector3.Lerp(a, b, startT);
           Vector3 end = Vector3.Lerp(a, b, endT);
+
           start.y = end.y = courseHeight;
           mesh.Ribbon(start, end, start + InnerOffset(startT), end + InnerOffset(endT),
             courseHeight + settings.StoneMerlonHeight * vertical, settings.StoneCapSlope * vertical,
@@ -474,6 +482,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
         float pitch = terrain.HorizontalCellSize, width = settings.ParapetWidth * pitch;
         float low = settings.StoneParapetHeight * terrain.HeightUnitScale * 1024f;
         var nodes = new Dictionary<(int, int), List<(ParapetEdge Edge, bool Start)>>();
+
         for (int z = 0; z < ground.Height; z++)
         {
           for (int x = 0; x < ground.Width; x++)
@@ -520,6 +529,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
 
           var incoming = entries[0].Start ? entries[1].Edge : entries[0].Edge;
           var outgoing = entries[0].Start ? entries[0].Edge : entries[1].Edge;
+
           if (Math.Abs(incoming.B.y - outgoing.A.y) > terrain.HeightUnitScale
             || Math.Abs(Vector3.Dot(incoming.Direction, outgoing.Direction)) > 0.001f)
           {
@@ -544,6 +554,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
           // A concave turn needs supporting wall in its inner quadrant. Two
           // independent walls touching only at a vertex must not grow a bridge.
           int ix = Mathf.FloorToInt(corner.InnerPoint.x / pitch), iz = Mathf.FloorToInt(corner.InnerPoint.z / pitch);
+
           if (ix < 0 || iz < 0 || ix >= ground.Width || iz >= ground.Height)
           {
             continue;
@@ -558,6 +569,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
           Vector2 point = new(corner.InnerPoint.x / pitch - ix, corner.InnerPoint.z / pitch - iz);
           int[] polygon = Polygons[support.Shape];
           bool inside = true;
+
           for (int i = 0; i < polygon.Length; i++)
           {
             Vector2 a = Corners[polygon[i]], b = Corners[polygon[(i + 1) % polygon.Length]];
@@ -684,6 +696,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
         Vector3 c = b + inward, d = a + inward;
         Vector3 up = Vector3.up * height;
         Vector3 ta = a + up, tb = b + up;
+
         if (levelTop)
         {
           ta.y = tb.y = Math.Max(a.y, b.y) + height;
@@ -782,6 +795,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
         // texture. Generate a local equivalent, rather than instancing the gate.
         Vector3 across = Vector3.Cross(along, Vector3.up);
         Vector3 tip = center + Vector3.up * height;
+
         for (int i = 0; i < 6; i++)
         {
           float angleA = i * Mathf.PI / 3f, angleB = (i + 1) * Mathf.PI / 3f;
@@ -789,6 +803,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
           Vector2 rb = new(Mathf.Cos(angleB), Mathf.Sin(angleB));
           Vector3 a = center + (along * ra.x + across * ra.y) * radius;
           Vector3 b = center + (along * rb.x + across * rb.y) * radius;
+
           Triangle(a, tip, b, Vector2.one * 0.5f + ra * 0.5f,
             Vector2.one * 0.5f, Vector2.one * 0.5f + rb * 0.5f, 5);
         }

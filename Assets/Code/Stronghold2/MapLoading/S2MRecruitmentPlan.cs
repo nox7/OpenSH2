@@ -18,6 +18,7 @@ namespace Assets.Code.Stronghold2.MapLoading
     {
       var result = new List<IReadOnlyList<Peasant>>();
       int id = -1;
+
       foreach (var camp in S2MCampfireLayout.Create(map, settings))
       {
         var hovels = new List<BuildingPlacement>();
@@ -31,6 +32,7 @@ namespace Assets.Code.Stronghold2.MapLoading
 
         var recruits = new List<Peasant>();
         var stair = S2MNavigationBuilder.BuildingPoint(camp.Keep, S2MNavigationBuilder.UnrotatedWidth(camp.Keep) * .5f, -settings.KeepStairBaseOffset);
+
         if (!navigation.TryNearest(stair, 2, out var keepExit))
         {
           throw new InvalidOperationException($"Keep {camp.Keep.Id} has no walkable stair base.");
@@ -55,6 +57,7 @@ namespace Assets.Code.Stronghold2.MapLoading
           float width = S2MNavigationBuilder.UnrotatedWidth(source);
           var inside = fromHovel ? S2MNavigationBuilder.BuildingPoint(source, width * .5f, .6f) : keepExit;
           var door = fromHovel ? S2MNavigationBuilder.BuildingPoint(source, width * .5f, -settings.HovelDoorOffset) : keepExit;
+
           if (!navigation.TryNearest(door, 2, out var exit))
           {
             throw new InvalidOperationException($"Building {source.Id} has no walkable exit.");
@@ -80,6 +83,7 @@ namespace Assets.Code.Stronghold2.MapLoading
 
       var profiles = S2MAiRuntime.ReadProfiles(map);
       var keepEstates = new HashSet<int>(map.Keeps.Select(k => S2MCampfireLayout.EstateAtBuilding(map, k)));
+
       foreach (var flag in map.BuildingPlacements.Where(b => b.Type == "VillageFlagPole"))
       {
         int estate = S2MCampfireLayout.EstateAtBuilding(map, flag);
@@ -92,6 +96,7 @@ namespace Assets.Code.Stronghold2.MapLoading
         int code = profile.Production ?? -1, maximum = code < 0 ? 0 : code < 8 ? 1 : code < 15 ? 2 : 3;
         int authored = map.BuildingPlacements.Count(b => b.Type == "Hovel" && S2MCampfireLayout.EstateAtBuilding(map, b) == estate);
         int capacity = Math.Max(maximum, authored) * CampfirePopulation.PeasantsPerHovel;
+
         if (capacity == 0)
         {
           continue;
@@ -99,6 +104,7 @@ namespace Assets.Code.Stronghold2.MapLoading
 
         var recruits = new List<Peasant>();
         var candidates = new CampfirePopulation(flag.Id, estate, capacity / 8 + 32, settings);
+
         foreach (var candidate in candidates.Seats)
         {
           if (recruits.Count == capacity)
@@ -136,6 +142,7 @@ namespace Assets.Code.Stronghold2.MapLoading
       float width = S2MNavigationBuilder.UnrotatedWidth(source);
       var inside = S2MNavigationBuilder.BuildingPoint(source, width * .5f, .6f);
       var door = S2MNavigationBuilder.BuildingPoint(source, width * .5f, -settings.HovelDoorOffset);
+
       if (!navigation.TryNearest(door, 2, out var exit))
       {
         throw new InvalidOperationException($"Hovel {source.Id} has no walkable exit.");
@@ -167,6 +174,7 @@ namespace Assets.Code.Stronghold2.MapLoading
       float best = float.MaxValue;
       MapPoint selected = exit;
       bool found = false;
+
       for (float x = .25f; x < width; x += .25f)
       {
         Consider(x, -settings.HovelDoorOffset);

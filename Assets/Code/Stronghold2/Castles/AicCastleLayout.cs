@@ -51,6 +51,7 @@ namespace Assets.Code.Stronghold2.Castles
     {
       var keep = blueprint.PrimaryKeep ?? throw new ArgumentException("Blueprint has no keep.", nameof(blueprint));
       var point = Rotate(keep.LocalX, keep.LocalZ, rotation);
+
       return new AicCastleLayout(blueprint, markerX - point.X, markerZ - point.Z, rotation);
     }
 
@@ -70,6 +71,7 @@ namespace Assets.Code.Stronghold2.Castles
       var b = Rotate(item.LocalX + w - 1, item.LocalZ + d - 1, RotationQuarterTurns);
       int x = OriginX + Math.Min(a.X, b.X), z = OriginZ + Math.Min(a.Z, b.Z), turn = Turn(item.RotationCode + RotationQuarterTurns);
       int modelX = x + (turn == 2 ? width : turn == 3 ? depth : 0), modelZ = z + (turn == 1 ? width : turn == 2 ? depth : 0);
+
       return new AicBuildingSite(x, z, modelX, modelZ, turn);
     }
 

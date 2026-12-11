@@ -85,6 +85,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
       int request = ++generation;
       // Conversion can finish and populate the cache after a map has been superseded.
       var data = await new S2MActorAssetLoader().LoadAsync(map, gameInstallPath, settings.Overrides, settings.AnimationSamplesPerSecond);
+
       if (this == null || !isActiveAndEnabled || request != generation)
       {
         return;

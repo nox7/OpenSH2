@@ -127,6 +127,7 @@ namespace Assets.Code.Simulation.Labor
       running = false;
       progress = 0;
       WorkSeconds = 0;
+
       foreach (var job in jobs)
       {
         job.PendingSeconds = 0;
@@ -161,6 +162,7 @@ namespace Assets.Code.Simulation.Labor
       {
         running = true;
         progress = 0;
+
         Revision++;
       }
 
@@ -168,6 +170,7 @@ namespace Assets.Code.Simulation.Labor
       {
         float beat = NativeCycleSeconds;
         double boundary = Settings.CycleSeconds;
+
         foreach (float candidate in boundaries)
         {
           double at = (double)candidate / NativeCycleSeconds * Settings.CycleSeconds;
@@ -176,6 +179,7 @@ namespace Assets.Code.Simulation.Labor
           {
             beat = candidate;
             boundary = at;
+
             break;
           }
         }
@@ -184,6 +188,7 @@ namespace Assets.Code.Simulation.Labor
         progress += step;
         WorkSeconds += step;
         seconds -= step;
+
         if (progress + 1e-7 < boundary)
         {
           break;
@@ -274,6 +279,7 @@ namespace Assets.Code.Simulation.Labor
       BuildingPosition = origin;
       BuildingHeading = heading;
       Production = production;
+
       production.Add(this);
     }
 

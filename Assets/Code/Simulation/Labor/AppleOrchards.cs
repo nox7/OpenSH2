@@ -118,6 +118,7 @@ namespace Assets.Code.Simulation.Labor
     {
       Navigation = navigation;
       settings ??= new AppleFarmSettings();
+
       settings.Validate();
       Settings = settings.Copy();
       Trees = trees.AsReadOnly();
@@ -413,6 +414,7 @@ namespace Assets.Code.Simulation.Labor
 
           Result = tree;
           best = d;
+
           return;
         }
 
@@ -433,6 +435,7 @@ namespace Assets.Code.Simulation.Labor
         int cx = (int)Math.Floor(origin.X / 16), cz = (int)Math.Floor(origin.Z / 16);
         int maxX = (owner.Navigation.Width - 1) / owner.Navigation.Resolution / 16, maxZ = (owner.Navigation.Height - 1) / owner.Navigation.Resolution / 16;
         int limit = Math.Max(Math.Max(cx, cz), Math.Max(maxX - cx, maxZ - cz));
+
         for (int ring = 0; ring <= limit; ring++)
         {
           if (ring > 0 && Math.Min(Math.Min(origin.X - (cx - ring + 1) * 16, (cx + ring) * 16 - origin.X), Math.Min(origin.Z - (cz - ring + 1) * 16, (cz + ring) * 16 - origin.Z)) > best)

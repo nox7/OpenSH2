@@ -23,6 +23,7 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
         _ => throw new ArgumentException("Unknown scenery layer", nameof(type))
       };
       int size = kind == SceneryKind.Rocks ? 31 : kind == SceneryKind.NaturalStone ? 23 : 27;
+
       if (payload == null || payload.Length < 8)
       {
         throw new InvalidDataException($"{type} array header is truncated.");

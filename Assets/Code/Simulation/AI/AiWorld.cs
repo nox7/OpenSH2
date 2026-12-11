@@ -491,6 +491,7 @@ namespace Assets.Code.Simulation.AI
 
       var t = territories[territoryId];
       var threat = new AiThreat(territoryId, sourceId, expiresAt);
+
       StoreThreat(t, threat);
 
       if (t.ParentKingdomId.HasValue)

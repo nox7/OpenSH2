@@ -14,6 +14,7 @@ namespace OpenSH2.Granny2MeshConverter
         Dictionary<string, string> options = ParseArguments(args);
         string gamePath = GetRequired(options, "--game-path");
         Stronghold2Installation installation = Stronghold2Installation.Validate(gamePath);
+
         using (var granny = new GrannyNative(installation.GrannyDllPath))
         {
           if (options.TryGetValue("--actor-batch", out string actorManifest))
@@ -69,12 +70,14 @@ namespace OpenSH2.Granny2MeshConverter
 
             var results = new string[manifest.Length / 2];
             int converted = 0;
+
             for (int i = 0; i < results.Length; i++)
             {
               try
               {
                 string source = installation.ValidateAssetPath(manifest[i * 2], ".gr2");
                 GrannyModel batchModel = granny.ReadModel(source);
+
                 GrannyMeshCacheWriter.Write(manifest[i * 2 + 1], source, granny.Version, batchModel);
                 results[i] = string.Empty;
                 converted++;
@@ -93,6 +96,7 @@ namespace OpenSH2.Granny2MeshConverter
           string inputPath = installation.ValidateAssetPath(GetRequired(options, "--input"), ".gr2");
           string outputPath = GetRequired(options, "--output");
           GrannyModel model = granny.ReadModel(inputPath);
+
           GrannyMeshCacheWriter.Write(outputPath, inputPath, granny.Version, model);
           Console.WriteLine(
             $"Converted {model.Meshes.Count} mesh(es) and found {model.ModelCount} Granny model(s) " +

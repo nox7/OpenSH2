@@ -26,6 +26,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
 
       terrainSettings ??= new S2MTerrainSettings();
       settings ??= new S2MBuildingRenderSettings();
+
       var root = new GameObject("S2M Keeps");
       if (parent != null)
       {
@@ -49,6 +50,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
       {
         Transform[] buildingRoots = S2MBuildingRenderer.CreateBuildingRoots(batch.Keeps, root.transform, data.Map);
         var instances = new List<Granny2ModelInstance>();
+
         foreach (Keep keep in batch.Keeps)
         {
           instances.Add(S2MBuildingRenderer.CreateInstance(keep, terrainSettings));
@@ -61,10 +63,12 @@ namespace Assets.Code.Stronghold2.ModelRendering
         GameObject tables = Granny2ModelRenderer.RenderInstances(batch.Table, instances,
           root.transform, modelSettings, $"{batch.Size} Keep Tables");
         Bounds bounds = Granny2ModelRenderer.GetLocalBounds(batch.Closed, modelSettings.UnitScale);
+
         for (int i = 0; i < instances.Count; i++)
         {
           Granny2ModelInstance placement = instances[i];
           var view = new GameObject($"{placement.Name} View");
+
           view.transform.SetParent(buildingRoots[i], false);
           view.transform.localPosition = placement.Position;
           view.transform.localRotation = Quaternion.Euler(placement.EulerAngles);

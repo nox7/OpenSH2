@@ -45,11 +45,13 @@ namespace Assets.Code.Player
       ViewCamera.orthographic = false;
       ViewCamera.nearClipPlane = .1f * scale;
       ViewCamera.farClipPlane = Mathf.Max(bounds.size.magnitude * 2, settings.MaxSurfaceDistance * scale * 4);
+
       distance = Mathf.Clamp(settings.InitialSurfaceDistance, settings.MinSurfaceDistance, settings.MaxSurfaceDistance) * scale;
       orbitDistance = distance;
       moveElapsed = 0;
       CurrentMoveSpeed = 0;
       focus = initialFocus;
+
       Physics.SyncTransforms();
       lowestTerrainHeight = float.PositiveInfinity;
       foreach (var surface in world.GetComponentsInChildren<CameraSurface>())
@@ -119,6 +121,7 @@ namespace Assets.Code.Player
           (Input.GetKey(KeyCode.W) ? 1 : 0) - (Input.GetKey(KeyCode.S) ? 1 : 0));
         scroll = Input.mouseScrollDelta.y;
         rotation = (Input.GetKey(KeyCode.Q) ? 1 : 0) - (Input.GetKey(KeyCode.E) ? 1 : 0);
+
         if (mousePositionReady && Input.GetMouseButton(2))
         {
           drag = Input.mousePosition.x - previousMouseX;
@@ -157,6 +160,7 @@ namespace Assets.Code.Player
       var heading = Quaternion.Euler(0, settings.Yaw, 0);
       var movement = heading * new Vector3(viewMovement.x, 0, viewMovement.y);
       var previousFocus = focus;
+
       focus += Vector3.ClampMagnitude(movement, 1) * PanTravel(viewMovement.sqrMagnitude > 0, deltaSeconds) * scale;
       // An off-map virtual pivot may rotate in place or move back toward the map without snapping.
       focus.x = Mathf.Clamp(focus.x, Mathf.Min(bounds.min.x, previousFocus.x), Mathf.Max(bounds.max.x, previousFocus.x));
@@ -174,6 +178,7 @@ namespace Assets.Code.Player
       {
         moveElapsed = 0;
         CurrentMoveSpeed = 0;
+
         return 0;
       }
 
@@ -188,8 +193,10 @@ namespace Assets.Code.Player
       // does not depend on frame rate. Direction changes keep a continuous ramp.
       float rampSeconds = Mathf.Min(seconds, Mathf.Max(0, duration - moveElapsed));
       float initial = Mathf.Lerp(settings.InitialMoveSpeed, settings.MaxMoveSpeed, moveElapsed / duration);
+
       moveElapsed = Mathf.Min(duration, moveElapsed + seconds);
       CurrentMoveSpeed = Mathf.Lerp(settings.InitialMoveSpeed, settings.MaxMoveSpeed, moveElapsed / duration);
+
       return (initial + CurrentMoveSpeed) * .5f * rampSeconds + settings.MaxMoveSpeed * (seconds - rampSeconds);
     }
 
@@ -212,6 +219,7 @@ namespace Assets.Code.Player
       {
         orbitDistance = Mathf.Clamp(orbitDistance, settings.MinSurfaceDistance * scale, settings.MaxSurfaceDistance * scale);
         distance = orbitDistance;
+
         transform.position = focus - forward * orbitDistance;
         return;
       }

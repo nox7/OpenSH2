@@ -26,6 +26,7 @@ namespace Assets.Code.UI.Screens.PathOfWarSelection
       this.root = root;
       this.back = back;
       this.campaign = campaign;
+
       root.Q<Button>("war-campaign").clicked += campaign;
       SetArtwork(root.Q("war-selection-background"), Art + "background_lion_side.jpg");
       context = new ScreenContext(root.Q<Label>("war-selection-description"), preview: root.Q<Image>("war-selection-preview"));

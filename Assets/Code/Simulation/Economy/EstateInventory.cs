@@ -188,6 +188,7 @@ namespace Assets.Code.Simulation.Economy
 
       var candidates = Estate(estate).Buildings;
       long space = 0;
+
       foreach (var store in candidates)
       {
         space += Math.Min(amount, store.FreeCapacity(Goods.Wood));
@@ -200,6 +201,7 @@ namespace Assets.Code.Simulation.Economy
 
       var changed = new List<BuildingStorage>();
       int left = amount;
+
       foreach (var store in candidates)
       {
         int take = (int)Math.Min(left, store.FreeCapacity(Goods.Wood));
@@ -338,6 +340,7 @@ namespace Assets.Code.Simulation.Economy
         {
           var key = (p.Store.BuildingId, goods);
           int n = owner.reserved[key] - p.Amount;
+
           if (n == 0)
           {
             owner.reserved.Remove(key);
@@ -350,6 +353,7 @@ namespace Assets.Code.Simulation.Economy
 
         var e = (estate, goods);
         int remaining = owner.estateReserved[e] - amount;
+
         if (remaining == 0)
         {
           owner.estateReserved.Remove(e);
@@ -428,6 +432,7 @@ namespace Assets.Code.Simulation.Economy
 
       var estate = Estate(estateId);
       var store = new BuildingStorage(id, estateId, kind, palletCount, Catalog);
+
       byId.Add(id, store);
       stores.Add(store);
       estate.Add(store);

@@ -44,6 +44,7 @@ public static class EmbeddedBinkUnityValidation
     EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
     var main = new GameObject("Main").AddComponent<Main>();
     var camera = new GameObject("Camera").AddComponent<Camera>();
+
     camera.gameObject.AddComponent<AudioListener>();
     camera.clearFlags = CameraClearFlags.SolidColor;
     camera.backgroundColor = Color.black;
@@ -134,6 +135,7 @@ public static class EmbeddedBinkUnityValidation
       {
         var frontend = UnityEngine.Object.FindAnyObjectByType<Assets.Code.UI.Frontend.FrontendController>();
         var player = Field(frontend, "introVideo");
+
         if (player == null || root.Q<Image>("intro-video").image == null)
         {
           return;
@@ -159,6 +161,7 @@ public static class EmbeddedBinkUnityValidation
         menu = menuField.GetValue(controller);
         background = Field(menu, "background");
         idle = Field(menu, "idle");
+
         Check(background.GetType().Name == "BinkVideoSurface" && idle.GetType().Name == "BinkVideoSurface", "Menu used cached playback.");
         Check(Field(menu, "opening") == null, "Opening did not hand off to idle.");
         Check(root.Q<Image>("curtain-opening").image == null, "Opening texture leaked.");
@@ -189,6 +192,7 @@ public static class EmbeddedBinkUnityValidation
         var rendered = Capture("menu");
         var currentRender = rendered.GetPixels32();
         int changed = 0;
+
         for (int y = 100; y < 600; y++)
         {
           for (int x = 600; x < 1050; x++)
@@ -220,6 +224,7 @@ public static class EmbeddedBinkUnityValidation
         var pixels = curtain.GetPixels32();
         Rect bounds = root.Q<Image>("curtain-idle").worldBound;
         int transparent = 0, opaque = 0;
+
         // Samples away from texel edges avoid scaling ambiguity. Validate real GPU compositing.
         for (int y = 2; y < curtain.height - 2; y += 4)
         {
@@ -280,6 +285,7 @@ public static class EmbeddedBinkUnityValidation
         {
           var decoder = Field(surface, "decoder");
           var thread = (System.Threading.Thread)Field(decoder, "worker");
+
           Check(!thread.IsAlive, "Native decoding worker survived disposal.");
         }
 

@@ -147,6 +147,7 @@ namespace Assets.Code.Simulation.Labor
               float wait = Math.Min(retry, remaining);
               retry -= wait;
               remaining -= wait;
+
               if (retry > 0 || remaining <= 0)
               {
                 return;
@@ -219,6 +220,7 @@ namespace Assets.Code.Simulation.Labor
 
             Loaded = CarryingLog;
             CarryingLog = false;
+
             worker.Movement.Place(CartPosition, CartHeading);
             // Removing foliage may have opened a shorter return route. Never reuse a route blindly.
             IReadOnlyList<MapPoint> home = null;
@@ -237,6 +239,7 @@ namespace Assets.Code.Simulation.Labor
 
             CartPosition = WorkPosition;
             CartHeading = WorkHeading;
+
             worker.Movement.Place(CartPosition, CartHeading);
 
             if (cancelled || !Loaded || stockpiles == null && stockpileLocator == null)
@@ -257,6 +260,7 @@ namespace Assets.Code.Simulation.Labor
 
             Loaded = true;
             RemainingPlanks = PlanksPerDelivery;
+
             worker.Movement.Place(CartPosition, CartHeading);
             Change(WoodcuttingPhase.WaitingForStockpile);
             break;
@@ -266,6 +270,7 @@ namespace Assets.Code.Simulation.Labor
               float step = Math.Min(retry, remaining);
               retry -= step;
               remaining -= step;
+
               if (retry > 0 || remaining <= 0)
               {
                 return;
@@ -317,6 +322,7 @@ namespace Assets.Code.Simulation.Labor
             remaining -= unloadStep;
             PhaseTime += unloadStep;
             unloadProgress += unloadStep;
+
             if (unloadProgress + interval * 1e-6 < interval)
             {
               return;
@@ -403,6 +409,7 @@ namespace Assets.Code.Simulation.Labor
       float bestDistance = float.PositiveInfinity;
       int id = 0;
       var visited = new HashSet<(float, float)>();
+
       foreach (var destination in stockpiles)
       {
         if (inventory != null && !inventory.CanDeposit(destination.BuildingId, EstateId, Goods.Wood, 1))
@@ -473,6 +480,7 @@ namespace Assets.Code.Simulation.Labor
       Change(phase);
       goal = destination;
       navigationRevision = nav.Revision;
+
       if (path != null && path.Count > 0)
       {
         worker.Movement.Follow(path);
@@ -499,6 +507,7 @@ namespace Assets.Code.Simulation.Labor
           worker.Movement.Place(worker.Movement.Position, worker.Movement.Heading);
           WaitingForPath = true;
           retry = 0;
+
           Revision++;
         }
 
@@ -538,6 +547,7 @@ namespace Assets.Code.Simulation.Labor
         float wait = Math.Min(remaining, retry);
         retry -= wait;
         remaining -= wait;
+
         if (retry > 0 || remaining <= 0)
         {
           return false;
@@ -566,6 +576,7 @@ namespace Assets.Code.Simulation.Labor
           {
             WaitingForPath = true;
             retry = settings.RetrySeconds;
+
             Revision++;
             return false;
           }
@@ -576,6 +587,7 @@ namespace Assets.Code.Simulation.Labor
 
       float before = remaining;
       double distance = worker.Movement.DistanceTravelled;
+
       worker.Movement.Advance(ref remaining, cart ? settings.CartSpeedCellsPerSecond : worker.WalkSpeed);
       PhaseTime += before - remaining;
 
@@ -595,6 +607,7 @@ namespace Assets.Code.Simulation.Labor
       float step = Math.Min(remaining, Math.Max(0, duration - PhaseTime));
       PhaseTime += step;
       remaining -= step;
+
       return PhaseTime >= duration;
     }
 
@@ -608,6 +621,7 @@ namespace Assets.Code.Simulation.Labor
       PhaseTime = 0;
       CartAnimationTime = 0;
       unloadProgress = 0;
+
       Revision++;
       WaitingForPath = false;
       retry = 0;
@@ -655,6 +669,7 @@ namespace Assets.Code.Simulation.Labor
       Loaded = false;
       RemainingPlanks = 0;
       CarryingLog = false;
+
       Change(WoodcuttingPhase.WaitingForResource);
       return true;
     }
@@ -672,6 +687,7 @@ namespace Assets.Code.Simulation.Labor
       cancelled = false;
       CartPosition = WorkPosition;
       CartHeading = WorkHeading;
+
       Change(WoodcuttingPhase.WaitingForResource);
     }
 

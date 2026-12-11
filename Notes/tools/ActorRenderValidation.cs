@@ -36,6 +36,7 @@ public static class ActorRenderValidation
       var catalog = new S2MActorCatalog(Install);
       var footKnight = map.Actors.First(a => a.Type == "Knight" && !a.IsMounted);
       var mountedKnight = map.Actors.First(a => a.Type == "Knight" && a.IsMounted);
+
       Check(catalog.ResolveParts(footKnight).Count == 1, "Foot knight received a horse");
       Check(catalog.ResolveParts(mountedKnight).Count == 2, "Mounted knight lost horse (state cache collision)");
       Check(catalog.Resolve(mountedKnight).AnimationPath.Contains("knight_horseback_idle"), "Mounted rider clip selection failed");
@@ -54,6 +55,7 @@ public static class ActorRenderValidation
       var timer = System.Diagnostics.Stopwatch.StartNew();
       var data = new S2MActorAssetLoader().Load(map, Install, converterPath: Repo + "/Tools/Granny2MeshConverter/bin/Release/net48/OpenSH2.Granny2MeshConverter.exe",
         cacheDirectory: Output + "/Cache");
+
       File.WriteAllLines(Output + "/coverage.txt", data.Batches.Select(b => b.Asset.Key + " : " + b.Placements.Count)
         .Concat(data.Issues).Prepend($"Actors={map.Actors.Count}, rendered={data.PlacedCount}, inactive={data.InactiveCount}, load={timer.Elapsed.TotalSeconds:F3}s"));
       Check(data.PlacedCount == map.Actors.Count, "Insufficient actor asset coverage");
@@ -68,6 +70,7 @@ public static class ActorRenderValidation
 
       var originalMatrix = FirstMatrix(renderer);
       var scaledMatrix = FirstMatrix(scaled);
+
       Check(Vector3.Distance(originalMatrix.GetColumn(3), scaledMatrix.GetColumn(3)) < .0001f, "Unit scaling moved placement anchors");
       Check(Vector3.Distance(originalMatrix.lossyScale * 2, scaledMatrix.lossyScale) < .0001f, "Unit scale multiplier failed");
       UnityEngine.Object.DestroyImmediate(scaled.gameObject);
@@ -90,6 +93,7 @@ public static class ActorRenderValidation
       var cameraObject = new GameObject("Actor validation camera");
       var camera = cameraObject.AddComponent<Camera>();
       camera.transform.position = new Vector3(5, 3, 7);
+
       camera.transform.LookAt(new Vector3(0, 1.5f, 0));
       camera.clearFlags = CameraClearFlags.SolidColor;
       camera.backgroundColor = new Color(.15f, .18f, .2f);
@@ -132,6 +136,7 @@ public static class ActorRenderValidation
       var generatedMesh = renderer.GetComponentInChildren<MeshFilter>(true).sharedMesh;
       var generatedMaterial = renderer.GetComponentInChildren<MeshRenderer>(true).sharedMaterial;
       var generatedPose = generatedMaterial.GetTexture("_ActorPoses");
+
       UnityEngine.Object.DestroyImmediate(renderer.gameObject);
       Check(generatedMesh == null && generatedMaterial == null && generatedPose == null, "Generated actor GPU resources leaked");
       UnityEngine.Object.DestroyImmediate(cameraObject);
@@ -178,6 +183,7 @@ public static class ActorRenderValidation
 
       double milliseconds = timer.Elapsed.TotalMilliseconds / 10;
       long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
       Check(allocated < 4096, "Per-frame managed allocation in population rendering: " + allocated);
       File.AppendAllText(Output + "/pass.txt", $"\nCrowd PASS: 5,000 actors, {crowd.DrawBatchCount} batches, {crowd.GetComponentsInChildren<Transform>(true).Length} transforms, CPU submission {milliseconds:F3}ms/frame, {allocated} managed bytes over 10 frames (editor; not a GPU benchmark).");
       UnityEngine.Object.DestroyImmediate(crowd.gameObject);

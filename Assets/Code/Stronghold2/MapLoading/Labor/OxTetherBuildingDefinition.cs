@@ -30,6 +30,7 @@ namespace Assets.Code.Stronghold2.MapLoading.Labor
       // Preserve the authored position and heading; the ox asset supplies the 180-degree forward correction.
       ActorPlacement placed = null;
       float best = 2;
+
       foreach (var actor in map.Actors)
       {
         if (!actor.OnMap || actor.Type != "Oxen" || suppressed.Contains(actor.Id))

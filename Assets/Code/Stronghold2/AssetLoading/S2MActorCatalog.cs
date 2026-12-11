@@ -165,6 +165,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
 
       var custom = OverrideFor(actor);
       var asset = ResolveCore(actor, custom);
+
       resolved[(actor.Type, actor.AnimationId, actor.IsMounted)] = asset;
       return asset;
     }
@@ -178,6 +179,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
 
       var parts = new List<S2MActorAsset> { Resolve(actor) };
       var custom = OverrideFor(actor);
+
       if (custom?.Parts != null)
       {
         for (int i = 0; i < custom.Parts.Length; i++)
@@ -280,6 +282,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
 
       string model = custom?.ModelPath;
       bool siege = definition == null && (actor.Type == "Ballista" || actor.Type == "FireBallista" || actor.Type == "Mangonel");
+
       if (siege && string.IsNullOrWhiteSpace(model))
       {
         model = "meshes/siege_equipment/" + (actor.Type == "Mangonel" ? "mangonel.GR2" : "ballista_one_mesh.GR2");
@@ -355,6 +358,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
               selected = candidate;
               action = candidate.Action;
               clip = candidate.Path;
+
               break;
             }
           }
@@ -369,6 +373,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
               selected = candidate;
               action = candidate.Action;
               clip = candidate.Path;
+
               break;
             }
           }
@@ -473,6 +478,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
       bool animal = Path.GetExtension(path).Equals(".aml", StringComparison.OrdinalIgnoreCase);
       using var r = new BinaryReader(File.OpenRead(SafePath(path)), Encoding.ASCII);
       int version = r.ReadInt32();
+
       if (version < (animal ? 1 : 4) || version > 100)
       {
         throw new InvalidDataException("Unsupported actor definition version.");
@@ -492,6 +498,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
         Prefix = prefix,
         Family = family
       };
+
       if (animal)
       {
         for (int i = 0; i < AnimalActions.Length; i++)
@@ -577,6 +584,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
       using var r = new BinaryReader(File.OpenRead(path), Encoding.ASCII);
       int version = r.ReadInt32(), groups = Count(r, 32), defaultCount = Count(r, 100000);
       int slots = version > 3 ? Count(r, 128) : 8;
+
       for (int g = 0; g < groups; g++)
       {
         int count = version > 3 ? Count(r, 100000) : defaultCount;
@@ -584,6 +592,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
         {
           string file = Name(r, 64), action = Name(r, 20);
           var points = new int[slots];
+
           for (int s = 0; s < slots; s++)
           {
             points[s] = r.ReadInt32();

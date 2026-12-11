@@ -60,6 +60,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
       // origin is a different corner for each yaw; it is not always the minimum.
       double minX = building.MapX - (quarter == 2 || quarter == 3 ? building.FootprintWidth : 0);
       double minZ = building.MapZ - (quarter == 1 || quarter == 2 ? building.FootprintHeight : 0);
+
       return new S2MBuildingFootprint(building.Id,
         checked((int)Math.Floor(minX)), checked((int)Math.Floor(minZ)),
         checked((int)Math.Ceiling(minX + building.FootprintWidth)),
@@ -109,6 +110,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
       IReadOnlyList<S2MPlacedBuildingBatch> batches = placedLoader.Load(map, gameInstallPath, converterPath, cacheDirectory, issues, animationSettings);
       S2MTerrainSurfaceOverrides surfaceOverrides = S2MBuildingSurfacePatchLoader.Load(map, batches, issues);
       int generalCount = 0;
+
       foreach (S2MPlacedBuildingBatch batch in batches)
       {
         generalCount += batch.Placements.Count;
@@ -119,6 +121,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
       // Copy the bridge mask: building coverage must not mutate bridge-only data.
       var primaryHeights = (bool[])bridges.ReplacedTerrainCells.Clone();
       var footprints = new List<S2MBuildingFootprint>();
+
       // Terrain/walking separation depends on placed buildings, not on whether
       // their visual assets have been implemented. Keep all navigation data.
       foreach (BuildingPlacement building in map.BuildingPlacements)

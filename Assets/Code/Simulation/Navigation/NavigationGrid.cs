@@ -167,6 +167,7 @@ namespace Assets.Code.Simulation.Navigation
 
       var cells = new List<int>();
       int cx = (int)Math.Floor(center.X * Resolution), cz = (int)Math.Floor(center.Z * Resolution), r = (int)Math.Ceiling(radius * Resolution);
+
       for (int z = Math.Max(0, cz - r); z <= Math.Min(Height - 1, cz + r); z++)
       {
         for (int x = Math.Max(0, cx - r); x <= Math.Min(Width - 1, cx + r); x++)
@@ -212,6 +213,7 @@ namespace Assets.Code.Simulation.Navigation
 
       int steps = Math.Max(1, (int)Math.Ceiling(MapPoint.Distance(a, b) * Resolution * 4));
       int previous = ia;
+
       for (int s = 1; s <= steps; s++)
       {
         float t = s / (float)steps;
@@ -247,6 +249,7 @@ namespace Assets.Code.Simulation.Navigation
       float best = radius * radius;
       int found = -1;
       int r = (int)Math.Ceiling(radius * Resolution);
+
       for (int z = Math.Max(0, cz - r); z <= Math.Min(Height - 1, cz + r); z++)
       {
         for (int x = Math.Max(0, cx - r); x <= Math.Min(Width - 1, cx + r); x++)
@@ -323,6 +326,7 @@ namespace Assets.Code.Simulation.Navigation
           // Remove grid zigzags only when every intermediate segment remains traversable.
           var smooth = new List<MapPoint> { start };
           int anchor = 0;
+
           while (anchor < nodes.Count - 1)
           {
             int next = anchor + 1;
@@ -429,6 +433,7 @@ namespace Assets.Code.Simulation.Navigation
       double deltaX = stepX == 0 ? double.PositiveInfinity : size / Math.Abs(dx), deltaZ = stepZ == 0 ? double.PositiveInfinity : size / Math.Abs(dz);
       double edgeX = stepX == 0 ? double.PositiveInfinity : ((stepX > 0 ? x + 1 : x) * size - a.X) / dx;
       double edgeZ = stepZ == 0 ? double.PositiveInfinity : ((stepZ > 0 ? z + 1 : z) * size - a.Z) / dz;
+
       // Supercover traversal visits only tiles crossed by the segment, not its potentially map-sized bounding box.
       while (true)
       {
@@ -481,6 +486,7 @@ namespace Assets.Code.Simulation.Navigation
         tilesX = (Width + RegionTileSize - 1) / RegionTileSize;
         tilesZ = (Height + RegionTileSize - 1) / RegionTileSize;
         tileRegions = new List<int>[tilesX * tilesZ];
+
         for (int tile = 0; tile < tileRegions.Length; tile++)
         {
           tileRegions[tile] = new List<int>();
@@ -733,6 +739,7 @@ namespace Assets.Code.Simulation.Navigation
       {
         int result = values[0].node;
         var tail = values[values.Count - 1];
+
         values.RemoveAt(values.Count - 1);
         if (values.Count == 0)
         {

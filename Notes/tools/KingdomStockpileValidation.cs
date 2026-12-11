@@ -83,10 +83,12 @@ public static class KingdomStockpileValidation
       Check(policy.KeepCanReach(p), "Keep cannot reach aisle");
       var locator = new StockpileLocator(inventory, nav, new S2MStorageAccessProvider(map, nav));
       var from = new MapPoint(10.5f, 10.5f);
+
       Check(locator.TryNearest(2, Goods.Stone, from, out int found, out _) && found == p.Id, "Automatic storage discovery failed");
       Check(!locator.TryNearest(3, Goods.Stone, from, out _, out _), "Foreign estate store selected");
       var definition = S2MBuildingDefinition.Load(Install, "StockPile");
       var second = definition.Propose(2, 12, 12);
+
       Set(second, "Id", 99);
       Check(!service.Placement.Check(definition.Propose(2, (int)p.MapX, (int)p.MapZ)).Allowed, "Occupied preview accepted");
       inventory.Register(99, 2, StorageKind.Stockpile);
@@ -109,6 +111,7 @@ public static class KingdomStockpileValidation
 
       var cursor = definition.Propose(2, 5, 45);
       int buildingCount = map.BuildingPlacements.Count;
+
       Check(service.Placement.Check(cursor).Allowed && map.BuildingPlacements.Count == buildingCount, "Preview mutated buildings");
       Check(service.TrySubmit(new BuildingConstructionRequest
       {

@@ -61,6 +61,7 @@ public static class WoodcuttingValidation
       var vegetation = new S2MVegetationAssetLoader().Load(map, Install, Converter);
       var root = new GameObject("Woodcutting validation map");
       var buildingView = S2MBuildingRenderer.Render(buildings, root.transform);
+
       foreach (var r in buildingView.GetComponentsInChildren<MeshRenderer>())
       {
         bool pit = false;
@@ -81,9 +82,11 @@ public static class WoodcuttingValidation
       var scenery = S2MVegetationRenderer.Render(vegetation, root.transform, treeModelScale: .5f);
       var view = scenery.GetComponent<S2MFoliageHarvestView>();
       var resources = view.Initialize(nav, settings);
+
       Check(resources.All.Any(r => r.Bush) && resources.All.Any(r => !r.Bush), "Trees or bushes missing from harvest registry");
       var plans = S2MRecruitmentPlan.Create(map, nav, population);
       var labor = S2MLaborPlan.Create(map, nav);
+
       File.WriteAllLines(Output + "/ownership.txt", S2MLiveryOwnership.Read(map).Estates.Values.Select(e => $"estate {e.Number} lord={e.Lord} player={e.PlayerNumber}"));
       var jobs = labor.Jobs.OfType<WoodcutterJob>().ToArray();
       foreach (var job in jobs)
@@ -109,6 +112,7 @@ public static class WoodcuttingValidation
       {
         var points = (IReadOnlyList<WoodDeliveryPoint>)typeof(WoodcutterJob).GetField("stockpiles", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(j);
         bool snapped = resources.Carts.TryNearest(j.CartPosition, 2, out var start);
+
         return $"job {j.BuildingId} estate={j.EstateId} points={points.Count} start={start.X},{start.Z} snapped={snapped} reachable=" + string.Join(";", points.Select(d =>
         {
           bool near = resources.Carts.TryNearest(d.Position, 2, out var q);
@@ -123,12 +127,14 @@ public static class WoodcuttingValidation
       var building = map.BuildingPlacements.First(b => b.Id == site.BuildingId);
       var anchor = Quaternion.Inverse(Quaternion.Euler(0, site.SawHeading, 0)) * new Vector3(site.SawPosition.X - building.MapX, 0, site.SawPosition.Z - building.MapZ);
       int pelvis = saw.Motion.BoneNames.FindIndex(n => n == "Bip01 Pelvis");
+
       Check(pelvis >= 0, "Upper saw clip has no pelvis");
       for (int frame = 0; frame < saw.Motion.Frames; frame++)
       {
         int off = (frame * saw.Motion.Bones + saw.Motion.BoneNames.Count + pelvis) * 16;
         var a = saw.Motion.Matrices;
         var hip = anchor + Quaternion.Euler(saw.Asset.LocalEulerAngles) * new Vector3(a[off + 12], a[off + 14], a[off + 13]) * .01f + saw.Asset.LocalOffset;
+
         Check(hip.x >= logBounds.min.x && hip.x <= logBounds.max.x && hip.z >= logBounds.min.z && hip.z <= logBounds.max.z, "Sawing pelvis is over empty pit instead of the log");
       }
 
@@ -153,6 +159,7 @@ public static class WoodcuttingValidation
         .Select(b => $"{b.Asset.Variant}: {b.Asset.ModelPath}; {Granny2ModelRenderer.GetLocalBounds(b.Model, .01f)} offset={b.Asset.LocalOffset}"));
       var clock = new SimulationClock();
       var populationRoot = new GameObject("Population");
+
       populationRoot.transform.SetParent(root.transform, false);
       var controller = populationRoot.AddComponent<S2MPopulationController>();
       controller.Initialize(map, nav, plans, data, new S2MTerrainSettings(), new S2MActorRenderSettings(), population, clock, jobs: labor.Jobs);
@@ -206,11 +213,13 @@ public static class WoodcuttingValidation
 
         var presentation = new WoodcutterPresentation(new HorseCartAssemblySettings());
         float rate = presentation.AnimationRate(p.Worker, population.WalkSpeedCellsPerSecond);
+
         actors.SetVariant(p.Id, presentation.Variant(p.Worker), presentation.AnimationTime(p.Worker, rate), presentation.AnimationLoops(p.Worker), rate);
         var equipment = presentation.GetEquipment(job, 0);
         actors.SetVariant(equipment.ActorId, equipment.Variant, equipment.AnimationTime, true, equipment.AnimationRate);
         var center = new Vector3(p.Position.X, S2MNavigationBuilder.SampleHeight(map, p.Position.X, p.Position.Z) / 1024, p.Position.Z);
         var away = job.Target == null ? new Vector3(0, 0, -1) : new Vector3(p.Position.X - job.Target.Position.X, 0, p.Position.Z - job.Target.Position.Z).normalized;
+
         camera.transform.position = center + away * 10 + Vector3.Cross(Vector3.up, away) * 4 + Vector3.up * 5;
         camera.transform.LookAt(center + Vector3.up * 1.5f);
         SubmitPreview(actors, camera, clock.DeltaTime);
@@ -233,6 +242,7 @@ public static class WoodcuttingValidation
       var visited = new HashSet<WoodcuttingPhase>();
       WoodcutterJob sample = null;
       int initial = resources.All.Count;
+
       for (int step = 0; step < 7200; step++)
       {
         clock.Advance(.25f);
@@ -266,6 +276,7 @@ public static class WoodcuttingValidation
             var entries = (IDictionary)typeof(S2MFoliageHarvestView).GetField("entries", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(view);
             var entry = entries[sample.Target.Id];
             var transform = (Transform)entry.GetType().GetField("Transform").GetValue(entry);
+
             Check(Quaternion.Angle(transform.localRotation, (Quaternion)entry.GetType().GetField("Rotation").GetValue(entry)) > 0, "Tree did not fall");
             var block = new MaterialPropertyBlock();
             foreach (var renderer in transform.GetComponentsInChildren<MeshRenderer>())
@@ -276,6 +287,7 @@ public static class WoodcuttingValidation
 
             var phase = sample.Phase;
             float time = sample.PhaseTime;
+
             clock.IsPaused = true;
             clock.Advance(2);
             controller.Advance(clock.DeltaTime);
@@ -365,6 +377,7 @@ public static class WoodcuttingValidation
       var entriesById = (IDictionary)typeof(S2MFoliageHarvestView).GetField("entries", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(view);
       var sampleWorker = controller.Kingdoms.SelectMany(k => k.Peasants).First(p => p.Job == sample).Worker;
       int pileId = sample.Target.Id;
+
       for (int logs = 4; logs >= 0; logs--)
       {
         Check(sample.ResumeAfterUnloading(sampleWorker), "Cannot resume after external unloading");
@@ -377,6 +390,7 @@ public static class WoodcuttingValidation
         Check((sample.Phase == WoodcuttingPhase.AtStockpile || sample.Phase == WoodcuttingPhase.WaitingForStockpile) && sample.Target.Id == pileId && sample.Target.LogsRemaining == logs, "Worker changed pile or skipped log counts");
         var entry = entriesById[pileId];
         var logObjects = (GameObject[])entry.GetType().GetField("Logs").GetValue(entry);
+
         if (logs > 0)
         {
           for (int i = 0; i < 6; i++)
@@ -391,6 +405,7 @@ public static class WoodcuttingValidation
       var abandonedPile = abandoned.Target;
       int count = abandonedPile.LogsRemaining;
       int actor = abandoned.WorkerId.Value;
+
       Check(controller.RemoveActor(actor), "Worker removal entry point failed");
       Check(abandonedPile.State == FoliageState.LogPile && abandonedPile.LogsRemaining == count && abandonedPile.ReservedBy == null, "Worker removal destroyed or retained its pile claim");
       UnityEngine.Object.DestroyImmediate(root);
@@ -414,6 +429,7 @@ public static class WoodcuttingValidation
   {
     int width = side * 2;
     var open = Enumerable.Repeat(true, width * width).ToArray();
+
     if (wall)
     {
       for (int z = 0; z < width; z++)
@@ -443,6 +459,7 @@ public static class WoodcuttingValidation
       var matrices = new List<Matrix4x4>();
       var times = new List<Vector4>();
       var colors = new List<Vector4>();
+
       for (int i = 0; i < local.Length; i++)
       {
         if (visible[i])
@@ -465,6 +482,7 @@ public static class WoodcuttingValidation
       properties.SetFloat("_ActorReceiveShadows", 1);
       var meshes = (Mesh[])Get("Meshes");
       var materials = (Material[][])Get("Materials");
+
       for (int m = 0; m < meshes.Length; m++)
       {
         for (int s = 0; s < meshes[m].subMeshCount; s++)
@@ -500,6 +518,7 @@ public static class WoodcuttingValidation
     var tree = new FoliageResource(1, new MapPoint(15, 15), .3f);
     var resources = new FoliageResources(new[] { tree }, Flat(), settings);
     var job = new WoodcutterJob(1, 1, -1, new MapPoint(3, 10), new MapPoint(3, 10), 0, 0);
+
     job.ConfigureHarvest(resources, settings);
     job.ConfigureProduction(new MapPoint(4, 11), 90, new[] { new WoodDeliveryPoint(123, new MapPoint(30, 30)), new WoodDeliveryPoint(124, new MapPoint(5, 10)) });
     Check(ReferenceEquals(resources.Carts, resources.Walking), "Carts do not share ordinary ground navigation");
@@ -517,6 +536,7 @@ public static class WoodcuttingValidation
     Check(job.Phase == WoodcuttingPhase.Delivering && job.CarryingPlanks && job.WorkerOnCart, "Sawing did not mount plank cart at 18 seconds");
     double distanceBefore = worker.Movement.DistanceTravelled;
     float poseBefore = job.CartAnimationTime;
+
     settings.CartSpeedCellsPerSecond = .375f;
     worker.Advance(.5f, 1);
     Check(Math.Abs(worker.Movement.DistanceTravelled - distanceBefore - .1875) < .001, "Live cart speed did not control travel distance");
@@ -542,6 +562,7 @@ public static class WoodcuttingValidation
     var a = new FoliageResource(1, new MapPoint(10, 10), .3f);
     var b = new FoliageResource(2, new MapPoint(15, 10), .15f, true);
     var resources = new FoliageResources(new[] { a, b }, nav, settings);
+
     Check(resources.TryReserveNearest(10, new MapPoint(3, 10), out var first) && first.Resource == a, "Not the closest foliage");
     Check(resources.TryReserveNearest(11, new MapPoint(3, 10), out var second) && second.Resource == b, "Duplicate reservation or bush omitted");
     Check(!resources.TryReserveNearest(12, new MapPoint(3, 10), out _), "Reserved foliage assigned twice");
@@ -570,6 +591,7 @@ public static class WoodcuttingValidation
     bushJob.ConfigureHarvest(resources, settings);
     var bushWorker = Staff(bushJob, 31);
     var stopped = bushWorker.Movement.Position;
+
     resources.Carts.SetObstacle(999, stopped, 1, true);
     bushWorker.Advance(1, 1);
     Check(bushJob.WaitingForPath && MapPoint.Distance(stopped, bushWorker.Movement.Position) == 0, "Blocked cart continued through an obstacle");
@@ -579,6 +601,7 @@ public static class WoodcuttingValidation
     var deathTree = new FoliageResource(99, new MapPoint(10, 10), .3f);
     var deathResources = new FoliageResources(new[] { deathTree }, Flat(), settings);
     var deathJob = new WoodcutterJob(9, 1, -9, new MapPoint(3, 10), new MapPoint(3, 10), 0, 0);
+
     deathJob.ConfigureHarvest(deathResources, settings);
     var dying = Staff(deathJob, 99);
     for (int i = 0; i < 2000 && deathJob.Phase != WoodcuttingPhase.Falling; i++)
@@ -598,6 +621,7 @@ public static class WoodcuttingValidation
     a = new FoliageResource(1, new MapPoint(32.5f, 10), .3f);
     b = new FoliageResource(2, new MapPoint(22, 10), .3f);
     resources = new FoliageResources(new[] { a, b }, nav, settings);
+
     Check(resources.TryReserveNearest(1, new MapPoint(29, 10), out var reachable) && reachable.Resource == b, "Unreachable closer resource prevented a reachable target");
     nav = Flat();
     var point = new MapPoint(8.25f, 8.25f);
@@ -609,11 +633,13 @@ public static class WoodcuttingValidation
     Check(nav.IsWalkable(point), "Removal did not restore traversable ground");
     nav = Flat(wall: true);
     point = new MapPoint(31.25f, 10.25f);
+
     nav.SetObstacle(1, point, .4f, true);
     nav.SetObstacle(1, point, 0, false);
     Check(!nav.IsWalkable(point), "Removing foliage reopened a hard wall");
     nav = new NavigationGrid(8, 1, 1, Enumerable.Repeat(true, 8).ToArray(), new float[8], 1);
     point = new MapPoint(3.5f, .5f);
+
     nav.SetObstacle(1, point, .1f, true);
     nav.SetObstacle(2, point, .1f, true);
     Check(!nav.CanReach(new MapPoint(.5f, .5f), new MapPoint(7.5f, .5f)), "Obstacle did not split connectivity");

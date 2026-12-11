@@ -64,6 +64,7 @@ namespace Assets.Code.Stronghold2.Construction
 
       Placement = new S2MBuildingPlacementService(map, navigation, settings);
       occupied = new HashSet<int>(map.S2GameObjects.Select(o => o.Id));
+
       foreach (var b in map.BuildingPlacements)
       {
         occupied.Add(b.Id);
@@ -101,6 +102,7 @@ namespace Assets.Code.Stronghold2.Construction
       // A cursor/blueprint may reuse its proposal object; an accepted command owns a snapshot.
       var source = request;
       var proposed = source.Placement;
+
       request = new BuildingConstructionRequest
       {
         Definition = source.Definition,
@@ -147,6 +149,7 @@ namespace Assets.Code.Stronghold2.Construction
     {
       var p = request.Placement;
       int turn = ((int)Math.Round(p.RotationDegrees / 90) % 4 + 4) % 4;
+
       return p.Type == request.Definition.Type && p.RuntimeEstateId.HasValue && p.FootprintWidth == (turn % 2 == 0 ? request.Definition.Descriptor.Width : request.Definition.Descriptor.Height)
           && p.FootprintHeight == (turn % 2 == 0 ? request.Definition.Descriptor.Height : request.Definition.Descriptor.Width);
     }
@@ -203,6 +206,7 @@ namespace Assets.Code.Stronghold2.Construction
           {
             started = true;
             view = request.PreparePresentation?.Invoke(Building);
+
             if (view is IStagedAiBuilding)
             {
               return;
@@ -237,6 +241,7 @@ namespace Assets.Code.Stronghold2.Construction
         var before = owner.map.BuildingPlacements;
         var instance = new Instance { View = view };
         bool store = false, staff = false, published = false;
+
         try
         {
           if (request.Definition.Storage.HasValue)

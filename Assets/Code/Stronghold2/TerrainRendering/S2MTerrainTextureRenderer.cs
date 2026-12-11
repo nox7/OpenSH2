@@ -113,6 +113,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
     {
       int width = 1;
       int height = 1;
+
       foreach (Texture2D texture in textures.Values)
       {
         width = Math.Max(width, texture.width);

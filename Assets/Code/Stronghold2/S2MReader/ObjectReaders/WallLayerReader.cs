@@ -16,6 +16,7 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
 
       using var stream = new MemoryStream(mapPayload, false);
       using var reader = new BinaryReader(stream);
+
       if (stream.Length < 4)
       {
         throw new InvalidDataException("Map has no reference block.");
@@ -33,6 +34,7 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
 
         int tag = reader.ReadInt32();
         int bytes = reader.ReadInt32();
+
         if (bytes < 0 || bytes > stream.Length - stream.Position)
         {
           throw new InvalidDataException($"Invalid Map tag {tag} byte count {bytes}.");
@@ -52,6 +54,7 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
         const int recordBytes = 24;
         int count = bytes / recordBytes;
         int side = (int)Math.Sqrt(count);
+
         if (bytes == 0 || bytes % recordBytes != 0 || side * side != count)
         {
           throw new InvalidDataException("Map wall block is not a square grid of 24-byte records.");

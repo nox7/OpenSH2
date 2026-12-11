@@ -18,6 +18,7 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
 
         byte[] b = raw.Payload;
         int p = 0;
+
         while (p <= b.Length - 8)
         {
           int field = BitConverter.ToInt32(b, p);

@@ -15,6 +15,7 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
       // 12 payload bytes, but war_chapter5 stores 76 (including extra records).
       int headerTag = reader.ReadInt32();
       int headerLength = reader.ReadInt32();
+
       if (headerTag != 3 || headerLength < 0 || headerLength > reader.BaseStream.Length - reader.BaseStream.Position)
       {
         throw new InvalidDataException($"Invalid HeightLayer header (tag {headerTag}, length {headerLength}).");
@@ -37,6 +38,7 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
 
       int additionalBlockTag = reader.ReadInt32();
       int additionalBlockLength = reader.ReadInt32();
+
       if (additionalBlockTag != 2 || additionalBlockLength <= 0)
       {
         throw new InvalidDataException(
@@ -45,6 +47,7 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
 
       int valuesPerPlane = checked(valueCount * HeightLayer.CornersPerCell);
       int bytesPerPlane = checked(sizeof(int) + valuesPerPlane * sizeof(float));
+
       if (additionalBlockLength % bytesPerPlane != 0)
       {
         throw new InvalidDataException("HeightLayer corner-height block is not a whole number of counted four-corner planes.");
@@ -52,6 +55,7 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
 
       int planeCount = additionalBlockLength / bytesPerPlane;
       var cornerHeightPlanes = new float[planeCount][];
+
       for (int plane = 0; plane < planeCount; plane++)
       {
         int cellCount = reader.ReadInt32();

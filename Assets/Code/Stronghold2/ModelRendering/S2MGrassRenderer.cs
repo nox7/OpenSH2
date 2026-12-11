@@ -37,6 +37,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
       root.transform.SetParent(parent, false);
       var resources = root.AddComponent<Granny2GeneratedModelResources>();
       var material = new Material(shader) { name = "S2M Grass Atlas" };
+
       resources.Add(material);
       material.SetTexture("_BaseMap", resources.LoadSharedTexture(data.GrassTexturePath));
       material.SetFloat("_Cutoff", settings.GrassAlphaCutoff);
@@ -60,6 +61,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
         var uvs = new Vector2[count * 4];
         var indices = new int[count * 6];
         Bounds bounds = new();
+
         for (int i = 0; i < count; i++)
         {
           SceneryInstance p = pair.Value[i];
@@ -72,6 +74,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
           // The +1/8 field is the center of a 1/4-wide tile, not its right edge.
           float u = (p.Family % 4) * 0.25f, v = (p.Family / 4) * 0.25f;
           int n = i * 4;
+
           for (int c = 0; c < 4; c++)
           {
             vertices[n + c] = anchor;

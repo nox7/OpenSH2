@@ -91,6 +91,7 @@ public static class KeepForecourtUnityValidation
   {
     var data = new S2MKeepAssetLoader().Load(map, Install, Repo + "/Tools/Granny2MeshConverter/bin/Release/net48/OpenSH2.Granny2MeshConverter.exe", Output + "/Models");
     var camps = S2MCampfireLayout.Create(map);
+
     foreach (bool flipX in new[] { false, true })
     {
       foreach (bool flipZ in new[] { false, true })
@@ -101,17 +102,20 @@ public static class KeepForecourtUnityValidation
         var settings = new S2MTerrainSettings { FlipX = flipX, FlipZ = flipZ };
         var view = S2MCampfireRenderer.Render(data, parent.transform, settings);
         var flames = view.GetComponentsInChildren<Transform>().Where(t => t.name == "Animated Fire").ToArray();
+
         Check(flames.Length == camps.Count, "Flame count differs from keep count");
         for (int i = 0; i < camps.Count; i++)
         {
           var c = camps[i];
           float x = (flipX ? map.MapSize - c.Center.x : c.Center.x) * settings.HorizontalCellSize, z = (flipZ ? map.MapSize - c.Center.y : c.Center.y) * settings.HorizontalCellSize;
           var expected = parent.transform.TransformPoint(new Vector3(x, c.RawHeight * settings.HeightUnitScale + .28f * settings.HorizontalCellSize, z));
+
           Near(flames[i].position.x, expected.x, "Rendered flame X");
           Near(flames[i].position.z, expected.z, "Rendered flame Z");
           Near(flames[i].position.y, expected.y, "Rendered flame height");
           var mesh = view.GetComponentsInChildren<Transform>().Single(t => t.name == "Campfire " + c.Keep.Id);
           var centre = mesh.TransformPoint(new Vector3(.5f * settings.HorizontalCellSize, 0, .5f * settings.HorizontalCellSize));
+
           Near(centre.x, expected.x, "Wood/stone mesh centre differs from flame X");
           Near(centre.z, expected.z, "Wood/stone mesh centre differs from flame Z");
         }

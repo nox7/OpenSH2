@@ -26,6 +26,7 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
       using var data = new BinaryReader(stream);
       int length = data.ReadInt32();
       int count = data.ReadInt32();
+
       if (length != payload.Length - 4 || count < 0 || (long)count * 26 != payload.Length - 8)
       {
         throw new InvalidDataException("Bridges length/count does not match its 26-byte records.");

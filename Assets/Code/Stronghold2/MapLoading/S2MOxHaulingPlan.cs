@@ -16,6 +16,7 @@ namespace Assets.Code.Stronghold2.MapLoading
     {
       var sources = new List<OxHaulingSource>();
       var destinations = new List<HaulingDestination>();
+
       foreach (var job in jobs)
       {
         if (job is QuarryJob q && q.SlotIndex == 0)
@@ -23,6 +24,7 @@ namespace Assets.Code.Stronghold2.MapLoading
           // Collect beside the finished bank on the front edge, using ordinary ground navigation.
           var offset = Rotate(2, -1, q.BuildingHeading);
           var point = new MapPoint(q.BuildingPosition.X + offset.X, q.BuildingPosition.Z + offset.Z);
+
           if (navigation.TryNearest(point, 3, out var access))
           {
             sources.Add(new OxHaulingSource(q.BuildingId, q.EstateId, access, q.Production));
@@ -36,6 +38,7 @@ namespace Assets.Code.Stronghold2.MapLoading
         {
           var offset = Rotate(2, -1, miner.BuildingHeading);
           var point = new MapPoint(miner.BuildingPosition.X + offset.X, miner.BuildingPosition.Z + offset.Z);
+
           if (navigation.TryNearest(point, 3, out var access))
           {
             sources.Add(new OxHaulingSource(miner.BuildingId, miner.EstateId, access, miner.Production));
@@ -58,6 +61,7 @@ namespace Assets.Code.Stronghold2.MapLoading
 
         float width = S2MNavigationBuilder.UnrotatedWidth(building);
         float depth = Math.Abs((int)Math.Round(building.RotationDegrees / 90)) % 2 == 0 ? building.FootprintHeight : building.FootprintWidth;
+
         for (float x = .5f; x < width; x++)
         {
           for (float z = .5f; z < depth; z++)

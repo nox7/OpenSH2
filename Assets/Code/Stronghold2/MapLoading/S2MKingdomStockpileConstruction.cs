@@ -40,6 +40,7 @@ namespace Assets.Code.Stronghold2.MapLoading
     {
       policy = settings ?? new KingdomStockpileSettings();
       ValidateAfterNavigation = KeepCanReach;
+
       if (!(policy.MaximumKeepDistance > 0) || float.IsInfinity(policy.MaximumKeepDistance) || !(policy.KeepFrontGap >= 0) || float.IsInfinity(policy.KeepFrontGap))
       {
         throw new ArgumentOutOfRangeException(nameof(settings));
@@ -81,6 +82,7 @@ namespace Assets.Code.Stronghold2.MapLoading
       var keep = keeps[evaluation.Territory.Id];
       float width = S2MNavigationBuilder.UnrotatedWidth(keep);
       var desired = S2MBuildingNavigation.Point(keep, (width - BuildingWidth) * .5f + policy.PreferredOffsetX, -BuildingHeight - policy.KeepFrontGap + policy.PreferredOffsetZ);
+
       origin = new MapPoint((int)Math.Round(desired.X), (int)Math.Round(desired.Z));
       return true;
     }
@@ -94,6 +96,7 @@ namespace Assets.Code.Stronghold2.MapLoading
 
       var keep = keeps[stockpile.RuntimeEstateId.Value];
       var stair = S2MBuildingNavigation.Point(keep, S2MNavigationBuilder.UnrotatedWidth(keep) * .5f, -.35f);
+
       if (!navigation.TryNearest(stair, 2, out var from))
       {
         return false;
@@ -117,6 +120,7 @@ namespace Assets.Code.Stronghold2.MapLoading
       var s = Assets.Code.Stronghold2.AssetLoading.S2MBuildingFootprint.FromPlacement(stockpile);
       var a = new MapPoint((k.MinX + k.MaxXExclusive) * .5f, (k.MinZ + k.MaxZExclusive) * .5f);
       var b = new MapPoint((s.MinX + s.MaxXExclusive) * .5f, (s.MinZ + s.MaxZExclusive) * .5f);
+
       return MapPoint.Distance(a, b) <= policy.MaximumKeepDistance && KeepCanReach(stockpile);
     }
   }

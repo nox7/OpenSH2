@@ -192,6 +192,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
       map = source;
       Settings = settings;
       Ownership = S2MLiveryOwnership.Read(map);
+
       for (int i = 0; i < colors.Length; i++)
       {
         int rgb = NativeRgb[i];
@@ -382,6 +383,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
     {
       string path = model.Replace('\\', '/');
       int meshes = path.LastIndexOf("/meshes/", StringComparison.OrdinalIgnoreCase);
+
       if (meshes >= 0)
       {
         path = path.Substring(meshes + 1);
@@ -405,6 +407,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
     {
       var effects = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
       string folder = Path.Combine(installation, "materials");
+
       foreach (string path in Directory.EnumerateFiles(folder, "*.materials.xml"))
       {
         foreach (var node in ReadXml(path).Descendants("material"))
@@ -431,6 +434,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
           var kind = effect.IndexOf("TeamCrest", StringComparison.OrdinalIgnoreCase) >= 0 ? S2MLiveryMaterial.Crest
             : effect.IndexOf("TeamColour", StringComparison.OrdinalIgnoreCase) >= 0 ? S2MLiveryMaterial.Color
             : effect.IndexOf("UberLow", StringComparison.OrdinalIgnoreCase) >= 0 ? S2MLiveryMaterial.AlphaMask : S2MLiveryMaterial.None;
+
           mappings[model.Replace('\\', '/') + "|" + Path.GetFileNameWithoutExtension(texture.Replace('\\', '/'))] = kind;
         }
       }
@@ -460,6 +464,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
         int number = i == 6 ? 8 : i == 8 ? 9 : i == 9 ? 6 : i;
         string file = i == 11 ? "white_knight_crest.png" : i == 12 ? "black_knight_crest.png" : $"crest{number}.PNG";
         var texture = new Texture2D(128, 128, TextureFormat.RGBA32, true, false) { name = file, wrapMode = TextureWrapMode.Repeat };
+
         crestTextures.Add(texture);
         Color32[] pixels;
         Texture2D custom = null;

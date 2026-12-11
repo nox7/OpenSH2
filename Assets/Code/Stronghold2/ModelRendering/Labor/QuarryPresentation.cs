@@ -57,6 +57,7 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
       var q = (QuarryJob)job;
       var state = q.Production;
       var settings = state.Settings;
+
       if (index < 0 || index >= 55 || q.SlotIndex != 0)
       {
         throw new ArgumentOutOfRangeException(nameof(index));
@@ -66,6 +67,7 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
       {
         int stage = index - 50;
         string pose = S2MQuarryAssets.RockPose(stage);
+
         return new LaborEquipment(q.EquipmentBaseId + index, pose, pose, q.BuildingPosition, q.BuildingHeading, q.RawHeight,
           animationRate: 0, visible: state.BenchRockStage == stage, buildingScale: true, animationLoops: false);
       }
@@ -79,6 +81,7 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
 
       var layout = settings.StoneLayout;
       int per = layout.GridColumns * layout.GridRows;
+
       layout.CellAt(index, out int column, out int row);
       var delta = Quaternion.Euler(0, q.BuildingHeading, 0) * new Vector3(layout.OffsetX + column * layout.BlockSpacing, 0, layout.OffsetZ + (row + (layout.GridRows - 1) * .5f) * layout.BlockSpacing);
       return new LaborEquipment(q.EquipmentBaseId + index, S2MQuarryAssets.Stone, S2MQuarryAssets.Stone,

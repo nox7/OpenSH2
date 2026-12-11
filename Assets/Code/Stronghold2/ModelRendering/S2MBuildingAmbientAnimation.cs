@@ -58,6 +58,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
         var texture = Granny2AnimationRendering.CreatePoseTexture(motion, resources, model.SourcePath);
         Transform prototype = root.transform.GetChild(0);
         var filters = prototype.GetComponentsInChildren<MeshFilter>(true);
+
         if (filters.Length != motion.BoneIndices.Count)
         {
           throw new InvalidOperationException("Building animation mesh/skin mismatch.");

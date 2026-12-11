@@ -254,6 +254,7 @@ public class Main : MonoBehaviour
 
       string gameInstallPath = Constants.GamePath;
       var mapFile = S2MFileLoader.Load(mapPath);
+
       RecordStage("map decoding");
       loadingBlueprints = S2MAiRuntime.PrepareCastleBlueprints(mapFile, gameInstallPath, castleBlueprintSettings);
       S2MStartupBuildings.Apply(mapFile, gameInstallPath, startupBuildingSettings, loadingBlueprints);
@@ -304,6 +305,7 @@ public class Main : MonoBehaviour
         mapWorld.transform,
         terrainSettings
         );
+
       RecordStage("terrain geometry");
       S2MTerrainTextureRenderer.Apply(terrain, terrainTextures, new()
       {
@@ -364,6 +366,7 @@ public class Main : MonoBehaviour
       var recruitmentPlans = S2MRecruitmentPlan.Create(mapFile, navigation, populationSettings);
       var laborPlan = S2MLaborPlan.Create(mapFile, navigation, quarrySettings, oxHaulingSettings, ironMineSettings, pitchRigSettings, appleFarmSettings);
       var inventory = S2MStoragePlan.Create(mapFile, storageSettings, stockpileDeliverySettings);
+
       Game.GetInstance().Inventory = inventory;
       var stockpiles = new Assets.Code.Simulation.Economy.StockpileLocator(inventory, navigation, new S2MStorageAccessProvider(mapFile, navigation));
       laborPlan.OxHauling.ConfigureStorage(inventory, stockpiles);
@@ -431,9 +434,11 @@ public class Main : MonoBehaviour
       constructionPlanner = null;
       kingdomStockpiles = null;
       buildingConstruction = null;
+
       aiRuntime?.Dispose();
       aiRuntime = S2MAiRuntime.Create(mapFile, inventory, gameInstallPath, aiSettings, Game.GetInstance().Simulation.ElapsedSeconds, Labor, castleBlueprintSettings, preparedBlueprints: loadingBlueprints);
       loadingBlueprints = null;
+
       Game.GetInstance().AI = aiRuntime;
       S2MEstateHovelConstruction.InitializeEstateResources(mapFile, aiRuntime.World, inventory, estateHovelSettings.InitialWood);
 
@@ -465,6 +470,7 @@ public class Main : MonoBehaviour
 
         var estates = new BuildingConstructionPlanner(estateConstruction, estateHousing, estateSawpits);
         var kingdoms = new GeneralKingdomPlanner(kingdomStockpiles);
+
         constructionPlanner = new BuildingConstructionPlanner(estateConstruction, estateHousing, estateSawpits, kingdomStockpiles);
         aiRuntime.Scheduler.SetPlanner(new SettlementPlanner(estates, kingdoms));
       }

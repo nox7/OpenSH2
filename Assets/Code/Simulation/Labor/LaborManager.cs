@@ -24,6 +24,7 @@ namespace Assets.Code.Simulation.Labor
     {
       int alive = 0, available = 0, pending = 0, removed = 0;
       bool has = false;
+
       if (!populationByEstate.TryGetValue(estate, out var groups))
       {
         return default;
@@ -33,6 +34,7 @@ namespace Assets.Code.Simulation.Labor
       {
         has = true;
         pending += System.Math.Max(0, group.SpawnLimit - group.SpawnedCount);
+
         for (int i = 0; i < group.SpawnedCount; i++)
         {
           var p = group.Peasants[i];
@@ -70,6 +72,7 @@ namespace Assets.Code.Simulation.Labor
           required += b.MaximumWorkers;
           assigned += b.TotalWorkers;
           arrived += b.ArrivedWorkers;
+
           if (!b.IsFullyStaffed)
           {
             missingBuildings++;
@@ -130,6 +133,7 @@ namespace Assets.Code.Simulation.Labor
         var p = pair.Value.Peasant;
         var request = pair.Value.Request;
         bool valid = !job.WorkerId.HasValue && p.State == PeasantState.Seated && p.Job == null;
+
         if (valid && request.Status == PathRequestStatus.Pending)
         {
           continue;
@@ -164,6 +168,7 @@ namespace Assets.Code.Simulation.Labor
       this.navigation = navigation;
       this.settings = settings;
       untilPoll = settings.JobAssignmentIntervalSeconds;
+
       foreach (var group in kingdoms)
       {
         if (group.Peasants.Count == 0)
@@ -355,6 +360,7 @@ namespace Assets.Code.Simulation.Labor
 
           Peasant nearest = null;
           float nearestDistance = float.PositiveInfinity;
+
           if (populationByEstate.TryGetValue(job.EstateId, out var population))
           {
             foreach (var group in population)
@@ -389,6 +395,7 @@ namespace Assets.Code.Simulation.Labor
         Peasant selected = null;
         IReadOnlyList<MapPoint> selectedPath = null;
         float best = float.MaxValue;
+
         foreach (var kingdom in kingdoms)
         {
           foreach (var p in kingdom.Peasants)

@@ -31,6 +31,7 @@ namespace Assets.Code.Simulation.Labor
       BuildingPosition = origin;
       BuildingHeading = heading;
       Production = production;
+
       production.Add(this);
     }
 

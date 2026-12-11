@@ -75,6 +75,7 @@ namespace Assets.Code.UI.Screens.Shared
     {
       var active = hovered ?? focused;
       bool hasContext = shown && active != null && entries.ContainsKey(active);
+
       description.text = hasContext ? entries[active].Text : defaultText;
       if (preview == null)
       {
@@ -89,6 +90,7 @@ namespace Assets.Code.UI.Screens.Shared
     {
       shown = true;
       hovered = focused = null;
+
       Refresh();
     }
 
@@ -96,6 +98,7 @@ namespace Assets.Code.UI.Screens.Shared
     {
       shown = false;
       hovered = focused = null;
+
       Refresh();
     }
 

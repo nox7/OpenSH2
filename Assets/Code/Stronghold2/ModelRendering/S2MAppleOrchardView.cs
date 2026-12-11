@@ -65,6 +65,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
           RotationDegrees = tree.Heading
         };
         var instance = S2MVegetationRenderer.ToUnityInstance(source, data.Map, settings, 0, treeScale, scales);
+
         placements.Add(tree.Id, Matrix4x4.TRS(instance.Position, Quaternion.Euler(instance.EulerAngles), instance.Scale));
       }
 

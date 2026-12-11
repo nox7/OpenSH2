@@ -136,6 +136,7 @@ namespace Assets.Code.Simulation.Labor
       entryLeg = 0;
       routeReady = false;
       retry = 0;
+
       Revision++;
     }
 
@@ -146,6 +147,7 @@ namespace Assets.Code.Simulation.Labor
       Cargo = 0;
       StockpileId = null;
       Moving = false;
+
       Change(PitchWorkerPhase.Entering);
     }
 
@@ -165,6 +167,7 @@ namespace Assets.Code.Simulation.Labor
           float wait = Math.Min(retry, remaining);
           retry -= wait;
           remaining -= wait;
+
           if (remaining <= 0)
           {
             return;
@@ -209,8 +212,10 @@ namespace Assets.Code.Simulation.Labor
           case PitchWorkerPhase.Pumping:
             float duration = PumpClipSeconds * PumpLoops / Settings.PumpAnimationSpeed;
             float step = Math.Min(remaining, Math.Max(0, duration - PhaseTime));
+
             PhaseTime += step;
             remaining -= step;
+
             if (PhaseTime + 1e-6f < duration)
             {
               return;
@@ -331,9 +336,11 @@ namespace Assets.Code.Simulation.Labor
 
             float interval = (float)inventory.DeliverySettings.IntervalSeconds;
             float deposit = Math.Min(remaining, Math.Max(0, interval - depositTime));
+
             depositTime += deposit;
             PhaseTime += deposit;
             remaining -= deposit;
+
             if (depositTime + 1e-6f < interval)
             {
               return;
@@ -365,6 +372,7 @@ namespace Assets.Code.Simulation.Labor
       worker.Movement.Advance(ref remaining, Settings.WalkSpeedCellsPerSecond);
       PhaseTime += before - remaining;
       Moving |= before > remaining;
+
       return !worker.Movement.IsFollowingPath;
     }
   }

@@ -71,6 +71,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
 
       recruitmentSeats = new bool[map.MapSize * map.MapSize];
       occupiedWorkerCells = new bool[recruitmentSeats.Length];
+
       foreach (var plan in plans)
       {
         foreach (var p in plan)
@@ -85,6 +86,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
 
       presentations = new LaborPresentationCatalog(assembly);
       foliage = transform.parent != null ? transform.parent.GetComponentInChildren<S2MFoliageHarvestView>() : null;
+
       float standDuration = 0;
       foreach (var batch in data.Batches)
       {
@@ -158,6 +160,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
       int id = actors.AllocateEquipmentPair();
       var job = (WoodcutterJob)new WoodcutterBuildingDefinition().Create(map, placement, navigation, id, new HashSet<int>());
       bool reachable = false;
+
       foreach (var group in kingdoms)
       {
         if (group.Peasants.Count == 0 || group.Peasants[0].EstateId != job.EstateId)
@@ -355,6 +358,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
             bool loop = p.State != PeasantState.StandingUp;
             bool selected = variant != null ? actors.SetVariant(p.Id, variant, presentation.AnimationTime(p.Worker, rate), presentation.AnimationLoops(p.Worker), rate)
               : actors.SetAnimation(p.Id, clip, p.StateTime, loop);
+
             if (!selected)
             {
               throw new InvalidOperationException("Missing actor state " + (variant ?? clip));

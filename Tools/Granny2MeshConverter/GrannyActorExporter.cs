@@ -23,6 +23,7 @@ namespace OpenSH2.Granny2MeshConverter
       IntPtr modelFile = readEntireFile(modelPath), animationFile = IntPtr.Zero;
       IntPtr instance = IntPtr.Zero, local = IntPtr.Zero, world = IntPtr.Zero, control = IntPtr.Zero;
       string temporary = output + ".tmp";
+
       try
       {
         if (modelFile == IntPtr.Zero)
@@ -38,6 +39,7 @@ namespace OpenSH2.Granny2MeshConverter
 
         var info = Marshal.PtrToStructure<GrannyFileInfo32>(getFileInfo(modelFile));
         var animations = Marshal.PtrToStructure<GrannyFileInfo32>(getFileInfo(animationFile));
+
         if (info.ModelCount != 1)
         {
           throw new InvalidDataException("Actor export requires one model and an animation.");
@@ -46,6 +48,7 @@ namespace OpenSH2.Granny2MeshConverter
         IntPtr model = Marshal.ReadIntPtr(info.Models);
         IntPtr skeleton = Marshal.ReadIntPtr(model, 4);
         int bones = Marshal.ReadInt32(skeleton, 4);
+
         if (bones < 1 || bones > 1024)
         {
           throw new InvalidDataException("Invalid actor skeleton.");
@@ -53,6 +56,7 @@ namespace OpenSH2.Granny2MeshConverter
 
         IntPtr animation = animations.AnimationCount > 0 ? Marshal.ReadIntPtr(animations.Animations) : IntPtr.Zero;
         float duration = animation != IntPtr.Zero ? Marshal.PtrToStructure<AnimationHeader>(animation).Duration : 1;
+
         if (!(duration > 0) || duration > 600)
         {
           throw new InvalidDataException("Invalid clip duration.");
@@ -62,6 +66,7 @@ namespace OpenSH2.Granny2MeshConverter
         instance = GetFunction<Pointer1>("_GrannyInstantiateModel@4")(model);
         local = GetFunction<NewPose>("_GrannyNewLocalPose@4")(bones);
         world = GetFunction<NewPose>("_GrannyNewWorldPose@4")(bones);
+
         if (instance == IntPtr.Zero || local == IntPtr.Zero || world == IntPtr.Zero)
         {
           throw new InvalidOperationException("Cannot allocate actor pose.");
@@ -83,6 +88,7 @@ namespace OpenSH2.Granny2MeshConverter
         var build = GetFunction<BuildWorld>("_GrannyBuildWorldPose@24");
         var matrices = GetFunction<Pointer1>("_GrannyGetWorldPoseComposite4x4Array@4");
         var worldMatrices = GetFunction<Pointer1>("_GrannyGetWorldPose4x4Array@4");
+
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output)));
         using (var writer = new BinaryWriter(File.Create(temporary), Encoding.UTF8))
         {
@@ -112,6 +118,7 @@ namespace OpenSH2.Granny2MeshConverter
           var bindingNew = GetFunction<NewBinding>("_GrannyNewMeshBinding@12");
           var bindingMap = GetFunction<Pointer1>("_GrannyGetMeshBindingToBoneIndices@4");
           var bindingFree = GetFunction<FreeFileDelegate>("_GrannyFreeMeshBinding@4");
+
           for (int m = 0; m < info.MeshCount; m++)
           {
             IntPtr mesh = Marshal.ReadIntPtr(info.Meshes, m * 4);
@@ -122,6 +129,7 @@ namespace OpenSH2.Granny2MeshConverter
 
             int vertices = getMeshVertexCount(mesh);
             var meshInfo = Marshal.PtrToStructure<GrannyMesh32>(mesh);
+
             if (meshInfo.BoneBindingCount < 1)
             {
               throw new InvalidDataException("Actor mesh has no bone bindings.");
@@ -179,6 +187,7 @@ namespace OpenSH2.Granny2MeshConverter
 
           var data = new float[bones * 16];
           var worldData = new float[data.Length];
+
           for (int f = 0; f < frames; f++)
           {
             if (animation != IntPtr.Zero)

@@ -131,6 +131,7 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
         : woodcutter.Loaded ? woodcutter.IsCartMoving ? S2MWoodcutterAssets.LoadedCart : S2MWoodcutterAssets.LoadedIdleCart
         : woodcutter.IsCartMoving ? S2MWoodcutterAssets.MovingCart : S2MWoodcutterAssets.Cart;
       float rate = woodcutter.IsCartMoving ? woodcutter.CartAnimationRate : 1;
+
       return new LaborEquipment(woodcutter.CartActorId, "JobWoodcutterCart", variant,
         woodcutter.CartPosition, woodcutter.CartHeading, woodcutter.RawHeight, woodcutter.WheelDegrees, woodcutter.IsCartMoving ? woodcutter.CartAnimationTime : woodcutter.PhaseTime, rate,
         woodcutter.HarvestEnabled && woodcutter.Phase != WoodcuttingPhase.WaitingForResource && woodcutter.Phase != WoodcuttingPhase.Returned);

@@ -101,6 +101,7 @@ namespace Assets.Code.Simulation.Economy
         int id = (int)goods;
         var kind = id <= 11 ? StorageKind.Stockpile : id <= 18 ? StorageKind.Pantry : id <= 24 ? StorageKind.Granary : StorageKind.Armory;
         int capacity = goods switch { Goods.Wood or Goods.Iron => 36, Goods.Stone => 96, Goods.Wheat or Goods.Flour => 32, Goods.Grapes => 15, Goods.Cloth => 25, _ => 16 };
+
         if (settings?.PalletCapacities != null)
         {
           foreach (var item in settings.PalletCapacities)

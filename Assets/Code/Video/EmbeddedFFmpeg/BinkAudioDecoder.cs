@@ -46,6 +46,7 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
     {
       IntPtr handle = IntPtr.Zero;
       var error = new StringBuilder(1024);
+
       try
       {
         handle = BinkNative.osh2_bink_audio_open(path, error, error.Capacity);
@@ -90,6 +91,7 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
                 int skip = (int)Math.Min(count - offset, readPosition - writePosition);
                 offset += skip;
                 writePosition += skip;
+
                 continue;
               }
 
@@ -103,6 +105,7 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
 
               int index = (int)(writePosition % ring.Length);
               int copy = Math.Min(count - offset, Math.Min(room, ring.Length - index));
+
               Array.Copy(samples, offset, ring, index, copy);
               offset += copy;
               writePosition += copy;
@@ -140,6 +143,7 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
         int available = (int)Math.Min(samples.Length, Math.Max(0, writePosition - readPosition));
         int index = (int)(readPosition % ring.Length);
         int first = Math.Min(available, ring.Length - index);
+
         Array.Copy(ring, index, samples, 0, first);
         if (first < available)
         {

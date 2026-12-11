@@ -70,6 +70,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
     {
       var bounds = new Bounds();
       bool initialized = false;
+
       for (int frame = 0; frame < motion.Frames; frame++)
       {
         for (int v = 0; v < vertices.Length; v++)
@@ -85,6 +86,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
 
             int b = (frame * motion.Bones + (int)indices[v][w]) * 16;
             float[] a = motion.Matrices;
+
             posed += weight * new Vector3(p.x * a[b] + p.y * a[b + 4] + p.z * a[b + 8] + a[b + 12],
               p.x * a[b + 1] + p.y * a[b + 5] + p.z * a[b + 9] + a[b + 13],
               p.x * a[b + 2] + p.y * a[b + 6] + p.z * a[b + 10] + a[b + 14]);

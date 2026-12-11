@@ -100,6 +100,7 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
       Texture.Apply(false, false);
       PresentedSeconds = selected.Seconds;
       CompletedLoops = selected.Loop;
+
       PresentedFrames++;
       decoder.Recycle(selected);
     }

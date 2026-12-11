@@ -35,6 +35,7 @@ public static class FrontendAudioUnityValidation
 
     started = EditorApplication.timeSinceStartup;
     natural = SessionState.GetBool("FrontendAudioNatural", false);
+
     EditorApplication.update += Tick;
 
     Application.logMessageReceived += Log;
@@ -136,6 +137,7 @@ public static class FrontendAudioUnityValidation
   {
     var audio = Field(surface, "audio");
     var decoder = Field(audio, "decoder");
+
     Check((bool)Property(decoder, "HasAudio"), "Intro audio was not detected.");
     var source = (AudioSource)Field(audio, "source");
 
@@ -147,6 +149,7 @@ public static class FrontendAudioUnityValidation
 
     double playback = (double)Property(audio, "PlaybackSeconds");
     double video = (double)Field(surface, "lastSeconds");
+
     if (playback > 1)
     {
       Check(video <= playback + .05 && video > playback - .3, "Video drifted from audio DSP clock.");
@@ -170,6 +173,7 @@ public static class FrontendAudioUnityValidation
     {
       var document = UnityEngine.Object.FindAnyObjectByType<UIDocument>();
       var root = document != null ? document.rootVisualElement : null;
+
       controller = UnityEngine.Object.FindAnyObjectByType<Assets.Code.UI.Frontend.FrontendController>();
       var active = controller != null ? Field(controller, "introVideo") : null;
 
@@ -203,6 +207,7 @@ public static class FrontendAudioUnityValidation
 
         movie = active;
         stage = 2;
+
         Debug.Log("AUDIO VALIDATION: logo completed naturally with audio; intro is playing.");
       }
       else if (stage == 2)
@@ -212,6 +217,7 @@ public static class FrontendAudioUnityValidation
           Released(movie);
           var pcm = Field(Field(movie, "audio"), "decoder");
           long decoded = (long)Property(pcm, "DecodedFrames"), delivered = (long)Property(pcm, "DeliveredFrames");
+
           Check((bool)Property(pcm, "Ended") && decoded > 48000 * 120 && delivered == decoded, "Natural completion dropped audio samples.");
           Check((double)Field(movie, "lastSeconds") > 124, "Intro ended before final video frames.");
           Check(!Directory.Exists("Assets/Cache/Video"), "Natural startup created a video cache.");
@@ -250,6 +256,7 @@ public static class FrontendAudioUnityValidation
       {
         var background = Field(menu, "background");
         var idle = Field(menu, "idle");
+
         if ((int)Property(background, "CompletedLoops") < 2 || (int)Property(idle, "CompletedLoops") < 2)
         {
           return;
@@ -273,6 +280,7 @@ public static class FrontendAudioUnityValidation
         var gameType = typeof(Main).Assembly.GetType("Assets.Code.Game");
         var game = gameType.GetMethod("GetInstance").Invoke(null, null);
         var host = new GameObject("Early skip frontend");
+
         controller = host.AddComponent<Assets.Code.UI.Frontend.FrontendController>();
         controller.GetType().GetMethod("Begin", Private).Invoke(controller, new[] { game });
         stage = 6;
@@ -297,6 +305,7 @@ public static class FrontendAudioUnityValidation
         Check(!Directory.Exists("Assets/Cache/Video"), "Startup created a video cache.");
         var gameType = typeof(Main).Assembly.GetType("Assets.Code.Game");
         var game = gameType.GetMethod("GetInstance").Invoke(null, null);
+
         Check(gameType.GetField("cacheManager") == null, "Obsolete video cache manager remains.");
         Check(UnityEngine.Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None).Length == 0, "Audio sources leaked.");
         Check(UnityEngine.Object.FindObjectsByType<UIDocument>(FindObjectsSortMode.None).Length == 0, "Documents leaked.");

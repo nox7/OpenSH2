@@ -105,6 +105,7 @@ public static class IronMineValidation
     Check(m.Production.StoredIron == 1, "First output missing at 35.9 seconds");
     double before = m.Production.WorkSeconds;
     var clock = new SimulationClock { IsPaused = true };
+
     clock.Advance(50);
     m.Tick(clock.DeltaTime);
     Check(m.Production.WorkSeconds == before, "Paused production advanced");
@@ -129,6 +130,7 @@ public static class IronMineValidation
     // Ox takes real iron units, uses a different art set, and deposits each unit independently.
     var nav = new NavigationGrid(64, 64, 1, Enumerable.Repeat(true, 4096).ToArray(), new float[4096], 1);
     var inventory = new EstateInventory();
+
     inventory.Register(50, 1, StorageKind.Stockpile);
     inventory.Register(51, 2, StorageKind.Stockpile);
     var network = new OxHaulingNetwork(nav, new[] { new OxHaulingSource(10, 1, new MapPoint(12.5f, 5.5f), m.Production) }, new[]
@@ -139,11 +141,13 @@ public static class IronMineValidation
     network.ConfigureStorage(inventory);
     var approach = new MapPoint(2.5f, 5.5f);
     var ox = new OxHandlerJob(20, 1, -2000, approach, new MapPoint(3.5f, 5.5f), 0, 0, new OxHaulingSettings());
+
     ox.Configure(network);
     var handler = new WorkerComponent(200, new MovementComponent(approach, 0));
     handler.TryAssign(ox, new[] { approach });
     long previous = 0;
     int commits = 0;
+
     inventory.Changed += s =>
     {
       var amount = inventory.Amount(1, Goods.Iron);
@@ -174,6 +178,7 @@ public static class IronMineValidation
     Debug.unityLogger.logEnabled = false;
     S2MFile map = null;
     string selected = null;
+
     foreach (var file in Directory.EnumerateFiles("C:/Users/garet/Documents/Stronghold 2/Maps", "*.s2m").OrderBy(f => f))
     {
       try
@@ -184,6 +189,7 @@ public static class IronMineValidation
         {
           map = candidate;
           selected = file;
+
           break;
         }
       }
@@ -200,6 +206,7 @@ public static class IronMineValidation
     var plans = S2MRecruitmentPlan.Create(map, nav, pop);
     var labor = S2MLaborPlan.Create(map, nav);
     var inventory = S2MStoragePlan.Create(map);
+
     labor.OxHauling.ConfigureStorage(inventory);
     var mines = labor.Jobs.OfType<IronMinerJob>().Where(j => j.SlotIndex == 0).ToArray();
     Check(mines.Length > 0 && mines.All(j => j.Building.MaximumWorkers == 2), "Placed mines did not register two slots");
@@ -225,10 +232,12 @@ public static class IronMineValidation
     S2MBuildingRenderer.Render(buildings, root.transform);
     var clock = new SimulationClock();
     var controller = root.AddComponent<S2MPopulationController>();
+
     controller.Initialize(map, nav, plans, data, new S2MTerrainSettings(), new S2MActorRenderSettings(), pop, clock, unitScale: 1 / 204.8f / .01f, jobs: labor.Jobs, laborBuildings: labor.Buildings);
     var renderer = root.GetComponentInChildren<S2MActorRenderer>();
     var captured = new HashSet<string>();
     bool delivered = false;
+
     for (int i = 0; i < 24000; i++)
     {
       clock.Advance(.1f);

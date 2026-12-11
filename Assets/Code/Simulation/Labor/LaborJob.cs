@@ -93,6 +93,7 @@ namespace Assets.Code.Simulation.Labor
 
       WorkerId = null;
       IsOccupied = false;
+
       OnWorkerRemoved(worker);
       StaffingChanged?.Invoke(this);
     }

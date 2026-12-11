@@ -33,6 +33,7 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
     {
       var result = new S2MLiveryOwnership();
       var types = new Dictionary<int, string>();
+
       foreach (var obj in map.S2GameObjects)
       {
         types[obj.TypeIndex] = obj.Type;

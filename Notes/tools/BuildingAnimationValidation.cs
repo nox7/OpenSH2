@@ -27,6 +27,7 @@ public static class BuildingAnimationValidation
       var map = S2MFileLoader.Load("C:/Users/garet/Documents/Stronghold 2/Maps/war_chapter8.s2m");
       var mill = map.BuildingPlacements.First(p => p.Type == "Mill");
       var isolated = new S2MFile { MapSize = map.MapSize };
+
       Set(isolated, "HeightLayer", map.HeightLayer);
       Set(isolated, "Landscape", map.Landscape);
       Set(isolated, "BuildingPlacements", new[] { mill });
@@ -34,6 +35,7 @@ public static class BuildingAnimationValidation
       var settings = new S2MBuildingRenderSettings { ViewMode = BuildingViewMode.Closed };
       var data = new S2MBuildingAssetLoader().Load(isolated, Install,
         Repo + "/Tools/Granny2MeshConverter/bin/Release/net48/OpenSH2.Granny2MeshConverter.exe", Output + "/Cache", settings.AmbientAnimations);
+
       Check(data.Batches.Count == 1 && data.Batches[0].AmbientAnimations.Count == 2, "Missing windmill loops");
       var world = S2MBuildingRenderer.Render(data, terrainSettings: new S2MTerrainSettings { GenerateMeshColliders = false }, settings: settings);
       foreach (var t in world.GetComponentsInChildren<Transform>(true))
@@ -82,6 +84,7 @@ public static class BuildingAnimationValidation
 
       var before = Capture("mill-before.png");
       float sample = data.Batches[0].AmbientAnimations.Values.First().Duration * .137f;
+
       foreach (var clock in clocks)
       {
         clock.SetTime(sample);
@@ -89,6 +92,7 @@ public static class BuildingAnimationValidation
 
       var after = Capture("mill-after.png");
       int changed = before.Where((c, i) => Mathf.Abs(c.r - after[i].r) + Mathf.Abs(c.g - after[i].g) + Mathf.Abs(c.b - after[i].b) > .08f).Count();
+
       Check(changed > 100, "No visible GPU animation: " + changed);
       var block = new MaterialPropertyBlock();
       foreach (var clock in clocks)
@@ -133,6 +137,7 @@ public static class BuildingAnimationValidation
       Check(allocated == 0, "Per-frame animation allocations: " + allocated);
       var mesh = animated[0].GetComponent<MeshFilter>().sharedMesh;
       var pose = animated[0].sharedMaterial.GetTexture("_ActorPoses");
+
       UnityEngine.Object.DestroyImmediate(world);
       Check(mesh == null && pose == null, "Animation resources leaked");
       settings.AmbientAnimations.Enabled = false;

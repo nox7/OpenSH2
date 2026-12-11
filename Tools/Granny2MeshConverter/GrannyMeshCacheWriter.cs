@@ -16,6 +16,7 @@ namespace OpenSH2.Granny2MeshConverter
     {
       string fullOutputPath = Path.GetFullPath(outputPath);
       string directory = Path.GetDirectoryName(fullOutputPath);
+
       if (!string.IsNullOrEmpty(directory))
       {
         Directory.CreateDirectory(directory);

@@ -29,6 +29,7 @@ public static class StockpileVisualValidation
       var assets = S2MStockpileAssets.Load("C:/Steam/steamapps/common/Stronghold 2", Repo + "/Tools/Granny2MeshConverter/bin/Release/net48/OpenSH2.Granny2MeshConverter.exe");
       var root = new GameObject("Inventory visual validation");
       var view = S2MStockpileRenderer.Create(map, inv, assets, root.transform);
+
       for (int i = 0; i < 30; i++)
       {
         var point = S2MStockpileRenderer.PalletTile(i);
@@ -58,6 +59,7 @@ public static class StockpileVisualValidation
       });
       floor.transform.localPosition = new Vector3(stock.MapX, stock.RawY / 1024, stock.MapZ);
       floor.transform.localRotation = Quaternion.Euler(0, stock.RotationDegrees, 0);
+
       var light = new GameObject().AddComponent<Light>();
       light.type = LightType.Directional;
       light.transform.rotation = Quaternion.Euler(45, -25, 0);

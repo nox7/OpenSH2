@@ -161,6 +161,7 @@ public static class PathOfPeaceSelectionUnityValidation
     {
       var controller = UnityEngine.Object.FindAnyObjectByType<Assets.Code.UI.Frontend.FrontendController>();
       var document = UnityEngine.Object.FindAnyObjectByType<UIDocument>();
+
       if (document == null && stage != 11)
       {
         return;
@@ -266,6 +267,7 @@ public static class PathOfPeaceSelectionUnityValidation
       {
         var bounds = root.Q("screen-frame").worldBound;
         var viewport = root.Q("screen-host").worldBound;
+
         Check(Mathf.Abs(bounds.width / bounds.height - 4f / 3f) < .001 && bounds.xMin >= viewport.xMin - 1 && bounds.yMin >= viewport.yMin - 1 && bounds.xMax <= viewport.xMax + 1 && bounds.yMax <= viewport.yMax + 1, "Peace frame stretched or overflowed.");
         foreach (var name in Names)
         {
@@ -303,6 +305,7 @@ public static class PathOfPeaceSelectionUnityValidation
           Submit(root.Q<Button>("peace-previous-menu"));
           frame = Time.frameCount;
           stage = 7;
+
           return;
         }
 

@@ -54,6 +54,7 @@ public static class QuarryValidation
     var production = new QuarryProduction(settings);
     var jobs = new QuarryJob[3];
     var workers = new WorkerComponent[3];
+
     for (int i = 0; i < 3; i++)
     {
       var p = new MapPoint(1.5f + i, .5f);
@@ -63,6 +64,7 @@ public static class QuarryValidation
 
     var building = new LaborBuilding(1, 1, jobs);
     var zero = new LaborBuilding(2, 1, Array.Empty<LaborJob>());
+
     Check(zero.MaximumWorkers == 0 && zero.IsFullyStaffed && zero.IsCrewReady, "Zero-worker staffing failed");
     Check(!new LaborBuilding(3, 1, Array.Empty<LaborJob>(), false).IsFullyStaffed, "Unimplemented building claimed known zero staffing");
     Check(building.TotalWorkers == 0 && building.MaximumWorkers == 3, "Initial staffing counts incorrect");
@@ -91,6 +93,7 @@ public static class QuarryValidation
     Check(building.IsCrewReady && production.StoredStone == 0, "Travel time was counted as quarry work");
     var view = new QuarryPresentation();
     double cycle = production.CycleSeconds;
+
     Check(Math.Abs(production.BenchArrivalSeconds - 5.675) < .00001 && Math.Abs(production.FirstBlockSeconds - 15) < .00001 && Math.Abs(cycle - 9.325) < .00001, "Reforged timing defaults changed");
     Tick((float)production.BenchArrivalSeconds - .01f);
     Check(production.BenchRockStage == -1 && production.WorkingRockVisible, "Bench appeared before incoming rock arrived");
@@ -117,6 +120,7 @@ public static class QuarryValidation
     // Default production now fills 3x3 layers, center first, spiraling around it.
     var layout = settings.StoneLayout;
     var cells = new HashSet<(int, int)>();
+
     for (int i = 0; i < 9; i++)
     {
       layout.CellAt(i, out int x, out int z);
@@ -129,9 +133,11 @@ public static class QuarryValidation
 
     var first = view.GetEquipment(jobs[0], 0);
     var upper = view.GetEquipment(jobs[0], 9);
+
     Check(MapPoint.Distance(first.Position, upper.Position) < .00001f && Math.Abs((upper.RawHeight - first.RawHeight) / 1024 - layout.LayerHeight) < .00001f, "New layer did not restart at the center");
     var clock = new SimulationClock { IsPaused = true };
     double elapsed = production.WorkSeconds;
+
     clock.Advance(9);
     Tick(clock.DeltaTime);
     Check(production.WorkSeconds == elapsed, "Pause advanced production");
@@ -159,6 +165,7 @@ public static class QuarryValidation
     var custom = new QuarryProduction(new QuarrySettings { MaximumStone = 1 });
     var customJobs = new QuarryJob[QuarryProduction.RequiredWorkers];
     var customWorkers = new WorkerComponent[QuarryProduction.RequiredWorkers];
+
     for (int i = 0; i < customJobs.Length; i++)
     {
       var point = new MapPoint(i, 0);
@@ -187,6 +194,7 @@ public static class QuarryValidation
     var plans = S2MRecruitmentPlan.Create(map, nav, pop);
     var plan = S2MLaborPlan.Create(map, nav, settings);
     var quarryJobs = plan.Jobs.OfType<QuarryJob>().ToArray();
+
     Check(quarryJobs.Length == 9 && quarryJobs.Select(j => j.Production).Distinct().Count() == 3, "Chapter 8 quarry slot count wrong");
     Check(plan.Buildings.Count >= map.BuildingPlacements.Count && plan.Buildings.Where(b => b.Jobs.Any(j => j is QuarryJob)).All(b => b.MaximumWorkers == 3), "Building workforce missing");
     Check(plan.Buildings.Where(b => map.BuildingPlacements.Any(p => p.Id == b.BuildingId && p.Type == "StockPile")).All(b => b.MaximumWorkers == 0 && b.IsFullyStaffed), "Passive stockpiles were not recognized as fully staffed at zero workers");
@@ -221,6 +229,7 @@ public static class QuarryValidation
       int bone = b.Motion.BoneNames.FindIndex(n => n == "Bip01 Pelvis");
       int off = (b.Motion.BoneNames.Count + bone) * 16;
       var a = b.Motion.Matrices;
+
       return $"{b.Asset.Variant}: hip in building cells {a[off + 12] / 204.8f},{a[off + 14] / 204.8f},{a[off + 13] / 204.8f}";
     }));
     foreach (var q in quarryJobs)
@@ -232,12 +241,14 @@ public static class QuarryValidation
     var bounds = Granny2ModelRenderer.GetLocalBounds(stone.Model, 1 / 204.8f);
     var layoutView = new QuarryPresentation();
     var primary = quarryJobs.First(j => j.SlotIndex == 0);
+
     for (int i = 0; i < 48; i++)
     {
       var equipment = layoutView.GetEquipment(primary, i);
       var offset = Quaternion.Inverse(Quaternion.Euler(0, primary.BuildingHeading, 0)) * new Vector3(equipment.Position.X - primary.BuildingPosition.X, 0, equipment.Position.Z - primary.BuildingPosition.Z);
       var min = offset + bounds.min * stone.Asset.Scale;
       var max = offset + bounds.max * stone.Asset.Scale;
+
       Check(min.x >= 1.20f && max.x <= 2.736f && min.z >= -.004f && max.z <= .922f, "Stored stone extends outside the platform or into the chiseling station");
       if (i < primary.Production.Settings.StoneLayout.GridColumns * primary.Production.Settings.StoneLayout.GridRows)
       {
@@ -249,12 +260,14 @@ public static class QuarryValidation
     S2MBuildingRenderer.Render(buildings, root.transform);
     var clock = new SimulationClock();
     var controller = root.AddComponent<S2MPopulationController>();
+
     controller.Initialize(map, nav, plans, data, new S2MTerrainSettings(), new S2MActorRenderSettings(), pop, clock, jobs: plan.Jobs, laborBuildings: plan.Buildings);
     var renderer = root.GetComponentInChildren<S2MActorRenderer>();
     ValidateStoneRotation(renderer, quarryJobs.First(j => j.SlotIndex == 0));
     var production = quarryJobs.Select(j => j.Production).Distinct().ToArray();
     bool captured = false, paused = false, hammerCaptured = false, hammerEndCaptured = false;
     var stagesCaptured = new HashSet<int>();
+
     for (int tick = 0; tick < 10000 && !production.All(p => p.IsFull); tick++)
     {
       clock.Advance(.25f);
@@ -324,6 +337,7 @@ public static class QuarryValidation
     var eq = view.GetEquipment(job, 0);
     var actors = (IDictionary)typeof(S2MActorRenderer).GetField("actors", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(renderer);
     object piece = null;
+
     foreach (var entry in (IEnumerable)actors[eq.ActorId])
     {
       piece = entry;
@@ -339,6 +353,7 @@ public static class QuarryValidation
     Vector3 position = new(eq.Position.X, eq.RawHeight / 1024, eq.Position.Z);
     var rotation = Quaternion.Euler(0, eq.Heading, 0);
     var scale = Vector3.one * (1 / 204.8f / .01f);
+
     renderer.SetTransform(eq.ActorId, position, rotation, scale, 0);
     var before = matrices[index].MultiplyPoint3x4(mesh.bounds.center);
     renderer.SetTransform(eq.ActorId, position, rotation, scale, eq.MotionDegrees);
@@ -404,6 +419,7 @@ public static class QuarryValidation
   {
     var actors = (IDictionary)typeof(S2MActorRenderer).GetField("actors", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(renderer);
     int count = 0;
+
     foreach (int id in ids)
     {
       foreach (var piece in (IEnumerable)actors[id])
@@ -411,6 +427,7 @@ public static class QuarryValidation
         var type = piece.GetType();
         var batch = type.GetField("Item1").GetValue(piece);
         int index = (int)type.GetField("Item2").GetValue(piece);
+
         if (((bool[])batch.GetType().GetField("Visible").GetValue(batch))[index])
         {
           count++;
@@ -433,6 +450,7 @@ public static class QuarryValidation
   {
     var presentation = new QuarryPresentation();
     var ids = job.Production.Jobs.Select(j => j.WorkerId).ToHashSet();
+
     foreach (var p in controller.Kingdoms.SelectMany(k => k.Peasants))
     {
       if (!ids.Contains(p.Id))

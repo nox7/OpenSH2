@@ -79,6 +79,7 @@ namespace Assets.Code.Simulation.Labor
       this.settings = settings;
       All = resources;
       Walking = navigation;
+
       var ids = new HashSet<int>();
       foreach (var tree in resources)
       {
@@ -172,6 +173,7 @@ namespace Assets.Code.Simulation.Labor
         int maxX = (int)Math.Ceiling(owner.Walking.Width / (double)owner.Walking.Resolution / BucketSize) - 1;
         int maxZ = (int)Math.Ceiling(owner.Walking.Height / (double)owner.Walking.Resolution / BucketSize) - 1;
         int limit = Math.Max(Math.Max(Math.Abs(cx), Math.Abs(cz)), Math.Max(Math.Abs(maxX - cx), Math.Abs(maxZ - cz)));
+
         for (int ring = 0; ring <= limit; ring++)
         {
           if (ring == 0)
@@ -259,6 +261,7 @@ namespace Assets.Code.Simulation.Labor
       float radius = settings.SearchRadiusCells > 0 ? Math.Min(diagonal, settings.SearchRadiusCells) : diagonal;
       var min = Bucket(new MapPoint(origin.X - radius, origin.Z - radius));
       var max = Bucket(new MapPoint(origin.X + radius, origin.Z + radius));
+
       for (int z = Math.Max(0, min.Item2); z <= Math.Min((int)(height / BucketSize), max.Item2); z++)
       {
         for (int x = Math.Max(0, min.Item1); x <= Math.Min((int)(width / BucketSize), max.Item1); x++)
@@ -329,6 +332,7 @@ namespace Assets.Code.Simulation.Labor
         float x = (float)Math.Cos(angle), z = (float)Math.Sin(angle);
         float parkingDistance = Math.Max(settings.CartParkingDistance * settings.UnitScale, tree.Radius + 5 * settings.UnitScale);
         var wanted = new MapPoint(tree.Position.X + x * parkingDistance, tree.Position.Z + z * parkingDistance);
+
         if (!Carts.TryNearest(wanted, .75f, out var park) || !Carts.CanReach(start, park) || !Carts.CanReach(park, home))
         {
           continue;
@@ -336,6 +340,7 @@ namespace Assets.Code.Simulation.Labor
 
         float reach = Math.Max(settings.ChopDistance * settings.UnitScale, tree.Radius + .4f * settings.UnitScale);
         var stand = new MapPoint(tree.Position.X + x * reach, tree.Position.Z + z * reach);
+
         if (!Walking.TryNearest(stand, .4f, out var chop) || MapPoint.Distance(chop, tree.Position) > reach + .65f)
         {
           continue;

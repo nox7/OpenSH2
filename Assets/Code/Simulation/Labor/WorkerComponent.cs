@@ -41,6 +41,7 @@ namespace Assets.Code.Simulation.Labor
       former?.RemoveWorker(this);
       Job = null;
       State = WorkerState.Removed;
+
       Movement.Place(Movement.Position, Movement.Heading);
       Removed?.Invoke(this, former);
     }
@@ -77,6 +78,7 @@ namespace Assets.Code.Simulation.Labor
       StateTime = 0;
       this.navigationRevision = navigationRevision;
       WaitingForPath = false;
+
       Movement.Follow(path);
       if (!Movement.IsFollowingPath)
       {
@@ -179,6 +181,7 @@ namespace Assets.Code.Simulation.Labor
     {
       State = WorkerState.Working;
       StateTime = 0;
+
       Job.Arrive(this);
     }
   }

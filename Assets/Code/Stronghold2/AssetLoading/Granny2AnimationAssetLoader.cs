@@ -47,6 +47,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
       {
         var results = new Dictionary<string, Granny2AnimationLoadResult>(StringComparer.OrdinalIgnoreCase);
         var unique = new Dictionary<string, Granny2AnimationRequest>(StringComparer.OrdinalIgnoreCase);
+
         foreach (var request in requests)
         {
           unique[request.Key] = request;
@@ -60,10 +61,12 @@ namespace Assets.Code.Stronghold2.AssetLoading
         string root = Path.GetFullPath(installation).TrimEnd('\\', '/');
         converterPath = Path.GetFullPath(converterPath ?? Granny2AssetConverter.DefaultConverterPath);
         cacheDirectory ??= Path.Combine(Application.persistentDataPath, "OpenSH2", "Cache", "Animations");
+
         Directory.CreateDirectory(cacheDirectory);
         var manifest = new List<string>();
         var pending = new List<string>();
         var caches = new Dictionary<string, string>();
+
         foreach (var pair in unique)
         {
           var result = new Granny2AnimationLoadResult();
@@ -80,6 +83,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
                           + "|" + File.GetLastWriteTimeUtc(converterPath).Ticks + "|" + File.GetLastWriteTimeUtc(Path.Combine(root, "granny2.dll")).Ticks + "|v2|" + samplesPerSecond;
             using var sha = SHA256.Create();
             string cache = Path.Combine(cacheDirectory, BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(identity))).Replace("-", "") + ".osh2actor");
+
             caches[pair.Key] = cache;
 
             if (!File.Exists(cache))

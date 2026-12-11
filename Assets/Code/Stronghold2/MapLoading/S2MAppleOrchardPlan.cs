@@ -29,6 +29,7 @@ namespace Assets.Code.Stronghold2.MapLoading
     {
       var result = new AppleOrchards(nav, settings);
       var byReference = new Dictionary<uint, List<PlantActor>>();
+
       foreach (var plant in map.PlantActors)
       {
         if (plant.Kind == SceneryKind.AppleTree)
@@ -88,6 +89,7 @@ namespace Assets.Code.Stronghold2.MapLoading
           var position = new MapPoint(x + .5f, z + .5f);
           // Keep blocked trees in the world, but do not invent a route through their obstacles.
           var approach = nav.TryNearest(position, 2, out var access) ? access : position;
+
           result.Add(new OrchardTree(id, building.Id, farmer.EstateId, position, new MapPoint(x + 1, z), approach, height, stage, timer, heading));
         }
       }

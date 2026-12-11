@@ -24,6 +24,7 @@ namespace Assets.Code.Stronghold2.MapLoading
     {
       Quaternion rotation = Quaternion.Euler(0, placement.RotationDegrees, 0);
       float ground = placement.RawY / 1024;
+
       foreach (var mesh in model.Meshes)
       {
         var vertices = new Vector3[mesh.VertexData.Length / 8];
@@ -38,6 +39,7 @@ namespace Assets.Code.Stronghold2.MapLoading
         {
           Vector3 a = vertices[mesh.Indices[i]], b = vertices[mesh.Indices[i + 1]], c = vertices[mesh.Indices[i + 2]];
           Vector3 normal = Vector3.Cross(b - a, c - a).normalized;
+
           // Walking ramps and short stair risers are surfaces to traverse, not walls to slice.
           if (Math.Abs(normal.y) > .65f || Math.Max(a.y, Math.Max(b.y, c.y)) - Math.Min(a.y, Math.Min(b.y, c.y)) <= maximumStepHeight)
           {
@@ -50,6 +52,7 @@ namespace Assets.Code.Stronghold2.MapLoading
             // A triangle crossed by the horizontal body slice gives a physical barrier segment.
             Vector3 first = default, second = default;
             int count = 0;
+
             Intersect(a, b, y, ref first, ref second, ref count);
             Intersect(b, c, y, ref first, ref second, ref count);
             Intersect(c, a, y, ref first, ref second, ref count);
@@ -108,12 +111,14 @@ namespace Assets.Code.Stronghold2.MapLoading
       int maxZ = Math.Min(size - 1, (int)Math.Floor((Math.Max(a.z, b.z) + Clearance) * resolution));
       Vector2 start = new(a.x, a.z), delta = new(b.x - a.x, b.z - a.z);
       float length = delta.sqrMagnitude;
+
       for (int z = minZ; z <= maxZ; z++)
       {
         for (int x = minX; x <= maxX; x++)
         {
           Vector2 point = new((x + .5f) / resolution, (z + .5f) / resolution);
           float t = length > 0 ? Mathf.Clamp01(Vector2.Dot(point - start, delta) / length) : 0;
+
           if ((point - start - delta * t).sqrMagnitude <= Clearance * Clearance)
           {
             blocked[z * size + x] = true;

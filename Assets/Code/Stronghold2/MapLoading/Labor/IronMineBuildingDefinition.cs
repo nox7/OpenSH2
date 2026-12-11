@@ -42,6 +42,7 @@ namespace Assets.Code.Stronghold2.MapLoading.Labor
       var production = new IronMineProduction(settings);
       var jobs = new List<LaborJob>();
       int estate = S2MCampfireLayout.EstateAtBuilding(map, building);
+
       for (int slot = 0; slot < 2; slot++)
       {
         var entry = S2MNavigationBuilder.BuildingPoint(building, slot, -1);

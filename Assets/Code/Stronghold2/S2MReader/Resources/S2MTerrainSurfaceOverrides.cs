@@ -65,6 +65,7 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
       Height = height;
       materialIds = new byte[checked(width * height)];
       rotations = new byte[materialIds.Length];
+
       var retained = new List<S2MBuildingSurfacePatch>(patches);
       foreach (S2MBuildingSurfacePatch patch in retained)
       {

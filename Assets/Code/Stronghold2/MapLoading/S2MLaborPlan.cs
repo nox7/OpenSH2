@@ -41,6 +41,7 @@ namespace Assets.Code.Stronghold2.MapLoading
 
         var slots = new List<LaborJob>();
         bool configured = LaborBuildingCatalog.TryGet(building.Type, out var definition, quarrySettings, oxSettings, ironSettings, pitchSettings, appleSettings);
+
         if (configured)
         {
           foreach (var job in definition.CreateJobs(map, building, navigation, int.MinValue + jobs.Count * 64, claimed))

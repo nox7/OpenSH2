@@ -22,6 +22,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
 
       var patches = new List<S2MBuildingSurfacePatch>();
       byte[] features = map.WaterLayer?.LandscapeFeatureValues;
+
       if (features == null)
       {
         return new S2MTerrainSurfaceOverrides(width, height, patches);
@@ -43,6 +44,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
 
       var farms = new Dictionary<int, BuildingPlacement>();
       var seeds = new Dictionary<int, List<int>>();
+
       // Establish ownership from the original placements, including unsupported
       // farms. A surviving neighbor must not take over a missing farm's patch.
       foreach (BuildingPlacement building in map.BuildingPlacements)
@@ -77,6 +79,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
 
       var visited = new bool[features.Length];
       var queue = new Queue<int>();
+
       for (int start = 0; start < features.Length; start++)
       {
         if (visited[start] || !IsSoil(features[start]))
@@ -87,6 +90,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
         byte material = features[start];
         var cells = new List<int>();
         var owners = new HashSet<int>();
+
         visited[start] = true;
         queue.Enqueue(start);
         while (queue.Count > 0)

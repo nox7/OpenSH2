@@ -206,6 +206,7 @@ static HeaderParseResult ParseHeader(byte[] bytes)
   {
     var key = ReadAsciiString(br);
     var value = ReadUtf16LeString(br);
+
     stringOptions[key] = value;
   }
 
@@ -221,6 +222,7 @@ static HeaderParseResult ParseHeader(byte[] bytes)
   {
     var key = ReadAsciiString(br);
     var value = br.ReadInt32();
+
     intOptions[key] = value;
   }
 
@@ -820,6 +822,7 @@ static int ScoreRegionConfidence(
 
   score += Math.Min(12, tokenSet.Count / 2);
   score += Math.Min(8, dimPairs.Count);
+
   return Math.Clamp(score, 10, 99);
 }
 
@@ -848,6 +851,7 @@ static HeightProbeResult AnalyzeHeightLayerCandidates(byte[] payload)
 
   var scanStart = Math.Max(0, idx - 1024);
   var scanEnd = Math.Min(payload.Length - 8, idx + 2048);
+
   for (var o = scanStart; o <= scanEnd; o += 4)
   {
     var w = BitConverter.ToInt32(payload, o);
@@ -936,6 +940,7 @@ static void TryAddCandidate(
     {
       var idx = y * width + x;
       var off = dataStart + idx * bytesPerValue;
+
       sample[y * sampleW + x] = ReadSampleValue(payload, off, format, signed);
     }
   }
@@ -1275,6 +1280,7 @@ static void WriteCarvingSummary(
     var anchors = (row.CarveAnchorHits ?? string.Empty).Replace("|", ", ");
     var lenpref = (row.CarveLenPrefixedTop ?? string.Empty).Replace("|", ", ");
     var dims = (row.CarveDimensionPairs ?? string.Empty).Replace("|", ", ");
+
     sb.AppendLine($"| {row.FileName} | {row.MapType} | {row.DominantLargeStart} | {row.DominantLargeDecompressedLength} | {row.CarveBoundaryCount} | {row.CarveBoundaryFirst} | {anchors} | {lenpref} | {dims} |");
   }
 
@@ -1447,6 +1453,7 @@ static void WriteHeightProbeSummary(
 
   var withDominant = analyses.Where(a => a.DominantLargeStart.HasValue).ToList();
   var withHeight = analyses.Where(a => a.HeightLayerOffset.HasValue).ToList();
+
   sb.AppendLine("## Coverage");
   sb.AppendLine();
   sb.AppendLine($"- Maps with dominant payload: {withDominant.Count}/{analyses.Count}");

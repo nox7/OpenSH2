@@ -54,6 +54,7 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
     {
       IntPtr handle = IntPtr.Zero;
       var error = new StringBuilder(1024);
+
       try
       {
         handle = BinkNative.osh2_bink_open(path, out int width, out int height, out double step, error, error.Capacity);
@@ -70,12 +71,14 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
         info = new BinkVideoInfo(width, height, step);
         double offset = 0;
         int loopIndex = 0, frameCount = 0;
+
         while (true)
         {
           cancellation.Token.ThrowIfCancellationRequested();
           BinkFrame frame = free.Take(cancellation.Token);
           int result = BinkNative.osh2_bink_read(handle, frame.Pixels, frame.Pixels.Length,
             out double seconds, error, error.Capacity);
+
           if (result < 0)
           {
             throw new InvalidOperationException($"Bink decode failed: {error}");
@@ -103,6 +106,7 @@ namespace Assets.Code.Video.EmbeddedFFmpeg
 
             offset += frameCount * step;
             frameCount = 0;
+
             loopIndex++;
             continue;
           }

@@ -48,6 +48,7 @@ namespace Assets.Code.UI.Video.EmbeddedFFmpeg
       source.loop = true;
       startTime = AudioSettings.dspTime + 0.1;
       started = true;
+
       source.PlayScheduled(startTime);
     }
 

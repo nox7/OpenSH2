@@ -40,6 +40,7 @@ namespace Assets.Code.Stronghold2.MapLoading
           _ => null
         };
         int estate = S2MCampfireLayout.EstateAtBuilding(map, building);
+
         if (kind.HasValue && estate >= 0)
         {
           inventory.Register(building.Id, estate, kind.Value, settings.StockpilePallets);

@@ -25,6 +25,7 @@ public static class NaturalStoneMaterialValidation
       var models = Granny2AssetConverter.LoadOrConvertMany(Install, paths,
         Repo + "/Tools/Granny2MeshConverter/bin/Release/net48/OpenSH2.Granny2MeshConverter.exe", Output + "/Cache");
       Shader shader = Shader.Find("OpenSH2/Stronghold 2 Natural Stone");
+
       Check(shader != null, "Missing shader");
       // Reproduce a serialized Unity object wrapper with no native object.
       // A normal C# null misses the regression caused by null coalescing.
@@ -61,6 +62,7 @@ public static class NaturalStoneMaterialValidation
       var before = Granny2ModelRenderer.Render(model, settings: new Granny2ModelRenderSettings { UseFoliageMaterials = false });
       var after = Granny2ModelRenderer.Render(model, settings: new Granny2ModelRenderSettings { UseFoliageMaterials = false, OpaqueShader = shader });
       Bounds bounds = Granny2ModelRenderer.GetLocalBounds(model, .01f);
+
       camera.transform.position = bounds.center + new Vector3(-1, 1.3f, -1.5f) * bounds.size.magnitude;
       camera.transform.LookAt(bounds.center);
       camera.orthographicSize = bounds.size.magnitude * .55f;
@@ -141,6 +143,7 @@ public static class NaturalStoneMaterialValidation
     Color background = im.GetPixel(0, 0);
     double sum = 0;
     int count = 0;
+
     foreach (Color c in im.GetPixels())
     {
       if (Mathf.Abs(c.r - background.r) + Mathf.Abs(c.g - background.g) + Mathf.Abs(c.b - background.b) > .025f)

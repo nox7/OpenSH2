@@ -46,6 +46,7 @@ namespace Assets.Code.UI.Video.EmbeddedFFmpeg
       image.scaleMode = ScaleMode.ScaleToFit;
       playRequested = autoplay;
       decoder = new BinkFrameDecoder(path, loop);
+
       if (withAudio)
       {
         audio = new BinkAudioPlayback(audioParent, path);
@@ -132,6 +133,7 @@ namespace Assets.Code.UI.Video.EmbeddedFFmpeg
         texture.Apply(false, false);
         lastSeconds = selected.Seconds;
         CompletedLoops = selected.Loop;
+
         PresentedFrames++;
         decoder.Recycle(selected);
 
@@ -155,6 +157,7 @@ namespace Assets.Code.UI.Video.EmbeddedFFmpeg
     {
       Error = message;
       IsFinished = true;
+
       UnityEngine.Debug.LogWarning("Embedded Bink playback failed: " + message);
       audio?.Dispose();
       decoder.Dispose();

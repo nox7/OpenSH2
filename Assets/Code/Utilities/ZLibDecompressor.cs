@@ -23,6 +23,7 @@ namespace Assets.Code.Utilities
       Stream input = reader.BaseStream;
       long firstOffset = input.Position;
       long remaining = input.Length - firstOffset;
+
       if (remaining > int.MaxValue)
       {
         throw new InvalidDataException("S2M file is too large to decompress in memory.");
@@ -91,6 +92,7 @@ namespace Assets.Code.Utilities
 
         using var inflater = new DeflateStream(compressed, CompressionMode.Decompress, leaveOpen: true);
         using var output = new MemoryStream();
+
         inflater.CopyTo(output);
 
         bytes = output.ToArray();
@@ -154,6 +156,7 @@ namespace Assets.Code.Utilities
         using var compressed = new MemoryStream(compressedBytes, writable: false);
         using var inflater = new DeflateStream(compressed, CompressionMode.Decompress, leaveOpen: false);
         using var output = new MemoryStream();
+
         inflater.CopyTo(output);
 
         if (output.Length != expectedBytes.Length)

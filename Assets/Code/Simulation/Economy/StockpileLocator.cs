@@ -100,6 +100,7 @@ namespace Assets.Code.Simulation.Economy
     {
       building = 0;
       route = null;
+
       float best = float.PositiveInfinity;
       foreach (var store in inventory.Estate(estate).Buildings)
       {

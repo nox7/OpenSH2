@@ -27,9 +27,11 @@ public static class IncrementalNativeValidation
 
       const string install = "C:/Steam/steamapps/common/Stronghold 2", converter = "C:/Users/garet/Documents/GitHub/OpenSH2/Tools/Granny2MeshConverter/bin/Release/net48/OpenSH2.Granny2MeshConverter.exe";
       var map = S2MFileLoader.Load("C:/Users/garet/Documents/Stronghold 2/Maps/war_chapter8.s2m");
+
       S2MStartupBuildings.Apply(map, install);
       var data = new S2MBuildingAssetLoader().Load(map, install, converter);
       var nav = S2MNavigationBuilder.Build(map, new PopulationSettings(), data);
+
       nav.PrepareConnectivity();
       nav.EnablePathRequests(new Assets.Code.Simulation.Navigation.PathfindingSettings { WorkUnitsPerFrame = 2048, MillisecondsPerFrame = 1 });
       nav.PreparePathRequests();
@@ -39,6 +41,7 @@ public static class IncrementalNativeValidation
       using var policy = new S2MKingdomStockpileConstruction(map, ai.World, inv, install, nav, construction: service);
       var root = new GameObject("Stockpile validation");
       var settings = new S2MTerrainSettings();
+
       S2MLiveryContext.Create(map, install, root.transform);
       var view = new S2MAiBuildingPresentation(map, install, root.transform, settings, new S2MBuildingRenderSettings(), converter);
 
@@ -49,9 +52,11 @@ public static class IncrementalNativeValidation
       ai.Scheduler.SetPlanner(new SettlementPlanner(new BuildingConstructionPlanner(), new GeneralKingdomPlanner(policy)));
       var lookup = new StockpileLocator(inv, nav, new S2MStorageAccessProvider(map, nav));
       var labor = S2MLaborPlan.Create(map, nav);
+
       labor.OxHauling.ConfigureStorage(inv, lookup);
       var stockView = S2MStockpileRenderer.Create(map, inv, S2MStockpileAssets.Load(install, converter), root.transform, settings);
       int before = map.BuildingPlacements.Count;
+
       for (int i = 0; i < 3000; i++)
       {
         ai.Scheduler.Advance(.1);
@@ -98,9 +103,11 @@ public static class IncrementalNativeValidation
       ((QuarryProduction)source.Production).CompleteWorkStep();
       var handler = labor.Jobs.OfType<OxHandlerJob>().First(j => j.EstateId == 3);
       var haulingWorker = new WorkerComponent(-999, new MovementComponent(handler.Approach, 0));
+
       haulingWorker.TryAssign(handler, new[] { handler.Approach });
       var slices = new System.Collections.Generic.List<double>();
       int maxUnits = 0;
+
       for (int i = 0; i < 60000 && handler.DeliveredStone < 16; i++)
       {
         nav.PathRequests.AdvanceFrame();

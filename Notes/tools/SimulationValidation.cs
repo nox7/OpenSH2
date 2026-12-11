@@ -78,6 +78,7 @@ public static class SimulationValidation
       renderer.Clock = clock;
       var tick = typeof(S2MActorRenderer).GetMethod("LateUpdate", BindingFlags.NonPublic | BindingFlags.Instance);
       var clockField = typeof(S2MActorRenderer).GetField("clock", BindingFlags.NonPublic | BindingFlags.Instance);
+
       clock.IsPaused = true;
       clock.Advance(1);
       tick.Invoke(renderer, null);
@@ -89,8 +90,10 @@ public static class SimulationValidation
       var keeps = new S2MKeepAssetLoader().Load(map, Install, Converter, Output + "/Models");
       var fire = S2MCampfireRenderer.Render(keeps, null, new S2MTerrainSettings());
       fire.Clock = clock;
+
       var fireTick = typeof(S2MCampfireRenderer).GetMethod("LateUpdate", BindingFlags.NonPublic | BindingFlags.Instance);
       var fireTime = typeof(S2MCampfireRenderer).GetField("time", BindingFlags.NonPublic | BindingFlags.Instance);
+
       clock.IsPaused = true;
       clock.Advance(2);
       fireTick.Invoke(fire, null);
@@ -109,6 +112,7 @@ public static class SimulationValidation
       var keepRoot = S2MKeepRenderer.Render(keeps, settings: new S2MBuildingRenderSettings { ViewMode = BuildingViewMode.Closed });
       var camera = new GameObject("Campfire validation camera").AddComponent<Camera>();
       camera.transform.position = new Vector3(66, 7, 178);
+
       camera.transform.LookAt(new Vector3(60, 0, 188));
       camera.clearFlags = CameraClearFlags.SolidColor;
       camera.backgroundColor = new Color(.15f, .18f, .2f);

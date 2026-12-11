@@ -44,6 +44,7 @@ public static class EstateSawpitUnityValidation
       var jobs = S2MLaborPlan.Create(map, nav);
       var woodSettings = new WoodcuttingSettings { UnitScale = 1 / 204.8f / .01f };
       var trees = new List<FoliageResource>();
+
       foreach (var flag in map.BuildingPlacements.Where(b => b.Type == "VillageFlagPole"))
       {
         var desired = new MapPoint(flag.MapX + 10, flag.MapZ + 10);
@@ -58,16 +59,19 @@ public static class EstateSawpitUnityValidation
       var terrain = new S2MTerrainSettings();
       var renderSettings = new S2MActorRenderSettings();
       var root = new GameObject("Housing validation");
+
       S2MLiveryContext.Create(map, Install, root.transform);
       string converter = Repo + "/Tools/Granny2MeshConverter/bin/Release/net48/OpenSH2.Granny2MeshConverter.exe";
       var actors = S2MCampfirePopulationLoader.LoadRecruitsAsync(map, Install, plans, converterPath: converter, jobs: jobs.Jobs, includeRuntimeWoodcutters: true).GetAwaiter().GetResult();
       var controller = root.AddComponent<S2MPopulationController>();
       var clock = new SimulationClock();
+
       controller.Initialize(map, nav, plans, actors, terrain, renderSettings, settings, clock, jobs: jobs.Jobs, laborBuildings: jobs.Buildings);
       using var runtime = S2MAiRuntime.Create(map, inventory, Install, labor: controller.Labor);
       S2MEstateHovelConstruction.InitializeEstateResources(map, runtime.World, inventory);
       var presentation = new S2MAiBuildingPresentation(map, Install, root.transform, terrain, new S2MBuildingRenderSettings(), converter);
       var renderer = root.GetComponentInChildren<S2MActorRenderer>();
+
       Check(renderer.HasActor(S2MCampfirePopulationLoader.RuntimeCartTemplateId), "Runtime cart template missing");
       int actorTransforms = renderer.GetComponentsInChildren<Transform>(true).Length;
       using var granaries = new S2MEstateGranaryConstruction(map, runtime.World, inventory, Install, nav, controller.Labor);
@@ -130,6 +134,7 @@ public static class EstateSawpitUnityValidation
       Check(renderer.GetComponentsInChildren<Transform>(true).Length == actorTransforms, "Per-job actor GameObjects allocated");
       var clones = new List<int>();
       int originalActors = renderer.ActorCount;
+
       for (int i = 0; i < 700; i++)
       {
         int id = renderer.AllocateEquipmentPair();
@@ -162,6 +167,7 @@ public static class EstateSawpitUnityValidation
       var centre = new Vector3(sample.MapX + 1, sample.RawY / 1024 + 1, sample.MapZ + 1.5f);
       var camera = new GameObject("Hovel preview").AddComponent<Camera>();
       camera.transform.position = centre + new Vector3(-5, 4, -6);
+
       camera.transform.LookAt(centre);
       camera.backgroundColor = Color.gray;
       camera.GetUniversalAdditionalCameraData().renderPostProcessing = false;
@@ -175,6 +181,7 @@ public static class EstateSawpitUnityValidation
 
       var target = new RenderTexture(800, 800, 24);
       var image = new Texture2D(800, 800, TextureFormat.RGB24, false);
+
       RenderPipeline.SubmitRenderRequest(camera, new UniversalRenderPipeline.SingleCameraRequest { destination = target });
       RenderTexture.active = target;
       image.ReadPixels(new Rect(0, 0, 800, 800), 0, 0);

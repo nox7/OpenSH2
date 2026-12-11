@@ -74,12 +74,14 @@ namespace Assets.Code.Stronghold2.MapLoading
           var f = S2MBuildingFootprint.FromPlacement(building);
           double angle = building.RotationDegrees * Math.PI / 180;
           float width = UnrotatedWidth(building);
+
           for (int gz = Math.Max(0, f.MinZ * Resolution); gz < Math.Min(size, f.MaxZExclusive * Resolution); gz++)
           {
             for (int gx = Math.Max(0, f.MinX * Resolution); gx < Math.Min(size, f.MaxXExclusive * Resolution); gx++)
             {
               float dx = (gx + .5f) / Resolution - building.MapX, dz = (gz + .5f) / Resolution - building.MapZ;
               double localX = dx * Math.Cos(angle) - dz * Math.Sin(angle);
+
               if (building.Type == "StockPile" && localX >= Math.Floor(width / 2) && localX < Math.Floor(width / 2) + 1)
               {
                 continue;
@@ -154,6 +156,7 @@ namespace Assets.Code.Stronghold2.MapLoading
       // tree's ground can reopen without clearing walls, water, stockpile goods or reserved buildings.
       var foliageCells = new bool[map.MapSize * map.MapSize];
       var reservedCells = new bool[foliageCells.Length];
+
       if (dynamicFoliage)
       {
         foreach (var building in map.BuildingPlacements)
@@ -221,6 +224,7 @@ namespace Assets.Code.Stronghold2.MapLoading
         S2MBuildingFootprint.FromPlacement(building).AddToMask(gateFootprints, map.MapSize, map.MapSize);
         float width = UnrotatedWidth(building);
         float depth = Math.Abs((int)Math.Round(building.RotationDegrees / 90)) % 2 == 0 ? building.FootprintHeight : building.FootprintWidth;
+
         // Ground passage through the center, not the gatehouse's raised wall-walk/roof.
         for (float z = -.125f; z < depth + .25f; z += .125f)
         {
@@ -228,6 +232,7 @@ namespace Assets.Code.Stronghold2.MapLoading
           {
             var p = BuildingPoint(building, x, z);
             int gx = (int)Math.Floor(p.X * Resolution), gz = (int)Math.Floor(p.Z * Resolution);
+
             if (gx >= 0 && gz >= 0 && gx < size && gz < size)
             {
               gateLanes[gz * size + gx] = true;
@@ -245,6 +250,7 @@ namespace Assets.Code.Stronghold2.MapLoading
           bool hasWall = wall != null && cx < wall.Width && cz < wall.Height && wall.GetCell(cx, cz).HasWall;
           bool water = map.WaterLayer != null && map.WaterLayer.HasWaterLikeSurface(cx, cz);
           bool cutout = map.Landscape?.TerrainCutoutValues != null && map.Landscape.TerrainCutoutValues[cz * map.MapSize + cx] == 1;
+
           walkable[index] = !blocked[index] && !hasWall && !water && !cutout;
           heights[index] = SampleHeight(map, (x + .5f) / Resolution, (z + .5f) / Resolution) / 1024;
 
@@ -270,6 +276,7 @@ namespace Assets.Code.Stronghold2.MapLoading
             bool bridge = buildings?.Bridges?.ReplacedTerrainCells != null && buildings.Bridges.ReplacedTerrainCells[cz * map.MapSize + cx];
             bool foliageGround = dynamicFoliage && surface == 1 && foliageCells[cz * map.MapSize + cx] && !reservedCells[cz * map.MapSize + cx]
               && !blocked[index] && !hasWall && !water && !cutout;
+
             walkable[index] = (walking.IsGroundSurface(cx, cz) || foliageGround) && !physicalBarriers[index]
               && (!hasWall || gatePassage) && (!water || bridge);
             if (gateFootprints[cz * map.MapSize + cx] && walkable[index])
@@ -323,6 +330,7 @@ namespace Assets.Code.Stronghold2.MapLoading
           var a = vertices[mesh.Indices[i]];
           var b = vertices[mesh.Indices[i + 1]];
           var c = vertices[mesh.Indices[i + 2]];
+
           // Project roof/body surfaces onto ground. Flat exported ground patches are walkable.
           if (Math.Max(a.y, Math.Max(b.y, c.y)) < placement.RawY / 1024 + .35f)
           {
@@ -339,6 +347,7 @@ namespace Assets.Code.Stronghold2.MapLoading
           int maxX = Math.Min(size - 1, (int)Math.Ceiling(Math.Max(a.x, Math.Max(b.x, c.x)) * Resolution));
           int minZ = Math.Max(0, (int)Math.Floor(Math.Min(a.z, Math.Min(b.z, c.z)) * Resolution));
           int maxZ = Math.Min(size - 1, (int)Math.Ceiling(Math.Max(a.z, Math.Max(b.z, c.z)) * Resolution));
+
           for (int z = minZ; z <= maxZ; z++)
           {
             for (int x = minX; x <= maxX; x++)
@@ -346,6 +355,7 @@ namespace Assets.Code.Stronghold2.MapLoading
               float px = (x + .5f) / Resolution, pz = (z + .5f) / Resolution;
               float u = ((b.z - c.z) * (px - c.x) + (c.x - b.x) * (pz - c.z)) / denominator;
               float v = ((c.z - a.z) * (px - c.x) + (a.x - c.x) * (pz - c.z)) / denominator;
+
               if (u >= 0 && v >= 0 && u + v <= 1 && u * a.y + v * b.y + (1 - u - v) * c.y >= placement.RawY / 1024 + .35f)
               {
                 blocked[z * size + x] = true;

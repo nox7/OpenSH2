@@ -33,6 +33,7 @@ namespace Assets.Code.UI.Screens.WarPeace
       this.war = war;
       description = root.Q<Label>("path-description");
       context = new ScreenContext(description, "Choose Your Path");
+
       SetArtwork(root.Q("war-peace-background"), Art + "war_peace_menu_back.jpg");
       Bind("peace", Art + "peace_off.jpg", Art + "peace_on.jpg",
         "The Path of Peace\n\nGentler games modes, focusing mainly on castle life.");

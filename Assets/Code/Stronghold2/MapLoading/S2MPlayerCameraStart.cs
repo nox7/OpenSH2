@@ -14,6 +14,7 @@ namespace Assets.Code.Stronghold2.MapLoading
     {
       var owners = S2MLiveryOwnership.Read(map);
       float x = map.MapSize * .5f, z = x;
+
       foreach (var player in owners.Players.Values)
       {
         if (!player.LocalHuman)

@@ -114,6 +114,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
         Transform[] buildingRoots = CreateBuildingRoots(batch.Placements, placed.transform, data.Map);
         var modelBatches = new List<GameObject>();
         var instances = new List<Granny2ModelInstance>(batch.Placements.Count);
+
         foreach (BuildingPlacement placement in batch.Placements)
         {
           instances.Add(CreateInstance(placement, terrainSettings, data.Map));
@@ -122,6 +123,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
         string name = System.IO.Path.GetFileNameWithoutExtension(batch.Descriptor.RelativePath);
         GameObject closed = model(batch.Closed, instances,
           placed.transform, modelSettings, name + " Exteriors");
+
         modelBatches.Add(closed);
         yield return null;
 
@@ -135,6 +137,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
           {
             Granny2ModelInstance instance = instances[i];
             var view = new GameObject(instance.Name + " View");
+
             view.transform.SetParent(buildingRoots[i], false);
             view.transform.localPosition = instance.Position;
             view.transform.localRotation = Quaternion.Euler(instance.EulerAngles);
@@ -149,15 +152,18 @@ namespace Assets.Code.Stronghold2.ModelRendering
         {
           var partInstances = new List<Granny2ModelInstance>(instances.Count);
           var partStates = new List<Assets.Code.Stronghold2.MapLoading.S2MGatePartState>(instances.Count);
+
           for (int i = 0; i < instances.Count; i++)
           {
             var state = Assets.Code.Stronghold2.MapLoading.S2MGatePartState.Resolve(data.Map, batch.Placements[i], part);
             var instance = instances[i];
+
             partStates.Add(state);
             bool estateFlag = batch.Placements[i].Type == "VillageFlagPole" && System.IO.Path.GetFileName(part.SourcePath).Equals("flag_keep.GR2", StringComparison.OrdinalIgnoreCase);
             // The support mesh includes the mast. The separate cloth uses a fixed world turn
             // and the native origin offset (544,512,512) in raw map units.
             var flagOffset = estateFlag ? new Vector3(.53125f * terrainSettings.HorizontalCellSize, 512 * terrainSettings.HeightUnitScale, .5f * terrainSettings.HorizontalCellSize) : Vector3.zero;
+
             partInstances.Add(new Granny2ModelInstance(instance.Name, instance.Position + flagOffset + Vector3.up * state.Lift * terrainSettings.HorizontalCellSize,
               estateFlag ? new Vector3(0, 180, 0) : instance.EulerAngles, instance.Scale, instance.Sway));
           }
@@ -249,10 +255,12 @@ namespace Assets.Code.Stronghold2.ModelRendering
     {
       var occupancy = S2MSceneryOcclusion.GetOrCreate(parent, map);
       var roots = new Transform[placements.Count];
+
       for (int i = 0; i < placements.Count; i++)
       {
         BuildingPlacement placement = placements[i];
         var root = new GameObject($"{placement.Type} ({placement.Id}) Building");
+
         root.transform.SetParent(parent, false);
         roots[i] = root.transform;
         if (S2MBuildingOccupancy.CanResolve(placement))

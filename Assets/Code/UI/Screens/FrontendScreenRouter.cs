@@ -29,6 +29,7 @@ namespace Assets.Code.UI.Screens
       current?.Hide();
       current = next;
       CurrentScreen = id;
+
       current.Show();
     }
 

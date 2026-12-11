@@ -179,6 +179,7 @@ public static class CampaignSelectionUnityValidation
     {
       var controller = UnityEngine.Object.FindAnyObjectByType<Assets.Code.UI.Frontend.FrontendController>();
       var document = UnityEngine.Object.FindAnyObjectByType<UIDocument>();
+
       if (document == null && stage != 11)
       {
         return;
@@ -237,6 +238,7 @@ public static class CampaignSelectionUnityValidation
         Check(texture != null && texture.width == 251 && texture.height == 44, "BMP artwork not loaded");
         previewTexture = texture;
         index = 1;
+
         Submit(root.Q<Button>("campaign-chapter-1"));
         frame = Time.frameCount;
         stage = 4;
@@ -329,6 +331,7 @@ public static class CampaignSelectionUnityValidation
       {
         var bounds = root.Q("screen-frame").worldBound;
         var viewport = root.Q("screen-host").worldBound;
+
         Check(Mathf.Abs(bounds.width / bounds.height - 4f / 3f) < .001 && bounds.xMin >= viewport.xMin - 1 && bounds.yMin >= viewport.yMin - 1 && bounds.xMax <= viewport.xMax + 1 && bounds.yMax <= viewport.yMax + 1, "Campaign viewport fitting");
         foreach (var name in new[]
         {

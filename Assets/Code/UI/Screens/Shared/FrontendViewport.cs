@@ -17,6 +17,7 @@ namespace Assets.Code.UI.Screens.Shared
       frame = root.Q("screen-frame");
       left = root.Q("left-sidebar");
       right = root.Q("right-sidebar");
+
       var stone = assets.Load(UIAssets.StoneSidebar2KTexture);
 
       if (stone != null)
@@ -41,6 +42,7 @@ namespace Assets.Code.UI.Screens.Shared
 
       float scale = Mathf.Min(width / 1024f, height / 768f);
       float gutter = Mathf.Max(0, (width - 1024f * scale) / 2f);
+
       frame.style.scale = new Scale(new Vector3(scale, scale, 1));
       frame.style.left = gutter;
       frame.style.top = (height - 768f * scale) / 2f;

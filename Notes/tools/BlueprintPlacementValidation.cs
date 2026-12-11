@@ -62,6 +62,7 @@ public static class BlueprintPlacementValidation
           int w = own % 2 == 0 ? 4 : 9, d = own % 2 == 0 ? 9 : 4;
           // Independently rotate every occupied native cell and compare the resulting rectangle.
           var cells = new List<(int X, int Z)>();
+
           for (int z = 40; z < 40 + d; z++)
           {
             for (int x = 48; x < 48 + w; x++)
@@ -74,6 +75,7 @@ public static class BlueprintPlacementValidation
           Check(site.TileX == cells.Min(p => p.X) && site.TileZ == cells.Min(p => p.Z) && site.RotationQuarterTurns == (own + global) % 4, "Rotated blueprint rectangle incorrect");
           var def = S2MBuildingDefinition.Load(Install, "Hovel");
           using var search = new BlueprintBuildingSiteStrategy(layout, 20).Begin(new BuildingSiteContext(2, def, new MapPoint(0, 0), 0));
+
           Check(search.Step(out var candidate) == BuildingSiteStep.Candidate && candidate.BlueprintItemIndex == 0 && candidate.BlueprintKey == bp.Key, "Blueprint site provenance missing");
         }
       }

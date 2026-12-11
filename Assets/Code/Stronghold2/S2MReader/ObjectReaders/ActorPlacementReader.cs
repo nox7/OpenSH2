@@ -11,6 +11,7 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
     {
       var types = new Dictionary<int, string>();
       var result = new List<ActorPlacement>();
+
       foreach (S2Object obj in objects)
       {
         // Concrete sections can reuse a type registered in the outer object header.
@@ -44,6 +45,7 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
         bool hasActor = false;
         int p = 0;
         string section = "Entity";
+
         while (p <= b.Length - 8)
         {
           int field = I(b, p);
@@ -163,6 +165,7 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
 
         byte[] b = raw.Payload;
         int p = 0;
+
         while (p <= b.Length - 8)
         {
           int field = I(b, p);

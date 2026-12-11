@@ -25,6 +25,7 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
         int header = offset + 8;
         bool named = BitConverter.ToInt32(payload, header) == 8
           && Encoding.ASCII.GetString(payload, header + 4, 8) == "Building";
+
         if (named)
         {
           header += 12;
@@ -44,6 +45,7 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
         float yaw = BitConverter.ToSingle(payload, data + 36);
         int width = BitConverter.ToInt32(payload, data + 40);
         int height = BitConverter.ToInt32(payload, data + 44);
+
         if (!IsFinite(x) || !IsFinite(y) || !IsFinite(z) || !IsFinite(yaw)
           || width <= 0 || height <= 0)
         {
@@ -75,6 +77,7 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
     {
       var candidates = new List<BuildingPlacement>();
       var confirmedTypes = new HashSet<int>();
+
       foreach (S2Object obj in objects)
       {
         byte[] payload = obj is Keep keep ? keep.RawPayload : (obj as RawS2Object)?.Payload;
@@ -99,6 +102,7 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
       List<BuildingPlacement> placements = candidates.FindAll(p => confirmedTypes.Contains(p.BuildingTypeIndex));
       var references = new Dictionary<uint, BuildingPlacement>();
       var ambiguous = new HashSet<uint>();
+
       foreach (BuildingPlacement placement in placements)
       {
         if (references.ContainsKey(placement.SavedBuildingReference))
@@ -148,14 +152,17 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
         case "Kitchen":
           size = 66;
           field = 62;
+
           break;
         case "ServantsQuarters":
           size = 20;
           field = 16;
+
           break;
         case "CourtHouse":
           size = 26;
           field = 18;
+
           break;
         case "Dungeon":
           uint shortReference = ReadBodyReference(8, 4);

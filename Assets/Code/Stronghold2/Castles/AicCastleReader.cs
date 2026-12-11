@@ -18,6 +18,7 @@ namespace Assets.Code.Stronghold2.Castles
 
       var bytes = new byte[(int)file.Length];
       int offset = 0;
+
       while (offset < bytes.Length)
       {
         int n = file.Read(bytes, offset, bytes.Length - offset);
@@ -46,6 +47,7 @@ namespace Assets.Code.Stronghold2.Castles
 
       uint count = Word(bytes, 0);
       long required = 4L + 8L * count + TailByteLength;
+
       if (count > MaximumItemCount || required > bytes.Length)
       {
         throw new InvalidDataException($"Truncated or excessive AIC item count {count}; needs {required} bytes, has {bytes.Length}.");
@@ -53,6 +55,7 @@ namespace Assets.Code.Stronghold2.Castles
 
       var items = new AicBuildItem[(int)count];
       int at = 4;
+
       for (int i = 0; i < items.Length; i++, at += 8)
       {
         items[i] = new AicBuildItem(Word(bytes, at), Word(bytes, at + 4));
@@ -60,12 +63,14 @@ namespace Assets.Code.Stronghold2.Castles
 
       var values = Numbers(bytes, ref at, 50);
       int unknown = unchecked((int)Word(bytes, at));
+
       at += 4;
       var lists = Points(bytes, ref at, 240);
       var groups = Points(bytes, ref at, 200);
       var flags = Numbers(bytes, ref at, 240);
       // Longer native files exist. Preserve extension bytes without assigning invented semantics.
       var trailing = bytes.Slice(at).ToArray();
+
       return new AicCastleBlueprint(key, bytes.Length, items, values, unknown, lists, groups, flags, trailing);
     }
 

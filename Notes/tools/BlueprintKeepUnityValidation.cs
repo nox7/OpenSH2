@@ -72,6 +72,7 @@ public static class BlueprintKeepUnityValidation
     {
       var map = Fixture(blocked);
       var world = new AiWorld();
+
       world.Add(new AiTerritory(2, AiTerritoryKind.Kingdom, AiController.Autonomous, new AiFaction("scenario-lord", 2)));
       using var library = new S2MCastleBlueprints(map, world, Install, warChapter: 6);
       S2MStartupBuildings.Apply(map, Install, new StartupBuildingSettings { BlueprintKeepSearchRadius = 0 }, library);
@@ -88,6 +89,7 @@ public static class BlueprintKeepUnityValidation
     {
       var map = Fixture();
       var world = new AiWorld();
+
       world.Add(new AiTerritory(2, AiTerritoryKind.Kingdom, AiController.Human, new AiFaction("scenario-lord", 1)));
       using var library = new S2MCastleBlueprints(map, world, Install, warChapter: 6);
       S2MStartupBuildings.Apply(map, Install, blueprints: library);
@@ -96,6 +98,7 @@ public static class BlueprintKeepUnityValidation
     {
       var map = Fixture();
       var keep = new Keep();
+
       Set(keep, "Id", 98);
       Set(keep, "Type", "Keep3");
       Set(keep, "Size", KeepSize.Medium);
@@ -123,6 +126,7 @@ public static class BlueprintKeepUnityValidation
         var map = S2MFileLoader.Load(Path.Combine(Install, "maps", $"war_chapter{chapter}.s2m"));
         var original = map.Keeps.ToArray();
         using var blueprints = S2MAiRuntime.PrepareCastleBlueprints(map, Install);
+
         S2MStartupBuildings.Apply(map, Install, blueprints: blueprints);
         Check(original.All(k => map.Keeps.Any(p => ReferenceEquals(k, p))), "Replaced an authored keep chapter " + chapter);
         var added = map.Keeps.Where(k => !original.Contains(k)).ToArray();
@@ -139,6 +143,7 @@ public static class BlueprintKeepUnityValidation
           Check(blueprints.Layouts.TryGetValue(estate, out var layout), "Resolved anchor not retained");
           var descriptor = S2MBuildingDescriptorReader.Read(Install, "meshes/buildings/" + (keep.Size == KeepSize.Wooden ? "keep_wooden" : keep.Size == KeepSize.Small ? "keep_small" : keep.Size == KeepSize.Large ? "keep_large" : "keep_medium") + ".bdg");
           var site = layout.Project(item, descriptor.Width, descriptor.Height);
+
           Check(keep.MapX == site.ModelX && keep.MapZ == site.ModelZ && keep.RotationDegrees == site.RotationQuarterTurns * 90, "Placement differs from retained blueprint transform");
           report.Add($"Chapter {chapter}, estate {estate}: {keep.Type} at ({keep.MapX},{keep.MapZ}), yaw {keep.RotationDegrees}; {selection.Selected.Key}, layout origin ({layout.OriginX},{layout.OriginZ}).");
         }

@@ -87,6 +87,7 @@ public static class PitchRigValidation
 
     var job = Make();
     var inv = new EstateInventory();
+
     inv.Register(22, 2, StorageKind.Stockpile);
     var locator = new StockpileLocator(inv, nav, new Access());
     job.ConfigureStorage(inv, locator);
@@ -109,6 +110,7 @@ public static class PitchRigValidation
     var seen = new HashSet<PitchWorkerPhase>();
     int commits = 0;
     long last = 0;
+
     for (int i = 0; i < 3000 && job.DeliveredPitch < 4; i++)
     {
       nav.PathRequests?.AdvanceFrame();
@@ -130,12 +132,14 @@ public static class PitchRigValidation
     Check(job.Cargo == 0 && !job.WorkerId.HasValue && !job.IsOccupied, "Worker removal retained cargo/staff");
     var invalid = Make(false);
     var other = new WorkerComponent(101, new MovementComponent(point, 0));
+
     other.TryAssign(invalid, new[] { point });
     other.Advance(100, 1);
     Check(invalid.Cargo == 0, "Non-swamp rig extracted pitch");
     var paused = Make();
     var clock = new SimulationClock();
     var w = new WorkerComponent(102, new MovementComponent(point, 0));
+
     w.TryAssign(paused, new[] { point });
     clock.IsPaused = true;
     clock.Advance(100);
@@ -187,6 +191,7 @@ public static class PitchRigValidation
     S2MFile selected = null;
     BuildingPlacement rig = null;
     int count = 0;
+
     Debug.unityLogger.logEnabled = false;
     for (int chapter = 1; chapter <= 12; chapter++)
     {
@@ -212,10 +217,12 @@ public static class PitchRigValidation
     var nav = S2MNavigationBuilder.Build(selected, new PopulationSettings());
     var job = (PitchWorkerJob)new PitchRigBuildingDefinition().Create(selected, rig, nav, -500, new HashSet<int>());
     var labor = S2MLaborPlan.Create(selected, nav);
+
     Check(labor.Jobs.OfType<PitchWorkerJob>().All(j => j.Building.MaximumWorkers == 1 && j.ExtractionSiteValid), "Native labor registration failed");
     var map8 = S2MFileLoader.Load(Path.Combine(Install, "maps", "war_chapter8.s2m"));
     var nav8 = S2MNavigationBuilder.Build(map8, new PopulationSettings());
     var rigs8 = S2MLaborPlan.Create(map8, nav8).Jobs.OfType<PitchWorkerJob>().ToArray();
+
     Check(rigs8.Length == 3 && rigs8.All(j => j.Building.MaximumWorkers == 1 && j.ExtractionSiteValid && nav8.IsWalkable(j.Approach)), "Chapter 8 rig staffing/approaches failed");
     var placements = S2MPitchRigAssets.Overrides().Select(o =>
     {
@@ -226,6 +233,7 @@ public static class PitchRigValidation
       return p;
     }).ToArray();
     var data = new S2MActorAssetLoader().Load(selected, Install, S2MPitchRigAssets.Overrides(), converterPath: Converter, cacheDirectory: Output + "/Actors", placements: placements);
+
     Check(data.Issues.Count == 0, "Pitch assets: " + string.Join(";", data.Issues));
     var view = new PitchWorkerPresentation();
     view.ConfigureJob(job, data);
@@ -242,9 +250,11 @@ public static class PitchRigValidation
     Set(selected, "Keeps", Array.Empty<Keep>());
     var buildings = new S2MBuildingAssetLoader().Load(selected, Install, Converter, Output + "/Models");
     var root = new GameObject("Pitch rig validation");
+
     S2MBuildingRenderer.Render(buildings, root.transform);
     var actors = S2MActorRenderer.Render(data, root.transform, new S2MTerrainSettings(), new S2MActorRenderSettings(), 1 / 204.8f / .01f);
     var worker = new WorkerComponent(100, new MovementComponent(job.Approach, 0));
+
     worker.TryAssign(job, new[] { job.Approach });
     for (int i = 0; i < 1000 && job.Phase != PitchWorkerPhase.Pumping; i++)
     {
@@ -319,6 +329,7 @@ public static class PitchRigValidation
       var matrices = new List<Matrix4x4>();
       var times = new List<Vector4>();
       var colors = new List<Vector4>();
+
       for (int i = 0; i < local.Length; i++)
       {
         if (visible[i])
@@ -340,6 +351,7 @@ public static class PitchRigValidation
       properties.SetFloat("_ActorClock", 0);
       var meshes = (Mesh[])Get("Meshes");
       var materials = (Material[][])Get("Materials");
+
       for (int m = 0; m < meshes.Length; m++)
       {
         for (int s = 0; s < meshes[m].subMeshCount; s++)

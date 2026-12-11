@@ -25,6 +25,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
       this.openView = openView;
       this.table = table;
       this.localBounds = localBounds;
+
       SetOpen(false);
       UpdateView();
     }

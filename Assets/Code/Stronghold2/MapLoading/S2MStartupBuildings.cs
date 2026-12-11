@@ -98,6 +98,7 @@ namespace Assets.Code.Stronghold2.MapLoading
       var world = new PlacementWorld(map, placements, keeps, settings);
       var descriptors = new Dictionary<string, S2MBuildingDescriptor>(StringComparer.Ordinal);
       var ids = new HashSet<int>(map.S2GameObjects.Select(o => o.Id));
+
       foreach (var p in placements)
       {
         ids.Add(p.Id);
@@ -111,6 +112,7 @@ namespace Assets.Code.Stronghold2.MapLoading
       int next = int.MaxValue;
       var villages = new List<EstateMarkerFlag>();
       var searches = new Dictionary<(int Radius, bool Pole), List<(int X, int Z)>>();
+
       foreach (var marker in map.EstateMarkers.OrderBy(m => m.EstateId))
       {
         if (marker.EstateId <= 0 || marker.Type == EstateType.None)
@@ -135,6 +137,7 @@ namespace Assets.Code.Stronghold2.MapLoading
           BuildingPlacement placed = null;
           AicCastleLayout layout = null;
           bool blueprintKeep = false;
+
           blueprints.Kingdoms.TryGetValue(marker.EstateId, out var kingdom);
           var selectedKeep = kingdom?.Selected?.PrimaryKeep;
           if (selectedKeep.HasValue)
@@ -146,8 +149,10 @@ namespace Assets.Code.Stronghold2.MapLoading
           {
             blueprintKeep = true;
             size = (KeepSize)((int)keepItem.KeepKind.Value - 20);
+
             var native = Descriptor(KeepStem(size));
             var turns = kingdom.RotationQuarterTurns.HasValue ? new[] { kingdom.RotationQuarterTurns.Value } : new[] { 0, 1, 2, 3 };
+
             foreach (var offset in Candidates(settings.BlueprintKeepSearchRadius, false))
             {
               int x = marker.X + offset.X, z = marker.Z + offset.Z;
@@ -160,6 +165,7 @@ namespace Assets.Code.Stronghold2.MapLoading
               {
                 var proposed = AicCastleLayout.AtKeepMarker(kingdom.Selected, x, z, turn);
                 var site = proposed.Project(keepItem, native.Width, native.Height);
+
                 placed = Find(marker, "Keep" + ((int)size + 1), native, site.ModelX, site.ModelZ, site.RotationQuarterTurns * 90, 0);
 
                 if (placed != null)
@@ -181,6 +187,7 @@ namespace Assets.Code.Stronghold2.MapLoading
               {
                 var proposed = AicCastleLayout.AtKeepMarker(kingdom.Selected, marker.X, marker.Z, turn);
                 var site = proposed.Project(keepItem, native.Width, native.Height);
+
                 placed = Find(marker, "Keep" + ((int)size + 1), native, site.ModelX, site.ModelZ, site.RotationQuarterTurns * 90, settings.BlueprintKeepSearchRadius);
                 if (placed == null)
                 {
@@ -204,6 +211,7 @@ namespace Assets.Code.Stronghold2.MapLoading
             double angle = turn * Math.PI / 2;
             float dx = (float)(settings.KeepEntranceX * Math.Cos(angle) + settings.KeepEntranceZ * Math.Sin(angle));
             float dz = (float)(settings.KeepEntranceZ * Math.Cos(angle) - settings.KeepEntranceX * Math.Sin(angle));
+
             placed = Find(marker, "Keep", descriptor, marker.X - dx, marker.Z - dz, turn * 90, settings.KeepSearchRadius);
           }
 
@@ -314,6 +322,7 @@ namespace Assets.Code.Stronghold2.MapLoading
           FootprintHeight = swap ? descriptor.Width : descriptor.Height
         };
         bool pole = type == "VillageFlagPole";
+
         if (!searches.TryGetValue((radius, pole), out var candidates))
         {
           searches.Add((radius, pole), candidates = Candidates(radius, pole));
@@ -474,6 +483,7 @@ namespace Assets.Code.Stronghold2.MapLoading
       {
         var f = S2MBuildingFootprint.FromPlacement(placement);
         int marginX = 0, marginZ = 0;
+
         if (placement.Type == "VillageFlagPole")
         {
           marginX = marginZ = 1;
@@ -511,6 +521,7 @@ namespace Assets.Code.Stronghold2.MapLoading
         var f = S2MBuildingFootprint.FromPlacement(placement);
         int estate = S2MCampfireLayout.EstateAtBuilding(map, placement);
         var area = PlacementArea(placement);
+
         if (area.MinX < 1 || area.MinZ < 1 || area.MaxX >= map.MapSize || area.MaxZ >= map.MapSize)
         {
           return false;

@@ -54,6 +54,7 @@ namespace Assets.Code.UI.Screens.CampaignSelection
       {
         int number = chapter;
         var button = root.Q<Button>("campaign-chapter-" + chapter);
+
         SetArt(button.Q(className: "normal-art"), Art + "campaign_button.bmp");
         SetArt(button.Q(className: "highlight-art"), Art + "campaign_button_highlight.tga");
         Action select = () => Select(number);
@@ -107,6 +108,7 @@ namespace Assets.Code.UI.Screens.CampaignSelection
       {
         var button = root.Q<Button>("campaign-chapter-" + chapter);
         bool visible = progress.IsVisible(chapter);
+
         button.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
         if (!visible)
         {
@@ -115,6 +117,7 @@ namespace Assets.Code.UI.Screens.CampaignSelection
 
         string faction = chapter <= 6 ? "red" : chapter <= 9 ? "good" : "bad";
         string state = chapter == progress.LastAttempted || !progress.IsCompleted(chapter) ? "current" : "complete";
+
         SetArt(button.Q(className: "chapter-symbol"), Art + "symbol_" + faction + "_" + state + ".tga");
       }
     }

@@ -85,6 +85,7 @@ public static class EstateGranaryValidation
       var flag = Building(1, "VillageFlagPole", 32, 32, 1);
       var stock = Building(2, "StockPile", 24, 35, 7, 5);
       var buildings = new List<BuildingPlacement> { flag, stock };
+
       if (occupied)
       {
         buildings.Add(Building(3, "Granary", 40, 40, 3));
@@ -244,6 +245,7 @@ public static class EstateGranaryValidation
         f.Tick();
         var p = f.Granary;
         float dx = p.MapX + 3 - 36.5f, dz = p.MapZ + 3 - 32.5f;
+
         Check(dx * dx + dz * dz >= 49, "Friendly wall troop ignored by granary placement");
       }
       using (var f = new Fixture())

@@ -74,12 +74,14 @@ namespace Assets.Code.Stronghold2.AssetLoading
       var pending = new List<string>();
       var manifest = new List<string>();
       var cachePaths = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
       foreach (var pair in results)
       {
         try
         {
           string sourcePath = ValidateAssetPath(gameRoot, pair.Key);
           string cachePath = Path.Combine(cacheDirectory, CreateCacheName(pair.Key));
+
           cachePaths.Add(pair.Key, cachePath);
 
           if (!IsCurrent(cachePath, sourcePath, grannyDll, converterPath))
@@ -99,6 +101,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
       {
         string manifestPath = Path.Combine(cacheDirectory, Guid.NewGuid().ToString("N") + ".batch");
         string resultsPath = manifestPath + ".results";
+
         try
         {
           File.WriteAllLines(manifestPath, manifest, Encoding.UTF8);
@@ -187,6 +190,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
 
       string output = outputTask.GetAwaiter().GetResult();
       string error = errorTask.GetAwaiter().GetResult();
+
       if (process.ExitCode != 0)
       {
         throw new InvalidDataException($"The Granny mesh converter failed: {error.Trim()}");
@@ -254,6 +258,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
       using var sha = SHA256.Create();
       byte[] hash = sha.ComputeHash(Encoding.UTF8.GetBytes(relativePath.Replace('\\', '/').ToLowerInvariant()));
       string shortHash = BitConverter.ToString(hash, 0, 8).Replace("-", string.Empty).ToLowerInvariant();
+
       return $"{Path.GetFileNameWithoutExtension(relativePath)}-{shortHash}.osh2mesh";
     }
 

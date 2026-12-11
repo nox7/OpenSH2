@@ -48,6 +48,7 @@ public static class LocalizedNavigationValidation
     var random = new Random(42);
     var floor = new bool[w * h];
     var levels = new float[w * h];
+
     for (int i = 0; i < floor.Length; i++)
     {
       floor[i] = random.NextDouble() > .23;
@@ -56,6 +57,7 @@ public static class LocalizedNavigationValidation
 
     var nav = new NavigationGrid(w, h, 1, floor, levels, .4f);
     var holds = new Dictionary<long, (int x, int z, int w, int h)>();
+
     for (int edit = 0; edit < 240; edit++)
     {
       if (edit % 3 != 2)
@@ -89,6 +91,7 @@ public static class LocalizedNavigationValidation
         bool expected = Bfs(a, b, w, h, open, levels);
         var from = new MapPoint(a % w + .5f, a / w + .5f);
         var to = new MapPoint(b % w + .5f, b / w + .5f);
+
         Check(nav.CanReach(from, to) == expected, $"Connectivity mismatch edit={edit} query={q}");
 
         if (q == 0)
@@ -123,6 +126,7 @@ public static class LocalizedNavigationValidation
 
     var seen = new bool[open.Length];
     var queue = new Queue<int>();
+
     queue.Enqueue(a);
     seen[a] = true;
     while (queue.Count > 0)
@@ -172,6 +176,7 @@ public static class LocalizedNavigationValidation
   {
     const int w = 96, h = 64;
     var floor = Enumerable.Repeat(true, w * h).ToArray();
+
     for (int z = 0; z < h; z++)
     {
       if (z != 31)
@@ -183,6 +188,7 @@ public static class LocalizedNavigationValidation
     var nav = new NavigationGrid(w, h, 1, floor, new float[w * h], .4f);
     var a = new MapPoint(10.5f, 31.5f);
     var b = new MapPoint(60.5f, 31.5f);
+
     Check(nav.TryFindPath(a, b, out var path), "Open single-cell gateway blocked");
     var worker = new WorkerComponent(7, new MovementComponent(a, 0));
     worker.TryAssign(new Job(b), path);
@@ -210,11 +216,13 @@ public static class LocalizedNavigationValidation
     const int w = 192;
     var nav = new NavigationGrid(w, w, 1, Enumerable.Repeat(true, w * w).ToArray(), new float[w * w], .4f);
     var random = new Random(71);
+
     for (int i = 0; i < 1000; i++)
     {
       var a = new MapPoint((float)random.NextDouble() * 191 + .1f, (float)random.NextDouble() * 191 + .1f);
       var b = new MapPoint((float)random.NextDouble() * 191 + .1f, (float)random.NextDouble() * 191 + .1f);
       int before = nav.Revision, x = random.Next(190), z = random.Next(190);
+
       nav.SetRectangularObstacle(i, x, z, x + 2, z + 2);
       if (!nav.CanTravel(a, b))
       {
@@ -233,18 +241,22 @@ public static class LocalizedNavigationValidation
   {
     const int side = 1024;
     var nav = new NavigationGrid(side, side, 4, Enumerable.Repeat(true, side * side).ToArray(), new float[side * side], .4f);
+
     nav.PrepareConnectivity();
     Check(nav.ConnectivityCellsRebuilt == side * side, "Cold initialization was deferred into gameplay");
     var a = new MapPoint(.5f, .5f);
     var b = new MapPoint(255.5f, 255.5f);
+
     Check(nav.CanReach(a, b), "Large map initialization");
     var times = new List<double>();
     long initial = nav.ConnectivityCellsRebuilt;
+
     for (int i = 0; i < 100; i++)
     {
       float x = 8 + (i * 17) % 230, z = 8 + (i * 23) % 230;
       long before = nav.ConnectivityCellsRebuilt;
       var sw = Stopwatch.StartNew();
+
       nav.SetRectangularObstacle(i, x, z, x + 1, z + 2);
       Check(nav.CanReach(a, b), "Open large map disconnected");
       sw.Stop();

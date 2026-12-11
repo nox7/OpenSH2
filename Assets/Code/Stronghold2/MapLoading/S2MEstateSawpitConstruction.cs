@@ -61,6 +61,7 @@ namespace Assets.Code.Stronghold2.MapLoading
       this.foliage = foliage;
       policy = settings ?? new EstateSawpitSettings();
       BuildingCompleted += p => world.SetPlannedLabor(p.RuntimeEstateId.Value, "SawPit", 0);
+
       if (policy.WoodEstateTargetOverride < 0 || policy.WoodEstateTargetOverride > 24)
       {
         throw new ArgumentOutOfRangeException(nameof(settings));
@@ -249,6 +250,7 @@ namespace Assets.Code.Stronghold2.MapLoading
       world.SetSawpitGoal(territory.Id, target);
       int current = territory.BuildingCount("SawPit");
       bool ready = current < target && territory.BuildingCount("Hovel") > 0 && territory.BuildingCount("StockPile") > 0 && labor != null && PrepareLabor != null && foliage != null;
+
       // Housing sees one prospective worker only when this next production slot is affordable and otherwise ready.
       world.SetPlannedLabor(territory.Id, "SawPit", ready && inventory.AvailableAmount(territory.Id, Goods.Wood) >= 3 ? 1 : 0);
       if (!ready)
@@ -258,6 +260,7 @@ namespace Assets.Code.Stronghold2.MapLoading
 
       var supply = labor.GetLaborSupply(territory.Id);
       var demand = labor.GetLaborDemand(territory.Id);
+
       // Existing vacancies have first claim. Births still pending do not authorize another production slot.
       return supply.Available > demand.MissingLaborers ? Math.Min(target, current + 1) : current;
     }

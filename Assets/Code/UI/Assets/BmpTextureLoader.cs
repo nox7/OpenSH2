@@ -11,6 +11,7 @@ namespace Assets.Code.UI.Assets
     {
       using var stream = File.OpenRead(path);
       using var reader = new BinaryReader(stream);
+
       if (reader.ReadUInt16() != 0x4D42)
       {
         throw new InvalidDataException("Invalid BMP signature.");
@@ -24,6 +25,7 @@ namespace Assets.Code.UI.Assets
       var planes = reader.ReadUInt16();
       var bits = reader.ReadUInt16();
       var compression = reader.ReadUInt32();
+
       if (headerSize < 40 || width <= 0 || height == 0 || height == int.MinValue ||
           planes != 1 || (bits != 24 && bits != 32) || compression != 0)
       {
@@ -43,6 +45,7 @@ namespace Assets.Code.UI.Assets
       {
         var bytes = reader.ReadBytes(stride);
         int y = height > 0 ? row : rows - row - 1;
+
         for (int x = 0; x < width; x++)
         {
           int i = x * (bits / 8);

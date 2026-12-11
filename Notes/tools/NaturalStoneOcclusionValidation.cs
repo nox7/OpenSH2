@@ -32,6 +32,7 @@ public static class NaturalStoneOcclusionValidation
       var world = new GameObject("Occlusion world");
       world.transform.localScale = Vector3.one * .7f;
       world.transform.rotation = Quaternion.Euler(0, 27, 0);
+
       var vegetation = S2MVegetationRenderer.Render(data, world.transform, new S2MVegetationRenderSettings { FlipX = true });
       var occupancy = world.GetComponent<S2MSceneryOcclusion>().Occupancy;
 
@@ -52,6 +53,7 @@ public static class NaturalStoneOcclusionValidation
           SceneryInstance p = source.Instances[i];
           bool resourceRock = p.Kind == SceneryKind.NaturalStone || p.Kind == SceneryKind.IronOre || (p.Kind == SceneryKind.Rocks && p.Family == 8);
           bool hidden = resourceRock && occupancy.IsOccupied(Mathf.FloorToInt(p.MapX), Mathf.FloorToInt(p.MapZ));
+
           foreach (var renderer in batch.GetChild(i).GetComponentsInChildren<MeshRenderer>())
           {
             Check(renderer.forceRenderingOff == hidden, "Wrong stone/category coverage");
@@ -63,10 +65,12 @@ public static class NaturalStoneOcclusionValidation
       Check(Hidden() == initialHidden, "Building/scenery load order changed occupancy");
       var placements = map.BuildingPlacements.ToDictionary(p => p.Id);
       var presences = buildings.GetComponentsInChildren<S2MBuildingPresence>();
+
       foreach (var presence in presences)
       {
         BuildingPlacement p = placements[presence.BuildingId];
         Vector3 expected = world.transform.TransformPoint(new Vector3(map.MapSize - p.MapX, p.RawY / 1024f, p.MapZ));
+
         foreach (var mesh in presence.GetComponentsInChildren<MeshFilter>(true))
         {
           Check(Vector3.Distance(mesh.transform.TransformPoint(Vector3.zero), expected) < .001f, "Grouping moved a building model/collider");
@@ -118,6 +122,7 @@ public static class NaturalStoneOcclusionValidation
       world = new GameObject("Buildings first world");
       buildings = S2MBuildingRenderer.Render(buildingData, world.transform);
       vegetation = S2MVegetationRenderer.Render(data, world.transform);
+
       Check(Hidden() == initialHidden, "Buildings-first load order changed stone visibility");
       UnityEngine.Object.DestroyImmediate(world);
       File.WriteAllText(Output + "/validation.txt", $"PASS: {initialHidden} hidden stone renderers at load; real quarry disable/re-enable/destroy/new placement; rotated/scaled/flipped map, unchanged model/collider positions, view switching, categories, load order, all 176 stone placements retained. Overlap/move/edge/rotation/idempotence/replacement-owner checks also passed.\n");
@@ -136,6 +141,7 @@ public static class NaturalStoneOcclusionValidation
     var map = new S2MFile { MapSize = 16 };
     var state = new S2MBuildingOccupancy(map);
     BuildingPlacement a = Placement(1, 4, 4, 2, 3, 0), b = Placement(2, 5, 5, 2, 2, 0);
+
     state.SetBuilding(a);
     state.SetBuilding(a);
     state.SetBuilding(b);

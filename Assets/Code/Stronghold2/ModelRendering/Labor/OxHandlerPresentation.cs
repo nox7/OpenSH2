@@ -68,6 +68,7 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
 
       var ox = (OxHandlerJob)job;
       string variant = S2MOxHaulingAssets.OxVariant(ox.OxMoving, ox.VisibleLoadBlocks, ox.CargoGoods);
+
       return new LaborEquipment(ox.EquipmentBaseId, variant, variant, ox.Ox.Position, ox.Ox.Heading, ox.RawHeight,
         animationTime: ox.OxMoving ? ox.OxAnimationTime : ox.PhaseTime, animationRate: ox.OxMoving ? ox.Settings.OxSpeedCellsPerSecond / 1.5f : 1,
         sampleGround: true, visible: ox.OxVisible, revision: ox.Revision, modelScale: ox.Settings.OxModelScale);

@@ -53,6 +53,7 @@ public static class StartupBuildingsValidation
       Check(first.Keeps.Count == originalKeeps && first.StartupBuildings.Count == 0, "Inactive marker or existing keep generated another keep");
       var map = Load("war_chapter8");
       int count = map.BuildingPlacements.Count;
+
       S2MStartupBuildings.Apply(map, Install);
       File.WriteAllLines(Output + "/placements.txt", map.StartupBuildings.Select(p => $"{p.Type} id={p.Id} estate={p.StartupEstateId} at={p.MapX},{p.MapZ} height={p.RawY} yaw={p.RotationDegrees}").Concat(map.StartupPlacementIssues));
       Check(map.StartupPlacementIssues.Count == 0, "Chapter 8 placement failures: " + string.Join("; ", map.StartupPlacementIssues));
@@ -81,6 +82,7 @@ public static class StartupBuildingsValidation
       Check(map.BuildingPlacements.Select(p => p.Id).Distinct().Count() == map.BuildingPlacements.Count, "Duplicate building IDs");
       var inventory = S2MStoragePlan.Create(map);
       var navigation = S2MNavigationBuilder.Build(map, new PopulationSettings());
+
       foreach (var p in map.StartupBuildings)
       {
         Check(LaborBuildingCatalog.RequiresNoWorkers(p.Type), "Passive building requires workers");
@@ -161,9 +163,11 @@ public static class StartupBuildingsValidation
     ShaderUtil.allowAsyncCompilation = false;
     var data = new S2MBuildingAssetLoader().Load(map, Install, Repo + "/Tools/Granny2MeshConverter/bin/Release/net48/OpenSH2.Granny2MeshConverter.exe");
     var flagBatch = data.Batches.Single(b => b.Placements[0].Type == "VillageFlagPole");
+
     Check(flagBatch.Placements.Count == 6 && flagBatch.StaticParts.Count == 1, "Missing native pole/cloth assets");
     var root = new GameObject("Startup validation");
     var livery = S2MLiveryContext.Create(map, Install, root.transform);
+
     Check(livery.ResolveBuilding(map.StartupBuildings.First(p => p.Type == "VillageFlagPole" && p.StartupEstateId == 4)).Crest == 13, "Neutral flag has lord crest");
     Check(livery.ResolveBuilding(map.StartupBuildings.First(p => p.Type == "VillageFlagPole" && p.StartupEstateId == 8)).Crest == 10, "Grey estate flag has wrong crest");
     var textures = (List<Texture2D>)typeof(S2MLiveryContext).GetField("crestTextures", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(livery);
@@ -192,6 +196,7 @@ public static class StartupBuildingsValidation
 
     var target = new RenderTexture(800, 800, 24);
     var image = new Texture2D(800, 800, TextureFormat.RGB24, false);
+
     foreach (int estate in new[] { 4, 8 })
     {
       var p = map.StartupBuildings.First(b => b.Type == "VillageFlagPole" && b.StartupEstateId == estate);

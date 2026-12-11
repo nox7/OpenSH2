@@ -36,6 +36,7 @@ public static class FoliageRenderValidation
         Grass = 5,
         Crops = 6
       };
+
       foreach (SceneryKind kind in Enum.GetValues(typeof(SceneryKind)))
       {
         var p = new SceneryInstance();
@@ -53,10 +54,12 @@ public static class FoliageRenderValidation
           new S2MSceneryModelScales()
         };
         var before = (Granny2ModelInstance)method.Invoke(null, args);
+
         args[5] = scales;
         var after = (Granny2ModelInstance)method.Invoke(null, args);
         float expected = kind == SceneryKind.Shrubs ? 2 : kind == SceneryKind.Rocks || kind == SceneryKind.IronOre ? 3 : kind == SceneryKind.NaturalStone ? 4 :
           kind == SceneryKind.Grass ? 5 : kind == SceneryKind.Forest ? 1 : 6;
+
         Check(after.Position == before.Position, "Model scaling moved " + kind);
         Check(after.Scale == before.Scale * expected, "Wrong category scale: " + kind);
       }
@@ -68,6 +71,7 @@ public static class FoliageRenderValidation
       var a = S2MVegetationRenderer.Render(grassData);
       var b = S2MVegetationRenderer.Render(grassData, modelScales: scales);
       Mesh am = a.GetComponentInChildren<MeshFilter>().sharedMesh, bm = b.GetComponentInChildren<MeshFilter>().sharedMesh;
+
       Check(am.vertices.SequenceEqual(bm.vertices), "Grass scaling moved anchors");
       Check(Vector2.Distance(bm.uv2[3], am.uv2[3] * 5) < .00001f, "Grass corners did not scale");
       Check(Mathf.Abs(bm.bounds.size.y - am.bounds.size.y * 5) < .00001f, "Grass culling bounds did not scale");
@@ -88,6 +92,7 @@ public static class FoliageRenderValidation
       b = S2MVegetationRenderer.Render(wheatData, modelScales: scales);
       am = a.GetComponentInChildren<MeshFilter>().sharedMesh;
       bm = b.GetComponentInChildren<MeshFilter>().sharedMesh;
+
       Check(Vector3.Distance(bm.bounds.size, am.bounds.size * 6) < .0001f, "Wheat geometry did not scale");
       Check(Mathf.Abs(am.bounds.min.y - bm.bounds.min.y) < .00001f, "Wheat ground anchor moved");
       UnityEngine.Object.DestroyImmediate(a);
@@ -201,6 +206,7 @@ public static class FoliageRenderValidation
       });
       var batches = new List<S2MVegetationBatch>();
       int n = 0;
+
       foreach (var batch in data.Batches)
       {
         var p = new SceneryInstance();
@@ -299,10 +305,12 @@ public static class FoliageRenderValidation
   {
     Type reader = typeof(S2MFile).Assembly.GetType("Assets.Code.Stronghold2.S2MReader.ObjectReaders.SceneryLayerReader");
     MethodInfo decode = reader.GetMethod("Decode", BindingFlags.Static | BindingFlags.NonPublic);
+
     foreach (SceneryLayer layer in new[] { map.Grass, map.Shrubs, map.Rocks, map.NaturalStone })
     {
       byte[] broken = layer.RawPayload.Take(layer.RawPayload.Length - 1).ToArray();
       bool rejected = false;
+
       try
       {
         decode.Invoke(null, new object[] { layer.Type, broken });

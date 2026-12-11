@@ -43,6 +43,7 @@ namespace Assets.Code.Stronghold2.MapLoading
         int estate = EstateAtBuilding(map, keep);
         var point = S2MKeepForecourt.Center(keep);
         var center = new Vector2(point.X, point.Z);
+
         result.Add(new S2MCampfireLayout
         {
           Keep = keep,
@@ -74,6 +75,7 @@ namespace Assets.Code.Stronghold2.MapLoading
       float z = building.MapZ + (turns == 1 || turns == 2 ? -.5f : .5f) * building.FootprintHeight;
       var layer = map.RadarEstateLayer;
       int ix = (int)Math.Floor(x), iz = (int)Math.Floor(z);
+
       if (layer?.EstateIds == null || ix < 0 || iz < 0 || ix >= layer.Width || iz >= layer.Height)
       {
         return -1;

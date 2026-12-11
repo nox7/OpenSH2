@@ -35,6 +35,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
       this.parent = parent;
       this.terrain = terrain;
       this.settings = settings;
+
       S2MSceneryOcclusion.GetOrCreate(parent, map);
       foreach (string type in new[] { "Granary", "Hovel", "SawPit", "StockPile" })
       {
@@ -50,6 +51,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
         var request = new S2MFile { MapSize = map.MapSize, BuildingPlacements = new[] { sample } };
         var issues = new List<S2MBuildingAssetIssue>();
         var template = new S2MPlacedBuildingAssetLoader().Load(request, installation, converter, null, issues, settings.AmbientAnimations).SingleOrDefault();
+
         if (template == null)
         {
           throw new InvalidOperationException("Unable to prepare " + type + " assets: " + string.Join("; ", issues.Select(i => i.Reason)));
@@ -150,6 +152,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
               modelSettings,
               name
               ) => sharedModels[model].Instantiate(instances, target, name));
+
         return new View(container, terrainEdits, placement, rendering.Steps);
       }
       catch

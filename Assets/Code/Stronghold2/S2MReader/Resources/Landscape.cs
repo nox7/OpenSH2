@@ -92,6 +92,7 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
         {
           int startX = tree.CellX * ForestFootprintSize;
           int startZ = tree.CellZ * ForestFootprintSize;
+
           if (startX >= water.Width || startZ >= water.Height)
           {
             continue;
@@ -185,6 +186,7 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
       float c1 = GetCornerHeight(heightLayer, cellIndex, 1, x + 1, z + 1, usePrimaryHeights);
       float c2 = GetCornerHeight(heightLayer, cellIndex, 2, x, z, usePrimaryHeights);
       float c3 = GetCornerHeight(heightLayer, cellIndex, 3, x + 1, z, usePrimaryHeights);
+
       return Math.Max(
         Math.Max(Math.Abs(c0 - c1), Math.Abs(c0 - c2)),
         Math.Max(Math.Abs(c1 - c3), Math.Abs(c2 - c3)));
@@ -207,6 +209,7 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
 
       x = Math.Max(0, Math.Min(x, heightLayer.Width - 1));
       z = Math.Max(0, Math.Min(z, heightLayer.Height - 1));
+
       return heightLayer.Heights[z * heightLayer.Width + x];
     }
   }

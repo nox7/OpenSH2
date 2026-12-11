@@ -85,6 +85,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
 
       RenderedTerrain = newTerrain;
       RenderedMap = map;
+
       TerrainRendered?.Invoke(newTerrain);
     }
 

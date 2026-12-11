@@ -53,11 +53,13 @@ public static class OxHandlerHeightValidation
   {
     var production = new QuarryProduction(new QuarrySettings());
     var crew = new List<WorkerComponent>();
+
     for (int i = 0; i < 3; i++)
     {
       var p = new MapPoint(10 + i, 10);
       var j = new QuarryJob(id, estate, i, -500, p, p, 0, 0, p, production);
       var w = new WorkerComponent(id * 100 + i, new MovementComponent(p, 0));
+
       w.TryAssign(j, new[] { p });
       crew.Add(w);
     }
@@ -77,11 +79,13 @@ public static class OxHandlerHeightValidation
     var nav = new NavigationGrid(64, 64, 1, Enumerable.Repeat(true, 4096).ToArray(), new float[4096], 1);
     var producer = new QuarryProduction(new QuarrySettings());
     var crew = new List<WorkerComponent>();
+
     for (int i = 0; i < 3; i++)
     {
       var point = new MapPoint(10 + i, 10);
       var job = new QuarryJob(100, 1, i, -1000, point, point, 0, 0, point, producer);
       var w = new WorkerComponent(1000 + i, new MovementComponent(point, 0));
+
       w.TryAssign(job, new[] { point });
       crew.Add(w);
     }
@@ -99,6 +103,7 @@ public static class OxHandlerHeightValidation
     var other = Filled(101, 1);
     var sharedDeposit = new StockpileDeliverySettings();
     var inventory = new EstateInventory(deliverySettings: sharedDeposit);
+
     Check(ReferenceEquals(sharedDeposit, inventory.DeliverySettings), "Map lost its shared live deposit settings reference");
     inventory.Register(150, 1, StorageKind.Stockpile);
     var network = new OxHaulingNetwork(nav, new[]
@@ -110,6 +115,7 @@ public static class OxHandlerHeightValidation
     network.ConfigureStorage(inventory);
     var approach = new MapPoint(2.5f, 5.5f);
     var ox = new OxHandlerJob(100, 1, -2000, approach, new MapPoint(3.5f, 5.5f), 0, 0, new OxHaulingSettings());
+
     ox.Configure(network);
     var handler = new WorkerComponent(1, new MovementComponent(approach, 0));
     handler.TryAssign(ox, new[] { approach });
@@ -142,6 +148,7 @@ public static class OxHandlerHeightValidation
     producer.ReleaseHauler(2);
     int changes = 0;
     long last = 0;
+
     inventory.Changed += store =>
     {
       long amount = inventory.Amount(1, Goods.Stone);
@@ -190,6 +197,7 @@ public static class OxHandlerHeightValidation
     var quarry = Filled(10, 1);
     var foreign = Filled(11, 2);
     var inventory = new EstateInventory();
+
     inventory.Register(50, 1, StorageKind.Stockpile);
     inventory.Register(51, 2, StorageKind.Stockpile);
     var network = new OxHaulingNetwork(nav, new[]
@@ -207,6 +215,7 @@ public static class OxHandlerHeightValidation
     var approach = new MapPoint(2.5f, 5.5f);
     var tether = new MapPoint(3.5f, 5.5f);
     var job = new OxHandlerJob(1, 1, -100, approach, tether, 0, 0, settings);
+
     job.Configure(network);
     var worker = new WorkerComponent(1, new MovementComponent(new MapPoint(.5f, 5.5f), 0));
     Check(!job.OxVisible, "Unstaffed tether has an ox");
@@ -220,6 +229,7 @@ public static class OxHandlerHeightValidation
       worker.Advance(.01f, 1);
       loaded |= job.CargoStone > 0;
       followed |= job.OxMoving;
+
       if (job.Source != null)
       {
         Check(job.Source.EstateId == 1, "Foreign quarry selected");
@@ -294,6 +304,7 @@ public static class OxHandlerHeightValidation
     var plans = S2MRecruitmentPlan.Create(map, nav, pop);
     var labor = S2MLaborPlan.Create(map, nav);
     var inventory = S2MStoragePlan.Create(map);
+
     labor.OxHauling.ConfigureStorage(inventory);
     var jobs = labor.Jobs.OfType<OxHandlerJob>().ToArray();
     Check(jobs.Length == 3, "Chapter 8 tether slot count wrong");
@@ -322,11 +333,13 @@ public static class OxHandlerHeightValidation
     S2MBuildingRenderer.Render(buildings, root.transform);
     var clock = new SimulationClock();
     var controller = root.AddComponent<S2MPopulationController>();
+
     controller.Initialize(map, nav, plans, data, new S2MTerrainSettings(), new S2MActorRenderSettings(), pop, clock, unitScale: 1 / 204.8f / .01f, jobs: labor.Jobs, laborBuildings: labor.Buildings);
     var renderer = root.GetComponentInChildren<S2MActorRenderer>();
     Check(jobs.All(j => !Visible(renderer, j.EquipmentBaseId)), "Unassigned ox rendered at map load");
     bool captured = false;
     bool ready = false;
+
     for (int tick = 0; tick < 16000; tick++)
     {
       clock.Advance(.1f);
@@ -360,15 +373,18 @@ public static class OxHandlerHeightValidation
     Check(nav.CanReach(edwin.Approach, quarry.Position) && quarry.Production.StoredGoods > 0, "Edwin quarry is not reachable/productive");
     var peasant = controller.Territories.SelectMany(g => g.Peasants).Single(p => p.Id == edwin.WorkerId);
     float expectedY = S2MNavigationBuilder.SampleHeight(map, peasant.Position.X, peasant.Position.Z) / 1024;
+
     Check(Math.Abs(expectedY - edwin.RawHeight / 1024) > .1f, "Fixture did not reproduce sloping-ground height mismatch");
     Check(!new OxHandlerPresentation().UseBuildingHeight(peasant.Worker), "Handler still uses the tether's saved height");
     var actorPieces = (IDictionary)typeof(S2MActorRenderer).GetField("actors", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(renderer);
     bool checkedHeight = false;
+
     foreach (var piece in (IEnumerable)actorPieces[peasant.Id])
     {
       var pair = piece.GetType();
       var draw = pair.GetField("Item1").GetValue(piece);
       int index = (int)pair.GetField("Item2").GetValue(piece);
+
       if (!((bool[])draw.GetType().GetField("Visible").GetValue(draw))[index])
       {
         continue;
@@ -389,6 +405,7 @@ public static class OxHandlerHeightValidation
 
     var victim = jobs.First(j => j.Source != null || j.DeliveredStone > 0);
     int old = victim.WorkerId.Value;
+
     controller.RemoveActor(old);
     Check(!victim.OxVisible && !Visible(renderer, victim.EquipmentBaseId), "Handler removal left the ox or frame rendered");
     for (int tick = 0; tick < 10000 && !victim.WorkerId.HasValue; tick++)
@@ -413,10 +430,12 @@ public static class OxHandlerHeightValidation
     var eq = new OxHandlerPresentation().GetEquipment(job, 0);
     object batch = null;
     int index = 0;
+
     foreach (var piece in (IEnumerable)actors[eq.ActorId])
     {
       var t = piece.GetType();
       var b = t.GetField("Item1").GetValue(piece);
+
       if ((string)b.GetType().GetField("Variant").GetValue(b) != eq.Variant)
       {
         continue;
@@ -424,6 +443,7 @@ public static class OxHandlerHeightValidation
 
       batch = b;
       index = (int)t.GetField("Item2").GetValue(piece);
+
       break;
     }
 
@@ -433,6 +453,7 @@ public static class OxHandlerHeightValidation
     var placed = map.Actors.FirstOrDefault(a => a.Type == "Oxen" && MapPoint.Distance(new MapPoint(a.RawX / 1024, a.RawZ / 1024), job.TetherPosition) < .001f);
     var building = map.BuildingPlacements.First(b => b.Id == job.BuildingId);
     float expected = placed?.HeadingDegrees ?? building.RotationDegrees;
+
     Check(Math.Abs(Mathf.DeltaAngle(eq.Heading, expected)) < .001f, "Ox spawn heading differs from its authored placement");
     var asset = data.Batches.First(b => b.Asset.Variant == eq.Variant).Asset;
     Check(Math.Abs(Mathf.DeltaAngle(asset.LocalEulerAngles.y, 180)) < .001f, "Ox lost its 180-degree model correction");
@@ -447,6 +468,7 @@ public static class OxHandlerHeightValidation
       var t = piece.GetType();
       var batch = t.GetField("Item1").GetValue(piece);
       int i = (int)t.GetField("Item2").GetValue(piece);
+
       if (((bool[])batch.GetType().GetField("Visible").GetValue(batch))[i])
       {
         return true;

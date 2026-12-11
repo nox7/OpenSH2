@@ -36,6 +36,7 @@ public static class WallRenderValidation
       var settings = new S2MTerrainSettings();
       GameObject walls = S2MWallRenderer.Render(map, Installation, world.transform, settings);
       MeshFilter[] filters = walls.GetComponentsInChildren<MeshFilter>();
+
       File.WriteAllText(Path.Combine(Output, "materials.txt"), string.Join("\n", filters.Select(f => f.name + ": " +
         string.Join(", ", f.GetComponent<MeshRenderer>().sharedMaterials.Select((m, i) =>
           i + "=" + m.mainTexture.name + " indices=" + f.sharedMesh.GetIndexCount(i))))));
@@ -46,6 +47,7 @@ public static class WallRenderValidation
         Mesh mesh = filter.sharedMesh;
         Vector3[] vertices = mesh.vertices, normals = mesh.normals;
         int[] indices = mesh.triangles;
+
         triangleCount += indices.Length / 3;
         Check(mesh.bounds.min.x >= 0f && mesh.bounds.max.x <= 256f, "Footprint X exceeds map");
         Check(mesh.bounds.min.z >= 0f && mesh.bounds.max.z <= 256f, "Footprint Z exceeds map");
@@ -60,6 +62,7 @@ public static class WallRenderValidation
         {
           int a = indices[i], b = indices[i + 1], c = indices[i + 2];
           Vector3 cross = Vector3.Cross(vertices[b] - vertices[a], vertices[c] - vertices[a]);
+
           Check(cross.sqrMagnitude > 1e-12f, "Degenerate wall triangle");
           Check(Vector3.Dot(cross / Mathf.Sqrt(cross.sqrMagnitude), normals[a]) > 0.99f, "Incorrect winding/normal");
         }
@@ -99,6 +102,7 @@ public static class WallRenderValidation
       UnityEngine.Object.DestroyImmediate(flipped);
       var flat = S2MFileLoader.Load("C:/Users/garet/Documents/Stronghold 2/Maps/terrain-flat.s2m");
       GameObject empty = S2MWallRenderer.Render(flat, "unused-on-empty-layer");
+
       Check(empty.transform.childCount == 0, "Blank control created geometry");
       UnityEngine.Object.DestroyImmediate(empty);
 
@@ -119,6 +123,7 @@ public static class WallRenderValidation
       sun.shadows = LightShadows.Soft;
       GameObject terrain = S2MTerrainRenderer.Render(map, world.transform, settings);
       var textureData = new S2MTerrainTextureAssetLoader().Load(map, Installation);
+
       S2MTerrainTextureRenderer.Apply(terrain, textureData);
       Camera camera = new GameObject("Wall preview").AddComponent<Camera>();
       camera.enabled = false;
@@ -154,6 +159,7 @@ public static class WallRenderValidation
     {
       using var stream = new MemoryStream();
       using var writer = new BinaryWriter(stream);
+
       writer.Write(referenceBytes);
       writer.Write(new byte[referenceBytes]);
 
@@ -181,6 +187,7 @@ public static class WallRenderValidation
 
     WallLayer a = WallLayerReader.Read(Payload(4, false));
     WallLayer b = WallLayerReader.Read(Payload(108, true));
+
     Check(a.Width == 2 && b.GetCell(1, 1).Height3 == 1087f, "Reader assumes fixed stride/offset");
     Check(b.GetCell(1, 1).GetHeight(0) == 1086f && b.GetCell(1, 1).GetHeight(2) == 1084f,
       "Wall record north/south pairs must differ from HeightLayer geometric order");
@@ -327,6 +334,7 @@ public static class WallRenderValidation
         new(31, 32)
       };
       Vector2[] inward = { new(1, 1), new(-1, 1), new(-1, -1), new(1, -1) };
+
       for (int turn = 0; turn < masks.Length; turn++)
       {
         Array.Clear(cells, 0, cells.Length);
@@ -339,6 +347,7 @@ public static class WallRenderValidation
         {
           int gapSamples = 0;
           bool foundGap = false;
+
           for (int sample = 10; sample < 990; sample++)
           {
             float distance = sample / 1000f;
@@ -364,11 +373,13 @@ public static class WallRenderValidation
         float minX = Mathf.Min(vertices[turn].x, other.x), maxX = Mathf.Max(vertices[turn].x, other.x);
         float minZ = Mathf.Min(vertices[turn].y, other.y), maxZ = Mathf.Max(vertices[turn].y, other.y);
         int caps = 0, internalFaces = 0;
+
         foreach (MeshFilter filter in corner.GetComponentsInChildren<MeshFilter>())
         {
           Mesh mesh = filter.sharedMesh;
           Vector3[] v = mesh.vertices, n = mesh.normals;
           int[] cap = mesh.GetTriangles(2);
+
           for (int i = 0; i < cap.Length; i += 3)
           {
             if (Enumerable.Range(0, 3).All(j => v[cap[i + j]].y > 3.8f
@@ -453,6 +464,7 @@ public static class WallRenderValidation
       "meshes/buildings/queens_solar_closed.GR2", converter, Path.Combine(Output, "model-cache"));
     int compared = 0, preview = 0;
     float maximumGap = 0f;
+
     foreach (BuildingPlacement building in map.BuildingPlacements.Where(p => p.Type == "Solar"))
     {
       GameObject solar = Granny2ModelRenderer.Render(model, parent,
@@ -495,6 +507,7 @@ public static class WallRenderValidation
             float saved = Mathf.Lerp(Mathf.Lerp(cell.GetHeight(2), cell.GetHeight(3), tx),
               Mathf.Lerp(cell.GetHeight(0), cell.GetHeight(1), tx), tz) / 1024f;
             float gap = Mathf.Abs(saved - point.y);
+
             Check(gap < 0.02f, "Saved wall height does not meet existing bedchamber deck");
             maximumGap = Mathf.Max(maximumGap, gap);
 

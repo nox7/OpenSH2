@@ -166,6 +166,7 @@ public static class PlayerCameraUnityValidation
   {
     var world = new GameObject("Camera physics fixture");
     var ground = new GameObject("Terrain fixture");
+
     ground.transform.SetParent(world.transform);
     var terrainMesh = new Mesh
     {
@@ -203,6 +204,7 @@ public static class PlayerCameraUnityValidation
     };
     var session = new Assets.Code.Player.LocalPlayerSession(world.transform, new Bounds(Vector3.zero, new Vector3(200, 150, 200)), Vector3.zero, 1, settings);
     var c = session.Controls;
+
     Check(c.TrySurfaceRay(new Ray(new Vector3(0, 100, 0), Vector3.down), 150, out var hit) && hit.collider.gameObject == ground, "Foliage/units affected surface ray or saturated buffer");
     Check(c.TrySurfaceRay(new Ray(new Vector3(20, 100, 20), Vector3.down), 150, out hit) && hit.collider.gameObject == building, "Building roof not detected");
     Check(c.TrySurfaceRay(new Ray(new Vector3(20, 100, 20), Vector3.down), 150, out hit, terrainOnly: true) && hit.collider.gameObject == ground, "Terrain pivot query counted a building");
@@ -254,6 +256,7 @@ public static class PlayerCameraUnityValidation
     Check(Mathf.Abs(terrainPivot.y) < .01, "Roof became rotation pivot");
     var beforeOrbit = c.transform.position;
     var expectedOrbit = terrainPivot + Quaternion.AngleAxis(45, Vector3.up) * (beforeOrbit - terrainPivot);
+
     c.ApplyInput(Vector2.zero, 0, .5f, 1);
     Check(Vector3.Distance(c.transform.position, expectedOrbit) < .01 && Vector3.Distance(c.Focus, terrainPivot) < .01, "Q/E orbit used roof instead of terrain");
     c.ApplyInput(Vector2.zero, 0, .5f, -1);
@@ -360,6 +363,7 @@ public static class PlayerCameraUnityValidation
       var controller = UnityEngine.Object.FindAnyObjectByType<Assets.Code.UI.Frontend.FrontendController>();
       var document = UnityEngine.Object.FindAnyObjectByType<UIDocument>();
       var root = document != null ? document.rootVisualElement : null;
+
       main = UnityEngine.Object.FindAnyObjectByType<Main>();
 
       if (stage == 0 || stage == 1)

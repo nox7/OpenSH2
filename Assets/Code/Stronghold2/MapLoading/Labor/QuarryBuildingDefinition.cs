@@ -44,10 +44,12 @@ namespace Assets.Code.Stronghold2.MapLoading.Labor
       var state = new QuarryProduction(settings);
       var jobs = new List<LaborJob>();
       int estate = S2MCampfireLayout.EstateAtBuilding(map, building);
+
       for (int i = 0; i < QuarryProduction.RequiredWorkers; i++)
       {
         var entry = S2MNavigationBuilder.BuildingPoint(building, i, -1);
         var work = new MapPoint(building.MapX, building.MapZ);
+
         if (!nav.TryNearest(entry, 3, out var approach))
         {
           throw new InvalidOperationException($"Quarry {building.Id} has no ground approach for mason {i}.");

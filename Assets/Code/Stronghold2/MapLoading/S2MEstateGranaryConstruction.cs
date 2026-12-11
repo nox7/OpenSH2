@@ -138,6 +138,7 @@ namespace Assets.Code.Stronghold2.MapLoading
       this.navigation = navigation;
       this.labor = labor;
       this.placementSettings = placementSettings ?? new StartupBuildingSettings();
+
       this.placementSettings.Validate();
       this.settings = settings ?? new EstateBuildingSettings();
       this.settings.Validate();
@@ -146,6 +147,7 @@ namespace Assets.Code.Stronghold2.MapLoading
       descriptor = definition.Descriptor;
       ownsConstruction = construction == null;
       this.construction = construction ?? new S2MBuildingConstructionService(map, world, inventory, navigation, labor, this.placementSettings);
+
       this.construction.RegisterDefinition(definition);
       generalSites = new GeneralBuildingSiteStrategy(S2MStartupBuildings.Candidates(this.settings.SearchRadius, false));
       markers = map.EstateMarkers.Where(m => m.Type == EstateType.Estate).ToDictionary(m => m.EstateId);

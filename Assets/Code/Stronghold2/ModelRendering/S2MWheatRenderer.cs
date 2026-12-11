@@ -35,20 +35,24 @@ namespace Assets.Code.Stronghold2.ModelRendering
       root.transform.SetParent(parent, false);
       var resources = root.AddComponent<Granny2GeneratedModelResources>();
       var material = new Material(Shader.Find("OpenSH2/Stronghold 2 Foliage")) { name = "Wheat Atlas" };
+
       resources.Add(material);
       material.SetTexture("_BaseMap", resources.LoadSharedTexture(data.WheatTexturePath));
       material.SetFloat("_Cutoff", settings.Model.AlphaCutoff);
       var vertices = new List<Vector3>();
       var uvs = new List<Vector2>();
       var indices = new List<int>();
+
       foreach (PlantActor p in data.Wheat)
       {
         Vector4 uv = Atlas[p.Stage];
         float stageScale = p.Stage == 0 || p.Stage == 4 ? .5f : 1f;
+
         for (int i = 0; i < 4; i++)
         {
           float x = (p.RawX + p.WheatOffsets[i]) / 1024f;
           float z = (p.RawZ + p.WheatOffsets[i + 4]) / 1024f;
+
           if (settings.FlipX)
           {
             x = data.Map.MapSize - x;
@@ -66,6 +70,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
             Vector3 side = (axis == 0 ? Vector3.right : Vector3.forward) * (.425f * modelScale * settings.HorizontalCellSize);
             Vector3 top = Vector3.up * (.625f * modelScale * stageScale * settings.HorizontalCellSize);
             int n = vertices.Count;
+
             vertices.Add(anchor - side);
             vertices.Add(anchor + side);
             vertices.Add(anchor - side + top);

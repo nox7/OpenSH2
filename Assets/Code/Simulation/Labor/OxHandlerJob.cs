@@ -90,6 +90,7 @@ namespace Assets.Code.Simulation.Labor
       PhaseTime = 0;
       actionTime = 0;
       retry = 0;
+
       Revision++;
     }
 
@@ -106,16 +107,19 @@ namespace Assets.Code.Simulation.Labor
       pathRequest = null;
       joinRequest = null;
       selectedRoute = null;
+
       Source?.Production.ReleaseHauler(worker.ActorId);
       Source = null;
       CargoCount = 0;
       CargoGoods = Goods.Stone;
       StockpileId = null;
       routeReady = false;
+
       Ox.Place(TetherPosition, TetherHeading);
       OxMoving = false;
       HandlerMoving = false;
       OxAnimationTime = 0;
+
       Change(OxHaulingPhase.MeetingOx);
     }
 
@@ -123,6 +127,7 @@ namespace Assets.Code.Simulation.Labor
     {
       OxMoving = false;
       HandlerMoving = false;
+
       if (Network == null)
       {
         return;
@@ -162,6 +167,7 @@ namespace Assets.Code.Simulation.Labor
           retry -= wait;
           remaining -= wait;
           PhaseTime += wait;
+
           if (retry > 0 || remaining <= 0)
           {
             return;
@@ -217,6 +223,7 @@ namespace Assets.Code.Simulation.Labor
               worker.Movement.Advance(ref remaining, Settings.HandlerSpeedCellsPerSecond);
               PhaseTime += before - remaining;
               HandlerMoving = before > remaining;
+
               if (MapPoint.Distance(worker.Movement.Position, Ox.Position) > Settings.HandlerPickupRadius)
               {
                 return;
@@ -300,6 +307,7 @@ namespace Assets.Code.Simulation.Labor
             {
               actionTime = 0;
               PhaseTime += remaining;
+
               return;
             }
 
@@ -419,6 +427,7 @@ namespace Assets.Code.Simulation.Labor
         selectedPhase = phase;
         selectedRevision = Network.Navigation.Revision;
         joinRequest = Network.Navigation.PathRequests.Request(oxStartPoint, new[] { new PathTarget(0, worker.Movement.Position) });
+
         return true;
       }
 
@@ -441,6 +450,7 @@ namespace Assets.Code.Simulation.Labor
       var oxStartPoint = join[0];
       // Reuse the handler's route, including every corner. The model's size adds no clearance.
       var oxPath = new List<MapPoint> { Ox.Position };
+
       if (MapPoint.Distance(Ox.Position, oxStartPoint) > .001f)
       {
         oxPath.Add(oxStartPoint);
@@ -459,11 +469,13 @@ namespace Assets.Code.Simulation.Labor
 
       handlerStart = worker.Movement.DistanceTravelled;
       oxStart = Ox.DistanceTravelled;
+
       worker.Movement.Follow(path);
       Ox.Follow(oxPath);
       goal = path[path.Count - 1];
       navRevision = Network.Navigation.Revision;
       routeReady = true;
+
       Change(phase);
     }
 
@@ -511,9 +523,11 @@ namespace Assets.Code.Simulation.Labor
       float used = before - remaining;
       HandlerMoving |= used > 0;
       PhaseTime += used;
+
       double available = Math.Max(0, joinDistance + worker.Movement.DistanceTravelled - handlerStart - Settings.FollowDistance - (Ox.DistanceTravelled - oxStart));
       float oxTime = Math.Min(before, (float)available / Settings.OxSpeedCellsPerSecond), oxBefore = oxTime;
       double distance = Ox.DistanceTravelled;
+
       Ox.Advance(ref oxTime, Settings.OxSpeedCellsPerSecond);
       float moved = (float)(Ox.DistanceTravelled - distance);
 
@@ -531,6 +545,7 @@ namespace Assets.Code.Simulation.Labor
       float extra = Math.Max(0, oxBefore - oxTime - used);
       remaining = Math.Max(0, remaining - extra);
       PhaseTime += extra;
+
       if (MapPoint.Distance(worker.Movement.Position, Ox.Position) > Settings.HandlerPickupRadius)
       {
         return false;
@@ -546,6 +561,7 @@ namespace Assets.Code.Simulation.Labor
       actionTime += step;
       PhaseTime += step;
       remaining -= step;
+
       return actionTime + 1e-6f >= duration;
     }
   }

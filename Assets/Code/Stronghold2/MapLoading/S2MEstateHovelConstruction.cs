@@ -48,6 +48,7 @@ namespace Assets.Code.Stronghold2.MapLoading
       int available = supply.HasPopulation ? supply.Available + supply.Pending : Math.Max(0, current * CampfirePopulation.PeasantsPerHovel - demand.AssignedWorkers);
       int deficit = Math.Max(0, demand.MissingLaborers + territory.PlannedLaborers - available);
       int goal = maximum == 0 ? 0 : current == 0 ? 1 : Math.Min(maximum, Math.Max(1, current + (deficit + 7) / 8));
+
       world.SetHovelGoal(territory.Id, goal);
       return goal;
     }

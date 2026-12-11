@@ -172,6 +172,7 @@ namespace Assets.Code.Simulation.AI
       this.world = world ?? throw new ArgumentNullException(nameof(world));
       this.economy = economy;
       this.settings = settings ?? new AiSettings();
+
       this.settings.Validate();
       this.planner = planner;
       if (double.IsNaN(initialTime) || double.IsInfinity(initialTime) || initialTime < 0)
@@ -204,6 +205,7 @@ namespace Assets.Code.Simulation.AI
         StrategyAt = Now + phase * settings.StrategyIntervalSeconds
       };
       e.RoutineAt = Math.Min(e.EconomyAt, e.StrategyAt);
+
       entries.Add(e.Id, e);
       routine.Add(e);
     }
@@ -277,6 +279,7 @@ namespace Assets.Code.Simulation.AI
       {
         bool hasUrgent = urgent.Count > 0 && urgent.Min.UrgentAt <= Now;
         bool hasRoutine = routine.Count > 0 && routine.Min.RoutineAt <= Now;
+
         if (!hasUrgent && !hasRoutine)
         {
           break;
@@ -284,6 +287,7 @@ namespace Assets.Code.Simulation.AI
 
         bool react = hasUrgent && (!hasRoutine || urgentUsed < settings.MaximumEvaluationsPerAdvance / 2);
         var e = react ? urgent.Min : routine.Min;
+
         routine.Remove(e);
         urgent.Remove(e);
         e.UrgentAt = double.PositiveInfinity;

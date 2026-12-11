@@ -29,11 +29,13 @@ namespace Assets.Code.Simulation.Population
       KeepId = keepId;
       EstateId = estateId;
       Capacity = checked(8 + PeasantsPerHovel * hovelCount);
+
       var seats = new List<CampfireSeat>(Capacity);
       for (int ring = 0; seats.Count < Capacity; ring++)
       {
         float radius = settings.FirstRingRadius + ring * settings.RingSpacing;
         int count = Math.Max(1, (int)Math.Floor(2 * Math.PI * radius / settings.SeatSpacing));
+
         for (int slot = 0; slot < count && seats.Count < Capacity; slot++)
         {
           double angle = 2 * Math.PI * (slot + (ring % 2) * .5) / count;

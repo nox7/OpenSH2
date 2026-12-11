@@ -18,6 +18,7 @@ namespace Assets.Code.Stronghold2.Construction
         {
           int turn = ((int)Math.Round(p.RotationDegrees / 90) % 4 + 4) % 4;
           float w = turn % 2 == 0 ? p.FootprintWidth : p.FootprintHeight, d = turn % 2 == 0 ? p.FootprintHeight : p.FootprintWidth, aisle = (float)Math.Floor(w / 2);
+
           Add(0, 0, aisle, d, 2);
           Add(aisle + 1, 0, w, d, 3);
         }
@@ -25,6 +26,7 @@ namespace Assets.Code.Stronghold2.Construction
         {
           var f = S2MBuildingFootprint.FromPlacement(p);
           long id = (2L << 32) + (uint)p.Id;
+
           nav.SetRectangularObstacle(id, f.MinX, f.MinZ, f.MaxXExclusive, f.MaxZExclusive);
           ids.Add(id);
         }
@@ -57,6 +59,7 @@ namespace Assets.Code.Stronghold2.Construction
         var a = Point(p, x0, z0);
         var b = Point(p, x1, z1);
         long id = (group << 32) + (uint)p.Id;
+
         nav.SetRectangularObstacle(id, Math.Min(a.X, b.X), Math.Min(a.Z, b.Z), Math.Max(a.X, b.X), Math.Max(a.Z, b.Z));
         ids.Add(id);
       }
@@ -81,6 +84,7 @@ namespace Assets.Code.Stronghold2.Construction
       int turn = ((int)Math.Round(p.RotationDegrees / 90) % 4 + 4) % 4;
       float w = turn % 2 == 0 ? p.FootprintWidth : p.FootprintHeight, d = turn % 2 == 0 ? p.FootprintHeight : p.FootprintWidth;
       var result = new List<MapPoint>();
+
       for (float z = .5f; z < d; z++)
       {
         var point = Point(p, (float)Math.Floor(w / 2) + .5f, z);

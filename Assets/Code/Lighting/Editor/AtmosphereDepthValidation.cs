@@ -28,6 +28,7 @@ namespace Assets.Code.Lighting.Editor
       var resources = new List<UnityEngine.Object>();
       AtmosphereController original = AtmosphereController.Active;
       bool restoreController = original != null && original.enabled;
+
       if (restoreController)
       {
         original.enabled = false;
@@ -65,6 +66,7 @@ namespace Assets.Code.Lighting.Editor
         camera.GetUniversalAdditionalCameraData().renderPostProcessing = false;
         var target = new RenderTexture(256, 256, 24, RenderTextureFormat.ARGBHalf);
         var readback = new Texture2D(256, 256, TextureFormat.RGBAFloat, false, true);
+
         resources.Add(target);
         resources.Add(readback);
 
@@ -180,6 +182,7 @@ namespace Assets.Code.Lighting.Editor
               // The opaque card is ten units away, inside the twenty-unit clear zone.
               Color delta = actual[128 * 256 + 128] - baseline[128 * 256 + 128];
               float error = Mathf.Max(Mathf.Abs(delta.r), Mathf.Abs(delta.g), Mathf.Abs(delta.b));
+
               if (error > 0.015f)
               {
                 throw new Exception($"{shaderName}: near surface washed out (error={error}, ortho={orthographic}, fog={mode.Fog}, rays={mode.Rays})");

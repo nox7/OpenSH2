@@ -107,6 +107,7 @@ public static class AiInfrastructureValidation
     w.Add(T(2, AiController.Human, AiTerritoryKind.Kingdom));
     var p = new Planner();
     using var s = new AiScheduler(w, null, planner: p);
+
     Check(s.RegisteredTerritories == 1, "Human kingdom registered for autonomous work");
     for (int i = 0; i < 10000; i++)
     {
@@ -143,6 +144,7 @@ public static class AiInfrastructureValidation
 
     var p2 = new Planner();
     using var s2 = new AiScheduler(w2, null, new AiSettings { MaximumEvaluationsPerAdvance = 8 }, p2);
+
     for (int frame = 0; frame < 100; frame++)
     {
       foreach (var t in w2.Territories.Values)
@@ -171,6 +173,7 @@ public static class AiInfrastructureValidation
     var p = new Planner();
     using var s = new AiScheduler(w, null, planner: p);
     var timer = System.Diagnostics.Stopwatch.StartNew();
+
     for (int i = 0; i < 3000; i++)
     {
       s.Advance(.02);
@@ -192,6 +195,7 @@ public static class AiInfrastructureValidation
   {
     using var stream = new MemoryStream();
     using var b = new BinaryWriter(stream);
+
     write(b);
     return stream.ToArray();
   }
@@ -200,6 +204,7 @@ public static class AiInfrastructureValidation
   {
     var map = new S2MFile { MapSize = 8 };
     var markers = new List<EstateMarkerFlag>();
+
     for (int id = 1; id <= 6; id++)
     {
       var m = new EstateMarkerFlag();

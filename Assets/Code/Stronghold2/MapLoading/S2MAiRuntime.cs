@@ -93,6 +93,7 @@ namespace Assets.Code.Stronghold2.MapLoading
 
       var blueprints = preparedBlueprints ?? PrepareCastleBlueprints(map, installation, blueprintSettings, warChapter);
       var world = blueprints.World;
+
       foreach (var b in map.BuildingPlacements.Concat<BuildingPlacement>(map.Keeps))
       {
         int estate = S2MCampfireLayout.EstateAtBuilding(map, b);
@@ -125,6 +126,7 @@ namespace Assets.Code.Stronghold2.MapLoading
       var world = new AiWorld();
       var ownership = S2MLiveryOwnership.Read(map);
       var kinds = new Dictionary<int, AiTerritoryKind>();
+
       if (map.RadarEstateLayer?.EstateIds != null)
       {
         foreach (byte id in map.RadarEstateLayer.EstateIds)

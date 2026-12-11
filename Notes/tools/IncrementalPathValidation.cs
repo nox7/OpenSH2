@@ -83,6 +83,7 @@ public static class IncrementalPathValidation
       inventory.Register(20, 2, StorageKind.Stockpile);
       var lookup = new StockpileLocator(inventory, grid, new Access());
       var store = lookup.RequestNearest(1, Goods.Stone, new MapPoint(10.5f, 10.5f));
+
       Finish(grid, store);
       Check(store.TargetId == 10, "Foreign store selected");
       // Production and complete hauling with scheduled source, ox join and delivery routes.
@@ -92,6 +93,7 @@ public static class IncrementalPathValidation
         var p = new MapPoint(15 + i, 15);
         var job = new QuarryJob(100, 1, i, -100, p, p, 0, 0, p, quarry);
         var worker = new WorkerComponent(100 + i, new MovementComponent(p, 0));
+
         worker.TryAssign(job, new[] { p });
         worker.Advance(1000, 1);
       }
@@ -123,6 +125,7 @@ public static class IncrementalPathValidation
       };
       var resources = new FoliageResources(new[] { new FoliageResource(999, new MapPoint(12, 12), .3f) }, grid, woodSettings);
       var wood = new WoodcutterJob(300, 1, -2000, new MapPoint(3, 4), new MapPoint(3, 4), 0, 0);
+
       wood.ConfigureHarvest(resources, woodSettings);
       wood.SetClipDurations(.1f, .1f);
       wood.ConfigureProduction(new MapPoint(3, 4), 0, Array.Empty<WoodDeliveryPoint>());
@@ -149,6 +152,7 @@ public static class IncrementalPathValidation
       };
       var recruits = new PeasantRecruitment(people, peopleGrid, populationSettings, 1);
       var jobs = Enumerable.Range(0, 3).Select(i => (LaborJob)new TestJob(900 + i, new MapPoint(60.5f, 3.5f + i))).ToArray();
+
       using (var manager = new LaborManager(jobs, new[] { recruits }, peopleGrid, populationSettings))
       {
         for (int i = 0; i < 5000 && jobs.Any(j => !j.IsOccupied); i++)

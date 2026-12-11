@@ -39,6 +39,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
         Spans = spans,
         ReplacedTerrainCells = new bool[checked(width * height)]
       };
+
       if (map.Bridges == null)
       {
         return result;
@@ -63,6 +64,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
 
       string[] paths = { "meshes/buildings/bridge_end.GR2", "meshes/buildings/bridge_middle.GR2" };
       var models = Granny2AssetConverter.LoadOrConvertMany(gameInstallPath, paths, converterPath, cacheDirectory);
+
       foreach (string path in paths)
       {
         if (models[path].Error != null)
@@ -86,6 +88,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
           {
             int x = span.StartX + (span.AlongZ ? across : along);
             int z = span.StartZ + (span.AlongZ ? along : across);
+
             result.ReplacedTerrainCells[z * width + x] = true;
           }
         }

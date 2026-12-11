@@ -61,6 +61,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
           float surfaceOffset = GetSurfaceOffset(settings, waterType);
           float textureScale = GetTextureScale(settings, waterType);
           int vertexStart = vertices.Count;
+
           AddVertex(vertices, heights, settings, heightPlane, surfaceOffset, cellIndex, x, z, corner: 2);
           AddVertex(vertices, heights, settings, heightPlane, surfaceOffset, cellIndex, x + 1, z, corner: 3);
           AddVertex(vertices, heights, settings, heightPlane, surfaceOffset, cellIndex, x, z + 1, corner: 0);
@@ -70,6 +71,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
 
           float angle = (water.GetFlowAngleDegrees(x, z) + settings.FlowAngleOffsetDegrees) * Mathf.Deg2Rad;
           var flow = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+
           if (settings.FlipX)
           {
             flow.x = -flow.x;
@@ -90,6 +92,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
           byte materialId = water.SurfaceMaterialIds[cellIndex];
           byte direction = water.GetFlowDirection(x, z);
           var encodedCell = new Color32(rawWater, materialId, direction, 255);
+
           for (int i = 0; i < 4; i++)
           {
             cellData.Add(encodedCell);
@@ -140,6 +143,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
         settings.GameInstallPath,
         settings.MarshTextureRelativePath,
         generatedTextures) ?? Texture2D.whiteTexture;
+
       meshRenderer.sharedMaterials = new[]
       {
         GetMaterial(settings.RiverMaterial, "S2M River", settings.RiverTint, Texture2D.blackTexture, settings.RiverTextureScale, settings.RiverOpacity, flowProjectedVideo: true, settings: settings, generatedMaterials: generatedMaterials),
@@ -177,6 +181,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
       float z = settings.FlipZ ? heights.Height - gridZ : gridZ;
       float y = heights.GetCornerHeight(heightPlane, cellIndex, corner)
         * settings.HeightUnitScale + surfaceOffset;
+
       vertices.Add(new Vector3(x * settings.HorizontalCellSize, y, z * settings.HorizontalCellSize));
     }
 
@@ -334,6 +339,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
 
       string directory = Path.GetDirectoryName(directPath);
       string fileName = Path.GetFileName(directPath);
+
       if (!Directory.Exists(directory))
       {
         throw new DirectoryNotFoundException($"Stronghold 2 water-asset directory was not found: {directory}");

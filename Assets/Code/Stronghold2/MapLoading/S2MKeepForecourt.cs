@@ -34,6 +34,7 @@ namespace Assets.Code.Stronghold2.MapLoading
       int width = UnrotatedWidth(keep);
       // Native 4x4 extra placement rectangles. The large keep's rectangle is one cell right of its fire centre.
       int x = width == 12 ? 5 : Math.Max(0, (width - 4) / 2);
+
       return Area(keep, x, -4, x + 4, 0);
     }
 
@@ -49,6 +50,7 @@ namespace Assets.Code.Stronghold2.MapLoading
     {
       var a = Point(keep, x0, z0);
       var b = Point(keep, x1, z1);
+
       return new KeepReservedArea(a.X, a.Z, b.X, b.Z);
     }
 

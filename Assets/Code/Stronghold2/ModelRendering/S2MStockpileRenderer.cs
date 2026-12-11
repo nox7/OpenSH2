@@ -95,6 +95,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
         {
           Bounds = Granny2ModelRenderer.GetLocalBounds(entry.Value, 1 / S2MBuildingRenderer.ModelUnitsPerCell)
         };
+
         foreach (var filter in template.GetComponentsInChildren<MeshFilter>())
         {
           var materials = filter.GetComponent<MeshRenderer>().sharedMaterials;
@@ -184,6 +185,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
       dirty = false;
       OccupiedPallets = 0;
       VisiblePieces = 0;
+
       foreach (var batch in batches)
       {
         batch.Instances.Clear();
@@ -208,6 +210,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
           var point = S2MNavigationBuilder.BuildingPoint(building, tile.x + .5f, tile.y + .5f);
           float y = building.RawY; // building ground, independent of actor size
           var anchor = new Vector3(point.X * terrain.HorizontalCellSize, y * terrain.HeightUnitScale, point.Z * terrain.HorizontalCellSize);
+
           OccupiedPallets++;
           Add(S2MStockpileAssets.PalletPath, anchor, Vector3.zero, 1);
           Goods goods = pallet.Goods.Value;
@@ -219,10 +222,12 @@ namespace Assets.Code.Stronghold2.ModelRendering
           {
             int left = pallet.Amount;
             float lift = 0;
+
             while (left > 0)
             {
               int take = Math.Min(25, left);
               string path = S2MStockpileAssets.Folder + "cloth_" + take + ".GR2";
+
               Add(path, anchor, new Vector3(0, lift, 0), 1);
               lift += models[path].Bounds.size.y;
               left -= take;
@@ -246,6 +251,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
       int per = goods == Goods.Wood ? 6 : 12, max = goods == Goods.Wood ? 6 : 3;
       float lift = 0;
       int left = amount;
+
       while (left > 0)
       {
         int take = Math.Min(per * max, left), layers = take / per, remainder = take % per;
@@ -281,12 +287,14 @@ namespace Assets.Code.Stronghold2.ModelRendering
       float scale = Mathf.Min(1, Mathf.Min(sx / Mathf.Max(.001f, bounds.size.x), sz / Mathf.Max(.001f, bounds.size.z))) * visual.Scale;
       int per = visual.Columns * visual.Rows;
       float baseY = models[S2MStockpileAssets.PalletPath].Bounds.max.y;
+
       for (int item = 0; item < amount; item++)
       {
         int n = item % per;
         var offset = new Vector3((n % visual.Columns + .5f) * sx - .45f - bounds.center.x * scale,
           baseY - bounds.min.y * scale + (item / per) * (bounds.size.y * scale + .01f),
           (n / visual.Columns + .5f) * sz - .45f - bounds.center.z * scale);
+
         Add(visual.ModelPath, anchor, offset, scale);
       }
     }

@@ -56,6 +56,7 @@ namespace Assets.Code.Stronghold2.S2MReader
         Types.Clear();
         using var chunkStream = new MemoryStream(MapFile.DecompressedSegments[i].Bytes, writable: false);
         using var chunkReader = new BinaryReader(chunkStream);
+
         // All three segments use the same 8-byte segment prefix and object stream.
         chunkReader.ReadInt32();
         chunkReader.ReadInt32();
@@ -322,6 +323,7 @@ namespace Assets.Code.Stronghold2.S2MReader
         // Forest does this). Leave a trailer for ReadSerializedPayload to consume.
         long optionalFieldPosition = reader.BaseStream.Position;
         int optionalField = reader.ReadInt32();
+
         if (optionalField == S2MReaderUtils.TrailerMarker)
         {
           reader.BaseStream.Position = optionalFieldPosition;

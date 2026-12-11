@@ -109,6 +109,7 @@ namespace Assets.Code.Simulation.Labor
       routeReady = false;
       retry = 0;
       homeSearchDelay = 0;
+
       Revision++;
     }
 
@@ -120,6 +121,7 @@ namespace Assets.Code.Simulation.Labor
       GranaryId = null;
       Moving = false;
       idleSeconds = 0;
+
       Change(AppleFarmerPhase.Searching);
     }
 
@@ -135,6 +137,7 @@ namespace Assets.Code.Simulation.Labor
 
       float remaining = seconds;
       int searchBudget = Settings.TreeSearchWorkUnitsPerFrame;
+
       while (remaining > 0)
       {
         if (retry > 0)
@@ -143,6 +146,7 @@ namespace Assets.Code.Simulation.Labor
           retry -= wait;
           remaining -= wait;
           PhaseTime += wait;
+
           if (Phase == AppleFarmerPhase.Idle)
           {
             idleSeconds += wait;
@@ -164,6 +168,7 @@ namespace Assets.Code.Simulation.Labor
               {
                 Target = tree;
                 plantingTarget = true;
+
                 break;
               }
             }
@@ -172,6 +177,7 @@ namespace Assets.Code.Simulation.Labor
             {
               plantingTarget = false;
               search ??= Orchards.FindNearest(EstateId, worker.Movement.Position);
+
               while (!search.Complete && searchBudget-- > 0)
               {
                 search.Step();
@@ -247,8 +253,10 @@ namespace Assets.Code.Simulation.Labor
 
             float duration = (Phase == AppleFarmerPhase.Planting ? PlantingSeconds : PickingSeconds) / Settings.WorkAnimationSpeed;
             float step = Math.Min(remaining, Math.Max(0, duration - PhaseTime));
+
             PhaseTime += step;
             remaining -= step;
+
             if (PhaseTime + 1e-6f < duration)
             {
               return;
@@ -324,6 +332,7 @@ namespace Assets.Code.Simulation.Labor
               PickedTrees = 0;
               GranaryId = null;
               idleSeconds = 0;
+
               Change(AppleFarmerPhase.Searching);
               break;
             }
@@ -339,6 +348,7 @@ namespace Assets.Code.Simulation.Labor
             depositTime += deposit;
             PhaseTime += deposit;
             remaining -= deposit;
+
             if (depositTime + 1e-6f < Settings.GranaryDepositSecondsPerApple)
             {
               return;
@@ -377,6 +387,7 @@ namespace Assets.Code.Simulation.Labor
               {
                 Target = ripe;
                 plantingTarget = false;
+
                 worker.Movement.Place(worker.Movement.Position, worker.Movement.Heading);
                 Change(AppleFarmerPhase.ToTree);
                 break;
@@ -458,6 +469,7 @@ namespace Assets.Code.Simulation.Labor
       worker.Movement.Advance(ref remaining, Settings.WalkSpeedCellsPerSecond);
       PhaseTime += before - remaining;
       Moving |= before > remaining;
+
       return !worker.Movement.IsFollowingPath;
     }
 

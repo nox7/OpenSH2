@@ -71,6 +71,7 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
 
       var pitch = (PitchWorkerJob)job;
       bool pumping = pitch.IsOccupied && pitch.ExtractionSiteValid && pitch.Phase == PitchWorkerPhase.Pumping;
+
       return new LaborEquipment(pitch.EquipmentId, S2MPitchRigAssets.Scoop, S2MPitchRigAssets.Scoop, pitch.BuildingPosition, pitch.BuildingHeading, pitch.RigRawHeight,
         animationTime: pumping ? pitch.PhaseTime * pitch.Settings.PumpAnimationSpeed : 0, animationRate: pumping ? pitch.Settings.PumpAnimationSpeed : 0, buildingScale: true, revision: pitch.Revision);
     }
@@ -134,6 +135,7 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
       // Blend the short ramp to the platform without snapping to swamp ground.
       float distance = Assets.Code.Simulation.Navigation.MapPoint.Distance(pitch.Approach, pitch.WorkPosition);
       float t = distance > 0 ? Math.Clamp(1 - Assets.Code.Simulation.Navigation.MapPoint.Distance(worker.Movement.Position, pitch.WorkPosition) / distance, 0, 1) : 1;
+
       return pitch.ApproachRawHeight + (pitch.RawHeight - pitch.ApproachRawHeight) * t;
     }
   }

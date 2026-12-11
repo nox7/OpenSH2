@@ -31,6 +31,7 @@ public static class IronDepositValidation
         var features = (byte[])map.WaterLayer.LandscapeFeatureValues.Clone();
         var effective = S2MTerrainSurfaceMaterialGrid.Create(map);
         int cells = features.Count(v => v == 35);
+
         total += cells;
         for (int i = 0; i < features.Length; i++)
         {
@@ -54,6 +55,7 @@ public static class IronDepositValidation
         var saved = (map.Rocks?.Instances ?? Array.Empty<SceneryInstance>()).Where(p => p.Enabled && p.Family == 8 && p.Variant < 12)
           .Select(p => ((int)p.MapX, (int)p.MapZ)).Where(c => c.Item1 >= 0 && c.Item2 >= 0 && c.Item1 < map.MapSize && c.Item2 < map.MapSize).Distinct().ToArray();
         int alreadyCovered = saved.Count(c => features[c.Item2 * map.MapSize + c.Item1] == 35);
+
         Check(placements.Length == cells - alreadyCovered, "Iron model placement count");
         Check(placements.All(p => p.Family == 8 && p.Variant < 12 && p.SampleTerrainHeight), "Invalid iron placement");
         Check(placements.All(p => features[(int)p.MapZ * map.MapSize + (int)p.MapX] == 35), "Iron placed outside deposits");
@@ -73,6 +75,7 @@ public static class IronDepositValidation
         Set(subset, "Batches", ore);
         var world = new GameObject("Iron validation");
         var rocks = S2MVegetationRenderer.Render(subset, world.transform, modelScales: new S2MSceneryModelScales { Rocks = .5f });
+
         foreach (var mr in rocks.GetComponentsInChildren<MeshRenderer>())
         {
           foreach (var material in mr.sharedMaterials)
@@ -97,6 +100,7 @@ public static class IronDepositValidation
 
         var state = world.GetComponent<S2MSceneryOcclusion>().Occupancy;
         var building = new BuildingPlacement();
+
         Set(building, "Id", int.MaxValue);
         Set(building, "RawX", Mathf.Floor(placements[0].MapX) * 1024);
         Set(building, "RawZ", Mathf.Floor(placements[0].MapZ) * 1024);

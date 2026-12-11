@@ -115,6 +115,7 @@ public static class AppleFarmValidation
       TreeSearchWorkUnitsPerFrame = 2
     };
     var orchard = new AppleOrchards(nav, settings);
+
     orchard.Add(Tree(1, 1, 1, 8.5f, 10.5f, 4));
     orchard.Add(Tree(2, 1, 1, 9.5f, 10.5f, 4));
     orchard.Add(Tree(3, 1, 1, 10.5f, 10.5f, 1));
@@ -124,6 +125,7 @@ public static class AppleFarmValidation
     orchard.Add(Tree(7, 3, 2, 22.5f, 10.5f, 4));
     var job = Job(orchard, 1, 100, new MapPoint(8.5f, 9.5f), out var worker);
     var inv = new EstateInventory();
+
     inv.Register(22, 2, StorageKind.Granary);
     inv.Register(33, 1, StorageKind.Stockpile);
     job.ConfigureStorage(inv, new StorageLocator(inv, nav, new Access(), StorageKind.Granary));
@@ -150,6 +152,7 @@ public static class AppleFarmValidation
     inv.Register(11, 1, StorageKind.Granary);
     long last = 0;
     int commits = 0;
+
     for (int i = 0; i < 4000 && job.DeliveredApples < 5; i++)
     {
       Tick(.025f);
@@ -175,6 +178,7 @@ public static class AppleFarmValidation
     Check(target.PickerId == null && target.Harvestable && job.Cargo == 0, "Removal did not release pending tree");
     var job2 = Job(orchard, 1, 101, new MapPoint(22.5f, 10.5f), out var w2);
     var job3 = Job(orchard, 2, 102, new MapPoint(22.5f, 10.5f), out var w3);
+
     for (int i = 0; i < 100 && (job2.Target == null || job3.Target == null); i++)
     {
       nav.PathRequests?.AdvanceFrame();
@@ -194,6 +198,7 @@ public static class AppleFarmValidation
     var settings = new AppleFarmSettings();
     var orchard = new AppleOrchards(nav, settings);
     var tree = Tree(1, 1, 1, 10.5f, 10.5f, -1);
+
     orchard.Add(tree);
     Check(!tree.Harvestable && !orchard.TryReserve(tree, 1, 1), "Unplanted tree harvestable");
     Check(orchard.TryReserve(tree, 1, 1, true) && orchard.Plant(tree, 1), "Planting failed");
@@ -214,9 +219,11 @@ public static class AppleFarmValidation
     Check(tree.Stage == 1, "Picked tree never regrew");
     var idleOrchard = new AppleOrchards(nav, settings);
     var idleTree = Tree(2, 2, 1, 20.5f, 20.5f, 1);
+
     idleOrchard.Add(idleTree);
     var home = new MapPoint(5.5f, 5.5f);
     var job = Job(idleOrchard, 2, 100, home, out var worker);
+
     worker.Movement.Place(new MapPoint(10.5f, 5.5f), 0);
     for (int i = 0; i < 200; i++)
     {
@@ -226,6 +233,7 @@ public static class AppleFarmValidation
     Check(MapPoint.Distance(worker.Movement.Position, home) < .2f && job.PickedTrees == 0, "No-ripe farmer did not idle near farm centre");
     var clock = new SimulationClock { IsPaused = true };
     int before = idleTree.Stage;
+
     clock.Advance(100);
     idleOrchard.Advance(clock.DeltaTime);
     Check(idleTree.Stage == before, "Paused trees grew");
@@ -238,6 +246,7 @@ public static class AppleFarmValidation
     // Tree clocks are shared, not multiplied by the number of jobs or staff.
     var shared = new AppleOrchards(nav);
     var unstaffed = Tree(3, 3, 1, 5.5f, 5.5f, 0);
+
     shared.Add(unstaffed);
     var a = new AppleFarmerJob(3, 1, home, home, 0, 0, nav);
     a.ConfigureOrchards(shared);
@@ -252,6 +261,7 @@ public static class AppleFarmValidation
     }
     var custom = new AppleOrchards(nav, new AppleFarmSettings { RestSeconds = 2, SeasonCooldownSeconds = .1f });
     var customTree = Tree(4, 4, 1, 6.5f, 6.5f, 4);
+
     custom.Add(customTree);
     custom.TryReserve(customTree, 1, 1);
     custom.Harvest(customTree, 1);
@@ -270,8 +280,10 @@ public static class AppleFarmValidation
       var nav = S2MNavigationBuilder.Build(map, new PopulationSettings());
       var plan = S2MLaborPlan.Create(map, nav);
       var jobs = plan.Jobs.OfType<AppleFarmerJob>().ToArray();
+
       farms += jobs.Length;
       trees += plan.AppleOrchards.Trees.Count;
+
       Check(plan.AppleOrchards.Trees.Count == jobs.Length * 8, "Native farm tree ownership mismatch in chapter " + chapter);
       Check(jobs.All(j => j.Building.MaximumWorkers == 1 && plan.AppleOrchards.FarmTrees(j.BuildingId).Count == 8), "Native staffing mismatch");
       report.Add($"Chapter {chapter}: {jobs.Length} farms, {plan.AppleOrchards.Trees.Count} owned trees; {map.PlantActors.Count(p => p.Kind == SceneryKind.AppleTree) - plan.AppleOrchards.Trees.Count} orphan records excluded.");
@@ -292,6 +304,7 @@ public static class AppleFarmValidation
       return p;
     }).ToArray();
     var data = new S2MActorAssetLoader().Load(map8, Install, S2MAppleFarmAssets.Overrides(), converterPath: Converter, cacheDirectory: Output + "/Actors", placements: placements);
+
     Check(data.Issues.Count == 0, "Native apple assets failed: " + string.Join(";", data.Issues));
     view.ConfigureJob(job, data);
     Check(data.Batches.Where(b => b.Asset.Variant == S2MAppleFarmAssets.Pick || b.Asset.Variant == S2MAppleFarmAssets.Carry || b.Asset.Variant == S2MAppleFarmAssets.CarryIdle).All(b => b.Attachments.Any(a => a.model.SourcePath.Contains("goods_apple_basket"))), "Apple basket attachment missing");
@@ -306,6 +319,7 @@ public static class AppleFarmValidation
     var settings = new AppleFarmSettings();
     var orchard = new AppleOrchards(nav8, settings);
     int id = 0;
+
     for (int stage = -1; stage <= 5; stage++)
     {
       orchard.Add(Tree(++id, 1, 1, 100 + (stage + 1) * 3, 100, stage));
@@ -313,6 +327,7 @@ public static class AppleFarmValidation
 
     var root = new GameObject("Apple stage validation");
     var stageView = root.AddComponent<S2MAppleOrchardView>();
+
     stageView.Initialize(orchard, vegetation, new S2MVegetationRenderSettings(), .5f, new S2MSceneryModelScales());
     int bark = 0, leaves = 0;
     foreach (var renderer in root.GetComponentsInChildren<MeshRenderer>(true))
@@ -341,6 +356,7 @@ public static class AppleFarmValidation
     Check(bark == 4 && leaves == 5, "Expected four opaque trunk groups and five cutout leaf groups");
     var placementsField = typeof(S2MAppleOrchardView).GetField("placements", BindingFlags.Instance | BindingFlags.NonPublic);
     var actual = (Dictionary<int, Matrix4x4>)placementsField.GetValue(stageView);
+
     Check(Math.Abs(actual[1].lossyScale.x - 1) < .001f, "Apple tree still inherits the half-size forest multiplier");
     var actors = S2MActorRenderer.Render(data, root.transform, null, null, 1);
     actors.SetVariant(100, S2MAppleFarmAssets.Pick, .75f);
@@ -377,6 +393,7 @@ public static class AppleFarmValidation
     var geometry = new S2MStorageAccessProvider(map, nav);
     var farmers = plan.Jobs.OfType<AppleFarmerJob>().ToArray();
     AppleFarmerJob selected = null;
+
     foreach (var farmer in farmers)
     {
       if (inv.Estate(farmer.EstateId).Buildings.Any(b => b.Kind == StorageKind.Granary && geometry.AccessPoints(b.BuildingId).Any(p => nav.CanReach(farmer.Approach, p))))
@@ -401,6 +418,7 @@ public static class AppleFarmValidation
     Check(worker.TryAssign(selected, new[] { selected.Approach }), "Could not staff real farm");
     var phases = new HashSet<AppleFarmerPhase>();
     var stages = new HashSet<int>();
+
     for (int i = 0; i < 16000 && selected.DeliveredApples < 10; i++)
     {
       nav.PathRequests.AdvanceFrame();

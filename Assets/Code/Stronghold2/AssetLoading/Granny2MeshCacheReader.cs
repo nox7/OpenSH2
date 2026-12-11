@@ -14,6 +14,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
       using var stream = File.OpenRead(cachePath);
       using var reader = new BinaryReader(stream, Encoding.UTF8);
       byte[] magic = reader.ReadBytes(Magic.Length);
+
       if (magic.Length != Magic.Length || !Equal(magic, Magic))
       {
         throw new InvalidDataException("This is not an OpenSH2 Granny mesh cache.");
@@ -29,6 +30,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
       string grannyVersion = reader.ReadString();
       int meshCount = ReadCount(reader, "mesh", 100000);
       var meshes = new List<Granny2MeshData>(meshCount);
+
       for (int meshIndex = 0; meshIndex < meshCount; meshIndex++)
       {
         meshes.Add(ReadMesh(reader));
@@ -52,6 +54,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
       string name = reader.ReadString();
       int vertexCount = ReadCount(reader, "vertex", 10000000);
       var vertexData = new float[checked(vertexCount * 8)];
+
       for (int i = 0; i < vertexData.Length; i++)
       {
         vertexData[i] = reader.ReadSingle();
@@ -59,6 +62,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
 
       int indexCount = ReadCount(reader, "index", 30000000);
       var indices = new int[indexCount];
+
       for (int i = 0; i < indices.Length; i++)
       {
         indices[i] = reader.ReadInt32();
@@ -70,6 +74,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
 
       int materialCount = ReadCount(reader, "material", 10000);
       var materials = new List<Granny2MaterialData>(materialCount);
+
       for (int i = 0; i < materialCount; i++)
       {
         materials.Add(new Granny2MaterialData { Name = reader.ReadString(), TexturePath = reader.ReadString() });
@@ -77,11 +82,13 @@ namespace Assets.Code.Stronghold2.AssetLoading
 
       int groupCount = ReadCount(reader, "triangle group", 100000);
       var groups = new List<Granny2TriangleGroup>(groupCount);
+
       for (int i = 0; i < groupCount; i++)
       {
         int materialIndex = reader.ReadInt32();
         int triangleFirst = reader.ReadInt32();
         int triangleCount = reader.ReadInt32();
+
         if (materialIndex < 0 || materialIndex >= Math.Max(1, materialCount)
           || triangleFirst < 0 || triangleCount < 0
           || checked((triangleFirst + triangleCount) * 3) > indexCount)

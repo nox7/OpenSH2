@@ -81,6 +81,7 @@ public static class IncrementalDeliveryValidation
     f.Arrive();
     var first = f.Job.Target;
     float wait = f.Inventory.DeliverySettings.SecondsPerItem - f.Job.PhaseTime;
+
     f.Worker.Advance(Math.Max(0, wait - .001f), 1);
     Check(f.Inventory.Amount(1, Goods.Wood) == 0, "First plank deposited early");
     f.Worker.Advance(.0015f, 1);
@@ -110,6 +111,7 @@ public static class IncrementalDeliveryValidation
     Competition();
     var large = new Fixture(fast: true);
     var small = new Fixture(fast: true);
+
     large.Worker.Advance(1000, 1);
     for (int i = 0; i < 2000; i++)
     {
@@ -123,6 +125,7 @@ public static class IncrementalDeliveryValidation
     dying.Worker.Advance(.15f, 1);
     long credited = dying.Job.DeliveredPlanks;
     var pile = dying.Job.Target;
+
     dying.Worker.Remove();
     dying.Worker.Advance(100, 1);
     Check(dying.Inventory.Amount(1, Goods.Wood) == credited && pile.ReservedBy == null && dying.Job.RemainingPlanks == 0, "Removal during unloading duplicated cargo or retained ownership");
@@ -137,6 +140,7 @@ public static class IncrementalDeliveryValidation
     first.Arrive();
     var home = new MapPoint(3, 6);
     var second = new WoodcutterJob(2, 1, -2, home, home, 0, 0);
+
     second.ConfigureHarvest(first.Resources, first.Settings);
     second.ConfigureProduction(home, 0, new[] { new WoodDeliveryPoint(50, new MapPoint(30, 30)) });
     second.ConfigureStorage(first.Inventory);
@@ -183,10 +187,12 @@ public static class IncrementalDeliveryValidation
     bool partial = false, switched = false;
     var previous = new Dictionary<int, long>();
     int commits = 0;
+
     inventory.Changed += store =>
     {
       long amount = store.Amount(Goods.Wood);
       long old = previous.TryGetValue(store.BuildingId, out var v) ? v : 0;
+
       Check(amount - old == 1, "A map unloading transaction transferred multiple planks");
       previous[store.BuildingId] = amount;
       commits++;

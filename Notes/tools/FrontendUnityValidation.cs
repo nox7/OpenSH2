@@ -104,6 +104,7 @@ public static class FrontendValidation
       {
         var controller = UnityEngine.Object.FindAnyObjectByType<Assets.Code.UI.Frontend.FrontendController>();
         var movie = controller.GetType().GetField("introVideo", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(controller);
+
         if (movie == null || movie == logo || root.Q<Image>("intro-video").image == null)
         {
           return;
@@ -185,6 +186,7 @@ public static class FrontendValidation
       {
         var frame = root.Q("menu-frame").worldBound;
         var bounds = root.Q("menu-screen").worldBound;
+
         if (Mathf.Abs(frame.width / frame.height - 4f / 3f) > .001f ||
             frame.xMin < bounds.xMin - 1 || frame.yMin < bounds.yMin - 1 ||
             frame.xMax > bounds.xMax + 1 || frame.yMax > bounds.yMax + 1)

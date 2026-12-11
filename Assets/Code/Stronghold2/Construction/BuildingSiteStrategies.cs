@@ -155,6 +155,7 @@ namespace Assets.Code.Stronghold2.Construction
 
         int index = indices[cursor++];
         var item = layout.Blueprint.Items[index];
+
         if (item.RotationCode > 3 || available != null && !available(index))
         {
           return BuildingSiteStep.Skipped;
@@ -210,6 +211,7 @@ namespace Assets.Code.Stronghold2.Construction
         current.Dispose();
         current = fallback.Begin(context);
         fallback = null;
+
         return BuildingSiteStep.Skipped;
       }
 

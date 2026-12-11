@@ -103,10 +103,12 @@ public static class EstateHousingValidation
 
       var settings = new PopulationSettings();
       var people = Enumerable.Range(0, 24).Select(i => new Peasant(-1 - i, 0, true, new MapPoint(6, 6), new MapPoint(6, 5), new MapPoint(6, 4), 0, 0, 2, true)).ToArray();
+
       Residents = new PeasantRecruitment(people, Nav, settings, 1);
       Residents.SetSpawnLimit(0);
       Labor = new LaborManager(Jobs, population ? new[] { Residents } : Array.Empty<PeasantRecruitment>(), Nav, settings);
       Build = new S2MEstateHovelConstruction(Map, World, Inventory, Install, Nav, Labor, settings: new EstateHovelSettings { SearchRadius = 16, RetrySeconds = 1 });
+
       if (population)
       {
         Build.BuildingCompleted += _ => Residents.SetSpawnLimit(Residents.SpawnLimit + 8);
@@ -231,6 +233,7 @@ public static class EstateHousingValidation
           f.Clock.Dispose();
           var planner = new EstateConstructionPlanner(blockedGranary, f.Build);
           using var scheduler = new AiScheduler(f.World, new AiInventoryView(f.Inventory), new AiSettings { WorkUnitsPerEvaluation = 1 }, planner);
+
           for (int i = 0; i < 100; i++)
           {
             long before = f.Build.CandidateTests + blockedGranary.CandidateTests;
@@ -292,6 +295,7 @@ public static class EstateHousingValidation
     };
     var labor = new LaborManager(jobs, Array.Empty<PeasantRecruitment>(), nav, new PopulationSettings(), buildings);
     var d = labor.GetLaborDemand(2);
+
     Check(d.BuildingsNeedingLabor == 1 && d.MissingLaborers == 3 && d.UnknownRequirements == 1, "Building count confused with worker count");
     var p = new Peasant(-1, 0, false, new MapPoint(1, 1), new MapPoint(1, 1), new MapPoint(1, 1), 0, 0, 2);
     Check(p.Worker.TryAssign(jobs[0], new[] { new MapPoint(1, 1), new MapPoint(5, 5) }), "Worker reservation failed");

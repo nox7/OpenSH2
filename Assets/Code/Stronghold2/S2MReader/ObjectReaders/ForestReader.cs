@@ -24,6 +24,7 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
       using var payloadReader = new BinaryReader(stream);
       int declaredLength = payloadReader.ReadInt32();
       int count = payloadReader.ReadInt32();
+
       // The leading length covers everything after the length field itself.
       if (declaredLength != payload.Length - sizeof(int))
       {

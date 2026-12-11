@@ -40,6 +40,7 @@ public static class EstateGranaryUnityValidation
       var inventory = S2MStoragePlan.Create(map);
       var navigation = S2MNavigationBuilder.Build(map, new PopulationSettings());
       var root = new GameObject("Granary construction validation");
+
       S2MLiveryContext.Create(map, Install, root.transform);
       using var runtime = S2MAiRuntime.Create(map, inventory, Install);
       var terrain = new S2MTerrainSettings { GenerateMeshColliders = true };
@@ -50,6 +51,7 @@ public static class EstateGranaryUnityValidation
       {
         throw new Exception("Estate " + estate + " presentation failed", error);
       };
+
       runtime.Scheduler.SetPlanner(build);
       for (int i = 0; i < 1200 && build.CompletedCount < 6; i++)
       {

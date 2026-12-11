@@ -76,6 +76,7 @@ namespace Assets.Code.Simulation.Navigation
         {
           int goal = cell;
           int x = cell % Width, z = cell / Width;
+
           for (int dz = -1; dz <= 1; dz++)
           {
             for (int dx = -1; dx <= 1; dx++)
@@ -244,6 +245,7 @@ namespace Assets.Code.Simulation.Navigation
 
         goalMinX = goalMinZ = int.MaxValue;
         goalMaxX = goalMaxZ = int.MinValue;
+
         foreach (int cell in goals.Keys)
         {
           goalMinX = Math.Min(goalMinX, cell % grid.Width);
@@ -261,6 +263,7 @@ namespace Assets.Code.Simulation.Navigation
         // Octile distance to the goal bounding rectangle is admissible and O(1), even with many stores.
         int x = cell % grid.Width, z = cell / grid.Width;
         int dx = Math.Max(0, Math.Max(goalMinX - x, x - goalMaxX)), dz = Math.Max(0, Math.Max(goalMinZ - z, z - goalMaxZ));
+
         return Math.Max(dx, dz) + .41421356f * Math.Min(dx, dz);
       }
 
@@ -287,6 +290,7 @@ namespace Assets.Code.Simulation.Navigation
 
           int cell = open.Pop();
           var current = nodes[cell];
+
           if (current.Closed)
           {
             return;
@@ -297,6 +301,7 @@ namespace Assets.Code.Simulation.Navigation
             TargetId = target.Id;
             trace = cell;
             reverse = new PathPoints();
+
             reverse.Add(target.Position);
             phase = 1;
             return;
@@ -358,6 +363,7 @@ namespace Assets.Code.Simulation.Navigation
           ReleaseNodes();
           open = null;
           smooth = new PathPoints();
+
           smooth.Add(start);
           anchor = 0;
           best = 1;
@@ -509,6 +515,7 @@ namespace Assets.Code.Simulation.Navigation
 
         var request = active.Dequeue();
         int quantum = Math.Min(32, Settings.WorkUnitsPerFrame - LastWorkUnits);
+
         for (int i = 0; i < quantum && request.Status == PathRequestStatus.Pending; i++)
         {
           request.Step();

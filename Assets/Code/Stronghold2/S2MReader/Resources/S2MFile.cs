@@ -69,6 +69,7 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
       {
         int width = HeightLayer.Width;
         int height = HeightLayer.Height;
+
         HeightLayer.Heights = CropGrid(HeightLayer.Heights, width, height, size);
 
         if (HeightLayer.CornerHeightPlanes != null)
@@ -87,6 +88,7 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
       {
         int width = Landscape.Width;
         int height = Landscape.Height;
+
         Landscape.Heights = CropGrid(Landscape.Heights, width, height, size);
         Landscape.TerrainTintColors = CropGrid(Landscape.TerrainTintColors, width, height, size);
         Landscape.TerrainTextureRotationValues = CropGrid(Landscape.TerrainTextureRotationValues, width, height, size);
@@ -134,6 +136,7 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
       // four corner values per HeightLayer cell. Raw serialized data is retained.
       var result = new T[checked(size * size * valuesPerCell)];
       int rowLength = checked(size * valuesPerCell);
+
       for (int z = 0; z < size; z++)
       {
         Array.Copy(source, z * width * valuesPerCell, result, z * rowLength, rowLength);

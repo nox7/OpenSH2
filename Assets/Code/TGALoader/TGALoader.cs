@@ -105,6 +105,7 @@ public static class TGALoader
       int x = pixelIndex % width;
       int y = pixelIndex / width;
       int flippedY = height - 1 - y;
+
       return (flippedY * width) + x;
     }
 
@@ -117,6 +118,7 @@ public static class TGALoader
     byte green = reader.ReadByte();
     byte red = reader.ReadByte();
     byte alpha = bytesPerPixel == 4 ? reader.ReadByte() : (byte)255;
+
     return new Color32(red, green, blue, alpha);
   }
 }

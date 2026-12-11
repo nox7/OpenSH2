@@ -64,6 +64,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
 
       var models = Granny2AssetConverter.LoadOrConvertMany(gameInstallPath, paths, converterPath, cacheDirectory);
       var batches = new List<S2MKeepBatch>();
+
       foreach (KeyValuePair<KeepSize, List<Keep>> group in groups)
       {
         string stem = GetStem(group.Key);

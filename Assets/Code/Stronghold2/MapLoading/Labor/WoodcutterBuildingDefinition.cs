@@ -20,6 +20,7 @@ namespace Assets.Code.Stronghold2.MapLoading.Labor
     {
       var anchor = S2MNavigationBuilder.BuildingPoint(building, -.5f, .5f);
       ActorPlacement legacy = null;
+
       foreach (var actor in map.Actors)
       {
         if (!building.RuntimeEstateId.HasValue && actor.OnMap && actor.Type == "HorseCart" && !suppressed.Contains(actor.Id)
@@ -37,6 +38,7 @@ namespace Assets.Code.Stronghold2.MapLoading.Labor
 
       float yaw = legacy?.HeadingDegrees ?? building.RotationDegrees, radians = yaw * (float)Math.PI / 180;
       var desired = new MapPoint(anchor.X + (float)Math.Cos(radians) * .75f, anchor.Z - (float)Math.Sin(radians) * .75f);
+
       if (!navigation.TryNearest(desired, 3, out var approach))
       {
         throw new InvalidOperationException($"Saw pit {building.Id} has no walkable job approach.");

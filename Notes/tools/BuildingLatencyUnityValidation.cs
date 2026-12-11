@@ -88,9 +88,11 @@ public static class BuildingLatencyUnityValidation
 
         int vertices = root.GetComponentsInChildren<MeshFilter>().Sum(f => f.sharedMesh.vertexCount);
         long original = Triangles();
+
         Check(original == 63 * 6, "Unexpected base geometry");
         var p = Pit(3, 3);
         int before = edit.UpdatedChunks;
+
         using (var opening = edit.OpenSawpit(p))
         {
           Check(Triangles() == original - 12 && edit.UpdatedChunks - before == 2, "Opening did not update exactly two crossed chunks");
@@ -146,6 +148,7 @@ public static class BuildingLatencyUnityValidation
 
       var woodSettings = new WoodcuttingSettings { UnitScale = 1 / 204.8f / .01f };
       var trees = new List<FoliageResource>();
+
       foreach (var flag in map.BuildingPlacements.Where(b => b.Type == "VillageFlagPole"))
       {
         var desired = new MapPoint(flag.MapX + 10, flag.MapZ + 10);
@@ -168,18 +171,21 @@ public static class BuildingLatencyUnityValidation
       };
       var renderSettings = new S2MActorRenderSettings();
       var root = new GameObject("Sawpit terrain validation");
+
       S2MTerrainRenderer.Render(map, root.transform, terrain);
       S2MLiveryContext.Create(map, Install, root.transform);
       string converter = Repo + "/Tools/Granny2MeshConverter/bin/Release/net48/OpenSH2.Granny2MeshConverter.exe";
       var actors = S2MCampfirePopulationLoader.LoadRecruitsAsync(map, Install, plans, converterPath: converter, jobs: jobs.Jobs, includeRuntimeWoodcutters: true).GetAwaiter().GetResult();
       var controller = root.AddComponent<S2MPopulationController>();
       var clock = new SimulationClock();
+
       controller.Initialize(map, nav, plans, actors, terrain, renderSettings, settings, clock, jobs: jobs.Jobs, laborBuildings: jobs.Buildings);
       using var runtime = S2MAiRuntime.Create(map, inventory, Install, labor: controller.Labor);
       S2MStockpileRenderer.Create(map, inventory, S2MStockpileAssets.Load(Install, converter), root.transform, terrain);
       S2MEstateHovelConstruction.InitializeEstateResources(map, runtime.World, inventory);
       var presentation = new S2MAiBuildingPresentation(map, Install, root.transform, terrain, new S2MBuildingRenderSettings(), converter);
       var renderer = root.GetComponentInChildren<S2MActorRenderer>();
+
       Check(renderer.HasActor(S2MCampfirePopulationLoader.RuntimeCartTemplateId), "Runtime cart template missing");
       int actorTransforms = renderer.GetComponentsInChildren<Transform>(true).Length;
       using var granaries = new S2MEstateGranaryConstruction(map, runtime.World, inventory, Install, nav, controller.Labor);
@@ -214,6 +220,7 @@ public static class BuildingLatencyUnityValidation
       runtime.Scheduler.SetPlanner(planner);
       var stepTimes = new List<double>();
       long maxCells = 0;
+
       for (int i = 0; i < 6000; i++)
       {
         clock.Advance(.1f);
@@ -221,6 +228,7 @@ public static class BuildingLatencyUnityValidation
         bool pending = granaries.PendingCount + hovels.PendingCount + sawpits.PendingCount > 0;
         long cells = nav.ConnectivityCellsRebuilt;
         var sw = System.Diagnostics.Stopwatch.StartNew();
+
         planner.CommitPending(runtime.Scheduler.Now);
         sw.Stop();
         if (pending)
@@ -272,6 +280,7 @@ public static class BuildingLatencyUnityValidation
       Check(renderer.GetComponentsInChildren<Transform>(true).Length == actorTransforms, "Per-job actor GameObjects allocated");
       var clones = new List<int>();
       int originalActors = renderer.ActorCount;
+
       for (int i = 0; i < 700; i++)
       {
         int id = renderer.AllocateEquipmentPair();
@@ -304,6 +313,7 @@ public static class BuildingLatencyUnityValidation
       var centre = new Vector3(sample.MapX + 1, sample.RawY / 1024 + 1, sample.MapZ + 1.5f);
       var camera = new GameObject("Hovel preview").AddComponent<Camera>();
       camera.transform.position = centre + new Vector3(-5, 4, -6);
+
       camera.transform.LookAt(centre);
       camera.backgroundColor = Color.gray;
       camera.GetUniversalAdditionalCameraData().renderPostProcessing = false;
@@ -317,6 +327,7 @@ public static class BuildingLatencyUnityValidation
 
       var target = new RenderTexture(800, 800, 24);
       var image = new Texture2D(800, 800, TextureFormat.RGB24, false);
+
       RenderPipeline.SubmitRenderRequest(camera, new UniversalRenderPipeline.SingleCameraRequest { destination = target });
       RenderTexture.active = target;
       image.ReadPixels(new Rect(0, 0, 800, 800), 0, 0);

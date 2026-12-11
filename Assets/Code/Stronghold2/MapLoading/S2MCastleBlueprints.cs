@@ -97,6 +97,7 @@ namespace Assets.Code.Stronghold2.MapLoading
       Files = files.AsReadOnly();
       Issues = issues.AsReadOnly();
       Layouts = new ReadOnlyDictionary<int, AicCastleLayout>(layouts);
+
       foreach (var entry in settings.LordDesigns ?? new List<LordCastleDesigns>())
       {
         if (entry == null || entry.Lord < 0 || lordFiles.ContainsKey(entry.Lord))
@@ -231,6 +232,7 @@ namespace Assets.Code.Stronghold2.MapLoading
 
       int? lord = Lord(territory);
       var candidates = new List<AicCastleBlueprint>();
+
       if (lord.HasValue && lordFiles.TryGetValue(lord.Value, out var names))
       {
         foreach (var name in names)
@@ -395,6 +397,7 @@ namespace Assets.Code.Stronghold2.MapLoading
     {
       key = null;
       turn = 0;
+
       if (chapter == 4 && estate == 11 && lord == 5)
       {
         key = "AIVChap4_Bull.aic";

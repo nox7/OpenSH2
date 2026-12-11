@@ -85,6 +85,7 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
       var miner = (IronMinerJob)job;
       var production = miner.Production;
       float t = production.NativeTime, speed = production.AnimationRate;
+
       if (miner.SlotIndex != 0 || index < 0 || index >= 4)
       {
         throw new ArgumentOutOfRangeException(nameof(index));
@@ -96,11 +97,13 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
         var offset = Quaternion.Euler(0, miner.BuildingHeading, 0) * new Vector3(settings.PileOffsetX, 0, settings.PileOffsetZ);
         var position = new MapPoint(miner.BuildingPosition.X + offset.x, miner.BuildingPosition.Z + offset.z);
         string variant = S2MIronMineAssets.Pile(Math.Max(1, production.StoredIron));
+
         return new LaborEquipment(miner.EquipmentBaseId + index, variant, variant, position, miner.BuildingHeading, miner.RawHeight + settings.PileOffsetY * 1024, animationRate: 0, visible: production.StoredIron > 0, buildingScale: true, animationLoops: false, revision: production.Revision);
       }
 
       string part = index == 0 ? S2MIronMineAssets.Lift : index == 1 ? S2MIronMineAssets.Rock : S2MIronMineAssets.Molten;
       bool visible = index == 0 || index == 1 && t >= IronMineProduction.LeverUp && t < 828f / 40f || index == 2 && t >= IronMineProduction.WalkBack && t < IronMineProduction.OutputSeconds;
+
       float time, rate;
 
       if (index == 0)
@@ -126,6 +129,7 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
 
       var miner = (IronMinerJob)worker.Job;
       float t = miner.Production.NativeTime;
+
       if (miner.SlotIndex == 1)
       {
         return S2MIronMineAssets.Lever;
@@ -143,6 +147,7 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
 
       var miner = (IronMinerJob)worker.Job;
       float t = miner.Production.NativeTime;
+
       if (miner.SlotIndex == 1)
       {
         return Math.Max(0, t < IronMineProduction.LeverUp ? 3.5f - t : t - IronMineProduction.LeverUp);
@@ -176,6 +181,7 @@ namespace Assets.Code.Stronghold2.ModelRendering.Labor
       var miner = (IronMinerJob)worker.Job;
       var production = miner.Production;
       float t = production.NativeTime;
+
       if (!production.IsWorking || miner.SlotIndex == 0 && t < IronMineProduction.ClimbDown)
       {
         return 0;

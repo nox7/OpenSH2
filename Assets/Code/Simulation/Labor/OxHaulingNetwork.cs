@@ -98,6 +98,7 @@ namespace Assets.Code.Simulation.Labor
       Navigation = navigation;
       Sources = sources;
       Destinations = destinations;
+
       foreach (var source in sources)
       {
         if (!sourcesByEstate.TryGetValue(source.EstateId, out var list))
@@ -161,6 +162,7 @@ namespace Assets.Code.Simulation.Labor
     {
       source = null;
       route = null;
+
       float best = float.PositiveInfinity;
       if (!sourcesByEstate.TryGetValue(estate, out var sources))
       {
@@ -279,6 +281,7 @@ namespace Assets.Code.Simulation.Labor
 
       building = 0;
       route = null;
+
       float best = float.PositiveInfinity;
       if (!destinationsByEstate.TryGetValue(estate, out var destinations))
       {

@@ -34,6 +34,7 @@ public static class AicBlueprintUnityValidation
         using var runtime = S2MAiRuntime.Create(map, new EstateInventory(), Install);
         var ai = runtime.World.Territories.Values.Where(t => t.Kind == AiTerritoryKind.Kingdom && t.Controller == AiController.Autonomous).ToArray();
         var library = runtime.CastleBlueprints;
+
         Check(library.WarChapter == chapter && library.Kingdoms.Count == ai.Length, "Campaign/kingdom coverage " + chapter);
         Check(library.Loaded.Count == 43 && library.Issues.Count == 4, "Native library failures " + chapter);
         foreach (var territory in ai)

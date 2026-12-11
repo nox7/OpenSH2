@@ -34,6 +34,7 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
 
       int heightBlockTag = payloadReader.ReadInt32();
       int logicalMapSize = payloadReader.ReadInt32();
+
       payloadReader.ReadInt32();
       int heightByteCount = payloadReader.ReadInt32();
       if (heightBlockTag != HeightBlockTag || logicalMapSize <= 0 || heightByteCount <= 0
@@ -44,6 +45,7 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
 
       int cellCount = heightByteCount / sizeof(float);
       int side = (int)Math.Sqrt(cellCount);
+
       if (side * side != cellCount)
       {
         throw new InvalidDataException("Landscape height data is not a square grid.");
@@ -65,6 +67,7 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
 
         int tag = payloadReader.ReadInt32();
         int byteCount = payloadReader.ReadInt32();
+
         if (byteCount < 0 || byteCount > stream.Length - stream.Position)
         {
           throw new InvalidDataException($"Landscape block {tag} has invalid byte length {byteCount}.");
@@ -149,12 +152,14 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
 
       int side = (int)Math.Sqrt(cellCount);
       var result = new Color32[cellCount];
+
       for (int x = 0; x < side; x++)
       {
         for (int z = 0; z < side; z++)
         {
           int serializedIndex = x * side + z;
           int source = serializedIndex * 4;
+
           result[z * side + x] = new Color32(block[source], block[source + 1], block[source + 2], block[source + 3]);
         }
       }

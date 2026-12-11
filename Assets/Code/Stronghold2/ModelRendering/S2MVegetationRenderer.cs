@@ -131,6 +131,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
           TextureBrightness = settings.Model.TextureBrightness,
           AlphaCutoff = settings.Model.AlphaCutoff
         };
+
         if (rocks && instances[0].Kind == SceneryKind.NaturalStone
           && modelSettings.OpaqueShader == null && modelSettings.FallbackMaterial == null)
         {
@@ -208,6 +209,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
         * modelScales.For(source.Kind)
         * (source.Kind == SceneryKind.Forest ? treeModelScale : 1f);
       float rawY = source.SampleTerrainHeight ? SampleTerrainHeight(map, source.MapX, source.MapZ) : source.RawY;
+
       return new Granny2ModelInstance(
         $"{source.Kind} Family {source.Family} Variant {source.Variant} ({index})",
         new Vector3(x * settings.HorizontalCellSize, rawY * settings.HeightUnitScale, z * settings.HorizontalCellSize),
@@ -231,10 +233,12 @@ namespace Assets.Code.Stronghold2.ModelRendering
       seed ^= seed >> 15;
       seed *= 0x846ca68bu;
       seed ^= seed >> 16;
+
       float phase = (seed & 65535u) * (Mathf.PI * 2f / 65536f);
       float direction = (seed >> 16) * (Mathf.PI * 2f / 65536f);
       float amplitude = source.Kind == SceneryKind.Shrubs || (source.Family >= 2 && source.Family <= 6)
         || source.Family == 13 ? 1f : 2f;
+
       return new Vector4(phase, amplitude * settings.Strength, settings.Speed, direction);
     }
 
@@ -258,6 +262,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
       float h10 = layer.Heights[cz * layer.Width + Math.Min(cx + 1, layer.Width - 1)];
       float h01 = layer.Heights[Math.Min(cz + 1, layer.Height - 1) * layer.Width + cx];
       float h11 = layer.Heights[Math.Min(cz + 1, layer.Height - 1) * layer.Width + Math.Min(cx + 1, layer.Width - 1)];
+
       return tx + tz <= 1f ? h00 + (h10 - h00) * tx + (h01 - h00) * tz
         : h11 + (h01 - h11) * (1f - tx) + (h10 - h11) * (1f - tz);
     }

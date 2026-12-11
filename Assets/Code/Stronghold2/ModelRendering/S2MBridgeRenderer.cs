@@ -40,6 +40,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
 
       var ends = new List<Granny2ModelInstance>();
       var middles = new List<Granny2ModelInstance>();
+
       foreach (BridgeSpan span in bridges.Spans)
       {
         AddSpanInstances(span, bridges.Map.HeightLayer, terrainSettings, ends, middles);
@@ -95,6 +96,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
       float verticalScale = settings.HeightUnitScale * 1024f / settings.HorizontalCellSize;
       var scale = new Vector3(1f, verticalScale, 1f);
       string name = $"Bridge {span.StartX},{span.StartZ}";
+
       ends.Add(Instance(0f, 0f, 0f, "start"));
       for (int along = 2; along < span.Length - 2; along += 2)
       {
@@ -112,6 +114,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
       {
         float x = span.StartX + (span.AlongZ ? across : along);
         float z = span.StartZ + (span.AlongZ ? along : 2f - across);
+
         return new Granny2ModelInstance($"{name} {part}",
           new Vector3(x * settings.HorizontalCellSize, y, z * settings.HorizontalCellSize),
           new Vector3(0f, yaw + (span.AlongZ ? 0f : 90f), 0f), scale);

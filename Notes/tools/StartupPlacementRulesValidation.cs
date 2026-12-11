@@ -39,10 +39,12 @@ public static class StartupPlacementRulesValidation
       var rows = new List<string>();
       string[] suffixes = { "sim", "sim-2", "sim-3", "sim-4", "sim-final" };
       int[] xs = { 231, 231, 231, 237, 241 }, zs = { 100, 106, 99, 109, 96 }, sx = { 230, 230, 230, 230, 230 }, sz = { 103, 99, 103, 102, 103 }, counts = { 1, 2, 3, 5, 6 };
+
       for (int i = 0; i < suffixes.Length; i++)
       {
         var saved = S2MFileLoader.Load(Saves + "estate-spawn-test-" + suffixes[i] + ".sh2");
         var soldiers = saved.Actors.Where(a => a.IsSoldier && a.OnMap).ToArray();
+
         Check(soldiers.Length == counts[i], "Soldier inheritance/count: " + suffixes[i] + " got " + soldiers.Length);
         Check(saved.Actors.Where(a => a.Type == "Lord").All(a => !a.IsSoldier), "Lord incorrectly classified as a soldier");
         var map = S2MFileLoader.Load(Maps + "estate-spawn-test.s2m");
@@ -89,6 +91,7 @@ public static class StartupPlacementRulesValidation
       Verify(offMap, "VillageFlagPole", 2, 32, 32);
       var dense = Fixture(Enumerable.Range(0, 8000).Select(i => Soldier(2 + i % 10 * .1f, 2 + i % 10 * .1f)).ToArray());
       var timer = System.Diagnostics.Stopwatch.StartNew();
+
       S2MStartupBuildings.Apply(dense, Install);
       timer.Stop();
       Verify(dense, "VillageFlagPole", 2, 32, 32);

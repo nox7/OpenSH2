@@ -78,6 +78,7 @@ public static class KeepForecourtValidation
         float half = new[] { 2, 3, 4, 6 }[size];
         var delta = turn switch { 0 => (half, -2f), 1 => (-2f, -half), 2 => (-half, 2f), _ => (2f, half) };
         var camp = S2MCampfireLayout.Create(map).Single();
+
         Near(camp.Center.x, 48 + delta.Item1, "Native centre X");
         Near(camp.Center.y, 48 + delta.Item2, "Native centre Z");
         Near(camp.RawHeight, 123, "Generated fire sampled keep/platform height instead of ground");
@@ -88,6 +89,7 @@ public static class KeepForecourtValidation
         var placement = new S2MBuildingPlacementService(map);
         var nav = S2MNavigationBuilder.Build(map, new PopulationSettings());
         var probe = new BuildingPlacement();
+
         Set(probe, "Type", "Probe");
         Set(probe, "RuntimeEstateId", (int?)2);
         Set(probe, "FootprintWidth", 1);

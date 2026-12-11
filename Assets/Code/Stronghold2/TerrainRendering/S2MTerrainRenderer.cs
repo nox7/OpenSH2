@@ -60,6 +60,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
         {
           int chunkWidth = Math.Min(settings.CellsPerChunk, map.HeightLayer.Width - x);
           GameObject chunk = CreateChunk(map, surfaceMaterialIds, settings, material, x, z, chunkWidth, chunkHeight, generatedMeshes);
+
           if (chunk != null)
           {
             chunk.transform.SetParent(root.transform, worldPositionStays: false);
@@ -105,6 +106,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
         {
           int cellIndex = z * map.HeightLayer.Width + x;
           int localCell = (z - startZ) * chunkWidth + x - startX, triangleStart = triangles.Count;
+
           // Skip before ordinary/cliff geometry is emitted. The collider shares
           // this mesh, so no invisible terrain remains across a building's pit.
           if (settings.TerrainCutoutCells?[cellIndex] ?? false)
@@ -195,6 +197,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
       float x = settings.FlipX ? heightLayer.Width - gridX : gridX;
       float z = settings.FlipZ ? heightLayer.Height - gridZ : gridZ;
       float height = GetBaseCornerHeight(heightLayer, settings, cellIndex, corner, gridX, gridZ);
+
       vertices.Add(new Vector3(
         x * settings.HorizontalCellSize,
         height * settings.HeightUnitScale,
@@ -202,11 +205,13 @@ namespace Assets.Code.Stronghold2.TerrainRendering
       normals.Add(GetPrimaryNormal(heightLayer, settings, gridX, gridZ));
       float localCellX = corner == 1 || corner == 3 ? 1f : 0f;
       float localCellZ = corner == 0 || corner == 1 ? 1f : 0f;
+
       textureCoordinates.Add(new Vector4(gridX, gridZ, localCellX, localCellZ));
 
       byte materialId = surfaceMaterialIds[cellIndex];
       byte featureId = map.WaterLayer?.LandscapeFeatureValues?[cellIndex] ?? 0;
       byte textureRotation = GetTerrainTextureRotation(map.Landscape?.TerrainTextureRotationValues, heightLayer.Width, heightLayer.Height, cellIndex % heightLayer.Width, cellIndex / heightLayer.Width, settings.SurfaceOverrides);
+
       cellData.Add(new Vector4(materialId / 255f, featureId / 255f, textureRotation / 3f, 0f));
       // Neighbour IDs belong to the owning cell, not the vertex coordinate. The
       // right/top vertices are one past the last cell index at map boundaries.
@@ -337,6 +342,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
 
         float minimum = corners[0].y;
         float maximum = corners[0].y;
+
         for (int i = 1; i < corners.Length; i++)
         {
           minimum = Math.Min(minimum, corners[i].y);
@@ -353,6 +359,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
         int highCount = 0;
         int highIndex = -1;
         int lowIndex = -1;
+
         for (int i = 0; i < corners.Length; i++)
         {
           high[i] = corners[i].y >= middle;
@@ -521,6 +528,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
           ^ (uint)(lowX * 83492791)
           ^ (uint)(lowZ * 297121507));
         float variation = (hash & 0xffffu) / 65535f;
+
         return Mathf.Lerp(MinimumSplitFraction, MaximumSplitFraction, variation);
       }
 
@@ -583,6 +591,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
         float fraction = length > 0f ? Vector2.Distance(highPosition, splitPosition) / length : 0.5f;
         Vector3 result = split;
         result.y = Mathf.Lerp(high.y, low.y, fraction);
+
         return result;
       }
 
@@ -594,6 +603,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
       {
         int neighbourX = x;
         int neighbourZ = z;
+
         switch (edgeIndex)
         {
           case 0:
@@ -628,6 +638,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
         Vector3[] corners = CreateCorners(neighbourIndex, neighbourX, neighbourZ);
         float minimum = corners[0].y;
         float maximum = corners[0].y;
+
         for (int i = 1; i < corners.Length; i++)
         {
           minimum = Math.Min(minimum, corners[i].y);
@@ -642,6 +653,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
         float middle = (minimum + maximum) * 0.5f;
         var highCorners = new bool[corners.Length];
         int highCount = 0;
+
         for (int i = 0; i < corners.Length; i++)
         {
           highCorners[i] = corners[i].y >= middle;
@@ -675,6 +687,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
 
         bool foundHigh = false;
         bool foundLow = false;
+
         for (int i = 0; i < corners.Length; i++)
         {
           Vector3 corner = corners[i];
@@ -760,6 +773,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
         Vector3 worldB = ToWorldPosition(gridB);
         Vector3 worldC = ToWorldPosition(gridC);
         Vector3 normal = Vector3.Cross(worldB - worldA, worldC - worldA).normalized;
+
         if (reverseWinding)
         {
           normal = -normal;
@@ -806,6 +820,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
         HeightLayer heightLayer = map.HeightLayer;
         float worldX = (settings.FlipX ? heightLayer.Width - gridPoint.x : gridPoint.x) * settings.HorizontalCellSize;
         float worldZ = (settings.FlipZ ? heightLayer.Height - gridPoint.z : gridPoint.z) * settings.HorizontalCellSize;
+
         return new Vector3(worldX, gridPoint.y * settings.HeightUnitScale, worldZ);
       }
 
@@ -825,6 +840,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
         Vector2 textureUv = wallProjected
           ? new Vector2(wallU, worldPoint.y / settings.HorizontalCellSize)
           : new Vector2(gridPoint.x, gridPoint.z);
+
         textureCoordinates.Add(new Vector4(textureUv.x, textureUv.y, cellUv.x, cellUv.y));
         AddCellSurfaceData(
           cellData, neighbourMaterialIds, neighbourTintWest, neighbourTintEast,
@@ -845,6 +861,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
           GetPrimaryNormal(map.HeightLayer, settings, x, z + 1),
           GetPrimaryNormal(map.HeightLayer, settings, x + 1, z + 1),
           localX);
+
         return Vector3.Lerp(south, north, localZ).normalized;
       }
     }
@@ -874,6 +891,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
       byte textureRotation = applyTextureRotation
         ? GetTerrainTextureRotation(map.Landscape?.TerrainTextureRotationValues, heightLayer.Width, heightLayer.Height, x, z, surfaceOverrides)
         : (byte)0;
+
       cellData.Add(new Vector4(materialId / 255f, featureId / 255f, textureRotation / 3f, wallProjected ? 1f : 0f));
       neighbourMaterialIds.Add(blendNeighbours
         ? GetNeighbourMaterialIds(
@@ -929,6 +947,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
 
       x = Math.Max(0, Math.Min(x, width - 1));
       z = Math.Max(0, Math.Min(z, height - 1));
+
       return tintColors[z * width + x];
     }
 
@@ -948,6 +967,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
     {
       x = Math.Max(0, Math.Min(x, width - 1));
       z = Math.Max(0, Math.Min(z, height - 1));
+
       if (surfaceOverrides != null && surfaceOverrides.TryGetTextureRotation(z * width + x, out byte rotation))
       {
         return rotation;
@@ -973,6 +993,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
     {
       x = Math.Max(0, Math.Min(x, width - 1));
       z = Math.Max(0, Math.Min(z, height - 1));
+
       byte west = x > 0 ? materialIds[z * width + x - 1] : materialId;
       byte east = x + 1 < width ? materialIds[z * width + x + 1] : materialId;
       byte south = z > 0 ? materialIds[(z - 1) * width + x] : materialId;
@@ -1017,6 +1038,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
 
       int sourceX = Math.Min(gridX, heightLayer.Width - 1);
       int sourceZ = Math.Min(gridZ, heightLayer.Height - 1);
+
       return heightLayer.Heights[sourceZ * heightLayer.Width + sourceX];
     }
 
@@ -1035,6 +1057,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
       float slopeX = (right - left) * settings.HeightUnitScale / horizontalDistance;
       float slopeZ = (up - down) * settings.HeightUnitScale / horizontalDistance;
       var normal = new Vector3(-slopeX, 1f, -slopeZ).normalized;
+
       if (settings.FlipX)
       {
         normal.x = -normal.x;
@@ -1056,6 +1079,7 @@ namespace Assets.Code.Stronghold2.TerrainRendering
     {
       int x = Mathf.Clamp(gridX, 0, heightLayer.Width - 1);
       int z = Mathf.Clamp(gridZ, 0, heightLayer.Height - 1);
+
       return heightLayer.Heights[z * heightLayer.Width + x];
     }
 

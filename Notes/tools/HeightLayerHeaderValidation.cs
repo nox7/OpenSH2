@@ -62,6 +62,7 @@ public static class HeightLayerHeaderValidation
       var buildings = new S2MBuildingAssetLoader().Load(map, install,
         Repo + "/Tools/Granny2MeshConverter/bin/Release/net48/OpenSH2.Granny2MeshConverter.exe", Output + "/Cache",
         new S2MBuildingAnimationSettings { Enabled = false });
+
       Check(buildings.PrimaryHeightCells.Length == 16384, "Chapter 5 primary mask dimensions");
       var textures = new S2MTerrainTextureAssetLoader().Load(map, install, buildings.PrimaryHeightCells, buildings.SurfaceOverrides);
       var settings = new S2MTerrainSettings
@@ -73,6 +74,7 @@ public static class HeightLayerHeaderValidation
       };
       var root = new GameObject("Chapter 5 regression");
       var terrain = S2MTerrainRenderer.Render(map, root.transform, settings);
+
       S2MTerrainTextureRenderer.Apply(terrain, textures);
       S2MWaterRenderer.Render(map, root.transform, new S2MWaterSettings { GameInstallPath = install });
       S2MBuildingRenderer.Render(buildings, root.transform, settings);
@@ -94,6 +96,7 @@ public static class HeightLayerHeaderValidation
     Type type = typeof(S2MFile).Assembly.GetType("Assets.Code.Stronghold2.S2MReader.ObjectReaders.HeightLayerReader");
     object reader = Activator.CreateInstance(type, new object[] { new S2Object() });
     using var input = new BinaryReader(new MemoryStream(bytes));
+
     return (HeightLayer)type.GetMethod("Read").Invoke(reader, new object[] { input });
   }
 
@@ -101,6 +104,7 @@ public static class HeightLayerHeaderValidation
   {
     using var data = new MemoryStream();
     using var w = new BinaryWriter(data);
+
     w.Write(3);
     w.Write(headerLength);
     for (int i = 0; i < headerLength; i++)

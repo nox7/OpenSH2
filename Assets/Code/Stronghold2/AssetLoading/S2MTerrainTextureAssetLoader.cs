@@ -36,6 +36,7 @@ namespace Assets.Code.Stronghold2.AssetLoading
 
       var textures = new Dictionary<byte, Texture2D>();
       var unsupported = new HashSet<byte>();
+
       foreach (byte materialId in S2MTerrainSurfaceMaterialGrid.Create(map, primaryHeightCells, surfaceOverrides))
       {
         if (textures.ContainsKey(materialId) || unsupported.Contains(materialId))

@@ -45,6 +45,7 @@ public static class RecruitmentValidation
       var buildings = new S2MBuildingAssetLoader().Load(map, Install, Converter, Output + "/Models");
       var nav = S2MNavigationBuilder.Build(map, settings, buildings);
       var plans = S2MRecruitmentPlan.Create(map, nav, settings);
+
       Check(plans.Select(p => p.Count).SequenceEqual(new[] { 8, 48, 16, 88, 40 }), "Estate capacities changed");
       Check(plans.All(p => p.Take(8).All(a => !a.FromHovel) && p.Skip(8).All(a => a.FromHovel)), "Spawn source ordering");
       var issues = new List<string>();
@@ -77,6 +78,7 @@ public static class RecruitmentValidation
       var clock = new SimulationClock();
       var root = new GameObject("Recruitment test");
       var controller = root.AddComponent<S2MPopulationController>();
+
       controller.Initialize(map, nav, plans, data, new S2MTerrainSettings(), new S2MActorRenderSettings(), settings, clock);
       var renderer = root.GetComponentInChildren<S2MActorRenderer>();
       Check(Visible(renderer) == 0, "Preallocated peasants visible at load");
@@ -107,6 +109,7 @@ public static class RecruitmentValidation
       var keeps = S2MKeepRenderer.Render(keepData, settings: new S2MBuildingRenderSettings { ViewMode = BuildingViewMode.Closed });
       var camera = new GameObject("Recruitment camera").AddComponent<Camera>();
       camera.transform.position = new Vector3(66, 7, 178);
+
       camera.transform.LookAt(new Vector3(60.5f, 0, 187.5f));
       camera.clearFlags = CameraClearFlags.SolidColor;
       camera.backgroundColor = new Color(.15f, .18f, .2f);
@@ -150,6 +153,7 @@ public static class RecruitmentValidation
   {
     var draws = (System.Collections.IEnumerable)typeof(S2MActorRenderer).GetField("draws", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(renderer);
     int count = 0;
+
     foreach (var draw in draws)
     {
       count += ((bool[])draw.GetType().GetField("Visible").GetValue(draw)).Count(v => v);
@@ -162,6 +166,7 @@ public static class RecruitmentValidation
   {
     var walk = Enumerable.Repeat(true, 100).ToArray();
     var height = new float[100];
+
     for (int z = 0; z < 8; z++)
     {
       walk[z * 10 + 4] = false;
@@ -190,6 +195,7 @@ public static class RecruitmentValidation
 
     var large = new PeasantRecruitment(Plan(), grid, settings, 1);
     var small = new PeasantRecruitment(Plan(), grid, settings, 1);
+
     large.Advance(51);
     for (int i = 0; i < 510; i++)
     {

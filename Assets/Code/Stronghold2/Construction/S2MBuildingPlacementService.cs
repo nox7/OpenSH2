@@ -49,6 +49,7 @@ namespace Assets.Code.Stronghold2.Construction
       this.map = map;
       this.navigation = navigation;
       this.settings = settings ?? new StartupBuildingSettings();
+
       this.settings.Validate();
     }
 
@@ -85,6 +86,7 @@ namespace Assets.Code.Stronghold2.Construction
       {
         var f = S2MBuildingFootprint.FromPlacement(p);
         int r = navigation.Resolution;
+
         for (int z = f.MinZ * r; z < f.MaxZExclusive * r; z++)
         {
           for (int x = f.MinX * r; x < f.MaxXExclusive * r; x++)
@@ -139,6 +141,7 @@ namespace Assets.Code.Stronghold2.Construction
       world = new S2MStartupBuildings.PlacementWorld(map, map.BuildingPlacements, map.Keeps, settings);
       buildings = map.BuildingPlacements;
       actors = map.Actors;
+
       troopMasks.Clear();
     }
 

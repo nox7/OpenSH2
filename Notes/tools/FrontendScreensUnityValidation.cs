@@ -109,6 +109,7 @@ public static class FrontendScreensUnityValidation
     {
       var decoder = Field(video, "decoder");
       var worker = (System.Threading.Thread)Field(decoder, "worker");
+
       Check(!worker.IsAlive, "Hidden title screen kept a decoding worker alive.");
     }
   }
@@ -130,6 +131,7 @@ public static class FrontendScreensUnityValidation
     {
       var controller = UnityEngine.Object.FindAnyObjectByType<Assets.Code.UI.Frontend.FrontendController>();
       var document = UnityEngine.Object.FindAnyObjectByType<UIDocument>();
+
       if (document == null && stage != 11)
       {
         return;
@@ -188,6 +190,7 @@ public static class FrontendScreensUnityValidation
         var load = root.Q<Button>("load").worldBound;
         var exit = root.Q<Button>("exit").worldBound;
         var options = root.Q<Button>("options").worldBound;
+
         Check(exit.center.y - load.center.y > load.center.y - options.center.y, "Exit is missing the larger gap after Load.");
         Check(root.Q<Label>("build-version").text == "v0.1.0 OpenSH2", "Build version label is incorrect.");
         Capture("title-menu");
@@ -253,6 +256,7 @@ public static class FrontendScreensUnityValidation
       {
         var viewport = root.Q("screen-host").worldBound;
         var bounds = root.Q("screen-frame").worldBound;
+
         Check(Mathf.Abs(bounds.width / bounds.height - 4f / 3f) < .001, "Reference frame stretched.");
         Check(bounds.xMin >= viewport.xMin - 1 && bounds.yMin >= viewport.yMin - 1 && bounds.xMax <= viewport.xMax + 1 && bounds.yMax <= viewport.yMax + 1, "Screen overflows viewport.");
         foreach (var name in Names)
@@ -297,6 +301,7 @@ public static class FrontendScreensUnityValidation
           Submit(root.Q<Button>("previous-menu"));
           frame = Time.frameCount;
           stage = 7;
+
           return;
         }
 

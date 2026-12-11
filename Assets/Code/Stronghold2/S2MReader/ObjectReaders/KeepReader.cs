@@ -65,6 +65,7 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
         int position = header + 8 + 101;
         float x = System.BitConverter.ToSingle(payload, position), y = System.BitConverter.ToSingle(payload, position + 4),
           z = System.BitConverter.ToSingle(payload, position + 8);
+
         if (float.IsNaN(x) || float.IsInfinity(x) || float.IsNaN(y) || float.IsInfinity(y)
           || float.IsNaN(z) || float.IsInfinity(z))
         {
