@@ -1,0 +1,57 @@
+# Project Code Style Guide
+
+## General Rules
+- Use 2-space indentation for C#
+- Avoid trailing whitespace at the end of lines
+- Use UTF-8 file encoding
+- It is better if code is verbose and spacious rather than compact in style
+- Parameter lists longer than two parameters should favor being placed on multiple lines
+  - Don't:
+  ```
+  public someFunc(x,y,z,a,b,c)
+  ```
+  - Do
+  ```
+  public someFunc(
+    x,
+    y,
+    z,
+    a,
+    b,
+    c
+    )
+  ```
+
+## Naming Conventions
+- **Classes & Interfaces & Functions** PascalCase (E.g., MyClass)
+
+## C#
+- **Constants**: Use UPPER_SNAKE_CASE
+- Use .NET style doc comments for classes, functions, members, and complex logic
+  - Don't use "//" style comments for documentation of classes, functions, or members/properties - for inline code it is okay
+  - E.g. do:
+  ```csharp
+    /// <summary>Example</summary>
+  ```
+  - Do not add empty documentation/summary blocks
+- Write cleanly formatted code and avoid line-stuffing after semicolons. Value putting code on individual lines.
+  - Do not: `var model = db.Set<XYX>.Entity(); model.Remove(); Console.WriteLine()`
+  - Do:
+  ```csharp
+    var model = db.Set<XYZ>.Entity();
+    model.Remove();
+    Console.WriteLine()
+  ```
+- Use double spacing to separate if condition blocks or complex logic in code bodies. For example, if an if condition is a validation step and will throw or return, then code that comes after it should have a newline between the condition code and the return.
+  - E.g.;
+  ```csharp
+    if (string.IsNullOrEmpty(someVariable)) {
+      throw new ValidationException("XYZ");
+    }
+
+    someVariable.ToString();
+  ```
+  Notice the empty line between the throw conditional block and the code following after it
+- Prefer to put individual database models in their own files. Do not define multiple model classes in one file
+- Attributes should be above their defining line and not on the same line
+  - Except when in function parameter list. They can be adjacent to the defined parameter.
