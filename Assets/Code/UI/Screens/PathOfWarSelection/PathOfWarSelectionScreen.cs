@@ -8,8 +8,8 @@ namespace Assets.Code.UI.Screens.PathOfWarSelection
 {
   internal sealed class PathOfWarSelectionScreen : IFrontendScreen
   {
-    private const string Art = Constants.GamePath + "/ui/war_peace_menu/";
-    private const string General = Constants.GamePath + "/ui/general/";
+    private static string Art = Game.GetInstance().Configs.GamePath + "/ui/war_peace_menu/";
+    private static string General = Game.GetInstance().Configs.GamePath + "/ui/general/";
     private readonly VisualElement root;
     private readonly Action back;
     private readonly Action campaign;
@@ -33,7 +33,7 @@ namespace Assets.Code.UI.Screens.PathOfWarSelection
       BindMode("war-campaign", Art + "war_campaign.jpg", "Play the 'Lost King' campaign");
       BindMode("war-kingmaker", Art + "war_kingmaker.jpg", "Skirmish for the crown, in a Kingmaker\nchallenge");
       BindMode("war-siege", Art + "war_siege.jpg", "Relive history. Siege a real castle!");
-      BindMode("war-conquest-trail", Constants.GamePath + "/ui/gold_edition/war_conquest.jpg", "Seige and defend the Strongholds of Europe as\nyou conquer the continent.");
+      BindMode("war-conquest-trail", Game.GetInstance().Configs.GamePath + "/ui/gold_edition/war_conquest.jpg", "Seige and defend the Strongholds of Europe as\nyou conquer the continent.");
       BindMode("war-custom", Art + "warpeace_custom.jpg", "Load a user created scenario");
       var previous = root.Q<Button>("war-previous-menu");
       SetArtwork(previous.Q(className: "normal-art"), General + "nav_left.tga");

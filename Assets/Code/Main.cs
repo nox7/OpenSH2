@@ -33,6 +33,8 @@ public class Main : MonoBehaviour
     }
   }
 
+  [SerializeField] private string GameDirectory = "C:\\Steam\\steamapps\\common\\Stronghold 2";
+
   [Min(0.0001f)]
   [Tooltip("Uniform scale for all map-rendered objects: terrain, water, and vegetation. Keep all map renderers parented to this root so their coordinates remain aligned.")]
   [SerializeField]
@@ -251,8 +253,7 @@ public class Main : MonoBehaviour
         loadStages.Add($"{name} {elapsed - previousStage:F3}s");
         previousStage = elapsed;
       }
-
-      string gameInstallPath = Constants.GamePath;
+      string gameInstallPath = GameDirectory;
       var mapFile = S2MFileLoader.Load(mapPath);
 
       RecordStage("map decoding");
