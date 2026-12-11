@@ -33,3 +33,16 @@ The following bugs are known and will be fixed in OpenSH2.
 - The map editor shows the wrong lord name when using _Specific Lord kills_. Lord Barclay shows as Olaf and Olaf shows as Player
   - This is similar to the above bug and most likely is reading from the wrong lords enum (as lord indices are different for different triggers). Not all enums have the Player available in the cases.
 - The map editor doesn't correct save the right flag numbers in the _Redirect Village Output_ action. The target flag number is saved as the source and vice versa.
+
+## Getting Started Contributing
+- Naturally, download Unity. Currently, this project uses  Unity 6000.4.7f1.
+- Have Stronghold2 installed into `C:/Steam/steamapps/common/Stronghold 2`
+  - Alternatively, you may edit `Assets/Code/Constants.cs` to change this game path
+- Build the Granny2 converter with the `dotnet build` command:
+  - `dotnet build ./Tools/Granny2MeshConverter/Granny2MeshConverter.csproj -c Release`
+  - OpenSH2 will look for this in `./Tools/Granny2MeshConverter/bin/Release/net48` when loading models/animations.
+- Build the embedded FFmpeg plug-ins for Bink file playing (Currently, only works on Windows)
+  - `.\Tools\EmbeddedFFmpeg\Setup.ps1` from PowerShell while in the OpenSH2 directory
+- Open Unity, then open the game's main scene found in `Scenes/GameMainScene` and you can run the game
+
+**Note**: First time loading maps may incur a loading time because the .gr2 meshes are being converted for use in Unity when you load a map. These get cached and loads become faster.
