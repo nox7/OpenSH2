@@ -83,29 +83,17 @@ namespace Assets.Code.UI.Hud
 
       slot.RegisterCallback<GeometryChangedEvent>(Resize);
       slot.RegisterCallback<PointerDownEvent>(OnPointerDown);
-      cameraControls.TryHandleScroll = TryZoom;
+      slot.RegisterCallback<WheelEvent>(OnWheel);
       ResizeMarkers(slot.contentRect.size);
     }
 
     /// <summary>Consumes wheel input over the minimap, including at both zoom limits.</summary>
-    private bool TryZoom(Vector2 pointer, float notches)
+    private void OnWheel(WheelEvent evt)
     {
-      if (markers == null || slot.panel == null || !slot.visible)
-      {
-        return false;
-      }
+      evt.StopPropagation();
 
-      pointer.y = Screen.height - pointer.y;
-      var panelPoint = RuntimePanelUtils.ScreenToPanel(slot.panel, pointer);
-      var local = slot.WorldToLocal(panelPoint);
-
-      if (!slot.contentRect.Contains(local))
-      {
-        return false;
-      }
-
+      float notches = -evt.delta.y / WheelEvent.scrollDeltaPerTick;
       zoomLevel = Mathf.Clamp(zoomLevel + notches, 0, ZOOM_NOTCHES);
-      return true;
     }
 
     /// <summary>Inverts the displayed projection, ignoring clicks beyond the playable map.</summary>
@@ -349,11 +337,7 @@ namespace Assets.Code.UI.Hud
     /// <summary>Disconnects the terrain and drops both runtime textures on map exit.</summary>
     public void Release()
     {
-      if (cameraControls != null && cameraControls.TryHandleScroll == TryZoom)
-      {
-        cameraControls.TryHandleScroll = null;
-      }
-
+      slot?.UnregisterCallback<WheelEvent>(OnWheel);
       slot?.UnregisterCallback<GeometryChangedEvent>(Resize);
       slot?.UnregisterCallback<PointerDownEvent>(OnPointerDown);
       terrain?.Dispose();

@@ -1,7 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="CommandBar.uss" />
-    <ui:Image name="frame" picking-mode="Ignore" />
-    <ui:Image name="parchment" picking-mode="Ignore" />
+    <ui:Image name="frame" />
+    <ui:Image name="parchment" />
     <!-- The atlas packs spare icons inside the L-shaped radar opening. -->
     <ui:VisualElement name="minimap-slot">
         <ui:Image name="minimap-terrain" picking-mode="Ignore" />

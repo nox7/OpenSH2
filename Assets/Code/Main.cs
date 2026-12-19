@@ -10,6 +10,7 @@ using Assets.Code.UI.Hud;
 using Assets.Code.Player;
 using Assets.Code.Lighting;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.Serialization;
 
 [DefaultExecutionOrder(-1000)]
@@ -195,17 +196,12 @@ public class Main : MonoBehaviour
     {
       return;
     }
-#if ENABLE_INPUT_SYSTEM
-    if (UnityEngine.InputSystem.Keyboard.current?.pKey.wasPressedThisFrame == true)
+
+    if (Keyboard.current?.pKey.wasPressedThisFrame == true)
     {
       game.IsPaused = !game.IsPaused;
     }
-#else
-    if (Input.GetKeyDown(KeyCode.P))
-    {
-      game.IsPaused = !game.IsPaused;
-    }
-#endif
+
     game.Simulation.Speed = float.IsNaN(gameSpeed) || float.IsInfinity(gameSpeed) ? 1 : Mathf.Max(0, gameSpeed);
     game.Simulation.Advance(Time.unscaledDeltaTime);
     game.AI?.Scheduler.Advance(game.Simulation.DeltaTime);
@@ -226,6 +222,9 @@ public class Main : MonoBehaviour
   private Camera previousBuildingViewCamera;
   public Camera PlayerCamera => localPlayer?.Camera;
   public PlayerCameraController PlayerControls => localPlayer?.Controls;
+
+  /// <summary>Shared pointer routing for the active map's camera, HUD and world tools.</summary>
+  public WorldInputRouter WorldInput => PlayerControls?.WorldInput;
 
   private GameObject mapWorld;
   private MapHud mapHud;
@@ -546,7 +545,7 @@ public class Main : MonoBehaviour
       buildingRenderSettings.ViewCamera = localPlayer.Camera;
       RecordStage("local player camera/controls");
       mapHud = new MapHud();
-      mapHud.Show(gameInstallPath);
+      mapHud.Show(gameInstallPath, WorldInput);
       mapHud.Minimap.Initialize(
         mapFile,
         mapWorld.transform,

@@ -1,4 +1,5 @@
 using System;
+using Assets.Code.Player;
 using Assets.Code.UI.Assets;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -12,6 +13,8 @@ namespace Assets.Code.UI.Hud
     private readonly RuntimeUiAssets assets = new();
     private GameObject host;
     private PanelSettings panel;
+    private WorldInputRouter input;
+    private VisualElement root;
 
     /// <summary>Map-local category state and selection notifications for command panels.</summary>
     public CommandBar Commands { get; private set; }
@@ -20,7 +23,7 @@ namespace Assets.Code.UI.Hud
     public MinimapView Minimap { get; private set; }
 
     /// <summary>Mounts the HUD independently of the frontend document that closes after loading.</summary>
-    public void Show(string installation)
+    public void Show(string installation, WorldInputRouter input)
     {
       // A child of Main would inherit the frontend UIDocument and disappear with it.
       host = new GameObject("Map HUD");
@@ -34,9 +37,12 @@ namespace Assets.Code.UI.Hud
       document.panelSettings = panel;
       document.visualTreeAsset = Resources.Load<VisualTreeAsset>("OpenSH2/Hud/MapHud");
 
-      var root = document.rootVisualElement;
+      root = document.rootVisualElement;
       root.pickingMode = PickingMode.Ignore;
       root.style.flexGrow = 1;
+
+      this.input = input;
+      input.Register(root);
 
       Commands = new CommandBar(
         root.Q("command-bar"),
@@ -50,6 +56,9 @@ namespace Assets.Code.UI.Hud
     /// <summary>Hides the old map immediately, including during a same-frame reload.</summary>
     public void Dispose()
     {
+      input?.Unregister(root);
+      input = null;
+      root = null;
       Commands = null;
 
       if (Minimap != null)

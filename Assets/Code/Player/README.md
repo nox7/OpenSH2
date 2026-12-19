@@ -29,7 +29,9 @@ Movement and keyboard rotation use unscaled frame time,
 so pausing/speed changes do not freeze or accelerate the camera. The focus stays
 inside the map's world bounds when panning; an off-map rotation pivot can move
 back toward the map without snapping to the boundary. Keyboard/mouse input is read only during PLAYING
-and while the application has focus. New Input System and legacy input are supported.
+and while the application has focus. OpenSH2 uses Unity’s Input System exclusively.
+The camera reads keyboard movement directly and receives mouse gestures through
+`WorldInputRouter` so HUD interactions do not affect the world behind them.
 
 `CameraSurface` explicitly opts geometry into camera rays. Terrain, building and
 wall renderers attach it to their own roots, including newly constructed building

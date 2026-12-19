@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Assets.Code.Player
 {
@@ -15,16 +16,12 @@ namespace Assets.Code.Player
     private float moveElapsed;
     public float CurrentMoveSpeed { get; private set; }
     private RaycastHit[] hits = new RaycastHit[32];
-#if !ENABLE_INPUT_SYSTEM
-    private float previousMouseX;
-    private bool mousePositionReady;
-#endif
     public Camera ViewCamera { get; private set; }
     public Vector3 Focus => focus;
     public float SurfaceDistance => distance;
 
-    /// <summary>Lets the HUD consume wheel notches at a bottom-left screen position before camera zoom.</summary>
-    internal Func<Vector2, float, bool> TryHandleScroll { get; set; }
+    /// <summary>Shared map pointer input after UI Toolkit has processed its events.</summary>
+    public WorldInputRouter WorldInput { get; } = new();
 
     public void Initialize(
       PlayerCameraSettings settings,
@@ -95,13 +92,11 @@ namespace Assets.Code.Player
       }
 
       Vector2 movement = Vector2.zero;
-      Vector2 pointer = Vector2.zero;
-      float scroll = 0, rotation = 0, drag = 0;
+      float rotation = 0;
 
       if (Application.isFocused)
       {
-#if ENABLE_INPUT_SYSTEM
-        var keyboard = UnityEngine.InputSystem.Keyboard.current;
+        var keyboard = Keyboard.current;
 
         if (keyboard != null)
         {
@@ -109,57 +104,16 @@ namespace Assets.Code.Player
           movement = new Vector2((keyboard.dKey.isPressed ? 1 : 0) - (keyboard.aKey.isPressed ? 1 : 0),
             (keyboard.wKey.isPressed ? 1 : 0) - (keyboard.sKey.isPressed ? 1 : 0));
         }
-
-        var mouse = UnityEngine.InputSystem.Mouse.current;
-
-        if (mouse != null)
-        {
-          pointer = mouse.position.ReadValue();
-          scroll = mouse.scroll.ReadValue().y;
-
-          if (mouse.middleButton.isPressed)
-          {
-            drag = mouse.delta.ReadValue().x;
-          }
-        }
-#else
-        movement = new Vector2((Input.GetKey(KeyCode.D) ? 1 : 0) - (Input.GetKey(KeyCode.A) ? 1 : 0),
-          (Input.GetKey(KeyCode.W) ? 1 : 0) - (Input.GetKey(KeyCode.S) ? 1 : 0));
-        pointer = Input.mousePosition;
-        scroll = Input.mouseScrollDelta.y;
-        rotation = (Input.GetKey(KeyCode.Q) ? 1 : 0) - (Input.GetKey(KeyCode.E) ? 1 : 0);
-
-        if (mousePositionReady && Input.GetMouseButton(2))
-        {
-          drag = Input.mousePosition.x - previousMouseX;
-        }
-#endif
-      }
-#if !ENABLE_INPUT_SYSTEM
-      previousMouseX = Input.mousePosition.x;
-      mousePositionReady = Application.isFocused;
-#endif
-      if (scroll != 0)
-      {
-        float notches = scroll;
-#if ENABLE_INPUT_SYSTEM
-        // Keep the existing world camera sensitivity independent of HUD notch counting.
-        scroll /= 120f;
-#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
-        if (UnityEngine.InputSystem.InputSystem.settings.scrollDeltaBehavior ==
-            UnityEngine.InputSystem.InputSettings.ScrollDeltaBehavior.KeepPlatformSpecificInputRange)
-        {
-          notches /= 120f;
-        }
-#endif
-#endif
-        if (TryHandleScroll?.Invoke(pointer, notches) == true)
-        {
-          scroll = 0;
-        }
       }
 
-      ApplyInput(movement, scroll, Time.unscaledDeltaTime, rotation, drag);
+      WorldInput.Sample();
+      ApplyInput(
+        movement,
+        WorldInput.Scroll,
+        Time.unscaledDeltaTime,
+        rotation,
+        WorldInput.RotationDrag
+        );
     }
 
     /// <summary>Centers the camera on a terrain point while retaining heading and orbit distance.</summary>
@@ -245,6 +199,7 @@ namespace Assets.Code.Player
 
     private void OnDisable()
     {
+      WorldInput.Reset();
       moveElapsed = 0;
       CurrentMoveSpeed = 0;
     }
