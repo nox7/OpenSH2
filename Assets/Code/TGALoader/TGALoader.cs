@@ -93,13 +93,19 @@ public static class TGALoader
     return tex;
   }
 
-  private static int GetPixelIndex(int pixelIndex, int width, int height, bool isTopOrigin)
+  private static int GetPixelIndex(
+    int pixelIndex,
+    int width,
+    int height,
+    bool isTopOrigin
+    )
   {
     if (isTopOrigin)
     {
       int x = pixelIndex % width;
       int y = pixelIndex / width;
       int flippedY = height - 1 - y;
+
       return (flippedY * width) + x;
     }
 
@@ -112,6 +118,7 @@ public static class TGALoader
     byte green = reader.ReadByte();
     byte red = reader.ReadByte();
     byte alpha = bytesPerPixel == 4 ? reader.ReadByte() : (byte)255;
+
     return new Color32(red, green, blue, alpha);
   }
 }

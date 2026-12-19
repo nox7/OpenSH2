@@ -41,6 +41,7 @@ namespace Assets.Code.Stronghold2.S2MReader.ObjectReaders
 
       // Read 4 object-terminator bytes (AF1EFFFF)
       var terminator = reader.ReadInt32();
+
       if (terminator != S2MReaderUtils.TrailerMarker)
       {
         throw new InvalidDataException($"Invalid object terminator. Got {terminator:X8}");

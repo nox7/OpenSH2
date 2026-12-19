@@ -15,14 +15,20 @@ namespace Assets.Code.Stronghold2.ModelRendering
 
     internal void Validate()
     {
-      Check(Vegetation, nameof(Vegetation)); Check(Rocks, nameof(Rocks));
-      Check(NaturalStone, nameof(NaturalStone)); Check(Grass, nameof(Grass)); Check(Crops, nameof(Crops));Check(AppleTrees,nameof(AppleTrees));
+      Check(Vegetation, nameof(Vegetation));
+      Check(Rocks, nameof(Rocks));
+      Check(NaturalStone, nameof(NaturalStone));
+      Check(Grass, nameof(Grass));
+      Check(Crops, nameof(Crops));
+      Check(AppleTrees, nameof(AppleTrees));
     }
 
     private static void Check(float value, string name)
     {
       if (!(value > 0f) || float.IsInfinity(value))
+      {
         throw new ArgumentOutOfRangeException(name, "Model scale must be finite and positive.");
+      }
     }
 
     internal float For(SceneryKind kind) => kind switch
@@ -31,7 +37,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
       SceneryKind.Rocks => Rocks,
       SceneryKind.IronOre => Rocks,
       SceneryKind.NaturalStone => NaturalStone,
-      SceneryKind.AppleTree => Crops*AppleTrees,
+      SceneryKind.AppleTree => Crops * AppleTrees,
       SceneryKind.Hops or SceneryKind.Wheat => Crops,
       SceneryKind.Grass => Grass,
       _ => 1f

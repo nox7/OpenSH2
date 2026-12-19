@@ -3,6 +3,9 @@ This project is an open-source implementation of an engine that will play the St
 
 All game source is in C# and will be in the `Assets/Code` directory. We are using Unity 6.4 (6000.4.7f1) for this project.
 
+## Syntax Style and Formatting
+Always follow `./CODESTYLE.md` when writing code for the project.
+
 ## Video Files
 Original Stronghold 2 files are in Bink video format (.bik files) and the runtime/SDK for this is proprietary and requires a license. Reading the files and using FFMPEG to convert them doesn't.
 
@@ -22,6 +25,9 @@ Layered on top of both videos is the UI Toolkit menu. Play opens the war/peace s
 ## S2M Binary File Format
 The format is currently being documented and notes on how .s2m files are structured is in the `Notes/FileFormats/S2M` directory.
 
+## AI-Created Tools
+Try to keep all AI-created tooling in `Notes/tools` and remove any temporary tools or files once you are done with them.
+
 ## Local User Data
 Versioned per-OS-user configuration/progress is in `Assets/Code/UserData`, stored at
 `%LOCALAPPDATA%/OpenSH2/profile.json` separately from save files. Campaign selection
@@ -30,21 +36,3 @@ opens it. The temporary `CampaignProgress.CompleteAllForLocalTesting` override m
 all chapters completed for current local testing without changing stored progress.
 Campaign launch records attempts through `UserProfileStore`; victory handling must call
 `CompleteWarChapter` once implemented. Chapter selection alone must not change progress.
-
-## Local Player Camera
-After map initialization, `Main` creates `Player/LocalPlayerSession`, assigns its
-camera to `buildingRenderSettings.ViewCamera`, then enters PLAYING. Tune the live
-serialized `PlayerCameraSettings` on Main for angle/FOV, speed and ray-distance
-zoom limits. WASD follows the camera's heading on the ground plane (pitch does not
-add altitude); wheel input zooms in customizable steps (default 40 map units). Q/E
-and horizontal middle-button drag rotate the heading at customizable speeds. Panning
-preserves altitude unless a surface-ray zoom limit is violated. Movement/keyboard
-rotation use unscaled time. Pan speed ramps linearly from Initial Move Speed to
-Max Move Speed over Move Speed Interpolation Time; releasing movement resets the ramp. `CameraSurface` marks only
-terrain/building/wall renderer roots for surface ray hits, excluding foliage and
-actors. Map cleanup restores the scene camera and previous building-camera override.
-
-Camera rotation uses a separate terrain-only centre-ray pivot. Terrain roots mark
-`CameraSurface.IsTerrain`; buildings still constrain height/zoom but never define
-the orbit centre. Rays missing terrain use the lowest-terrain-height plane beyond
-the map edge, without clamping the rotation pivot to the map boundary.

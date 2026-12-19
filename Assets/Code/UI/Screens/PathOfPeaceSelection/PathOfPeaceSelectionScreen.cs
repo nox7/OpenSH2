@@ -8,8 +8,8 @@ namespace Assets.Code.UI.Screens.PathOfPeaceSelection
 {
   internal sealed class PathOfPeaceSelectionScreen : IFrontendScreen
   {
-    private const string Art = Constants.GamePath + "/ui/war_peace_menu/";
-    private const string General = Constants.GamePath + "/ui/general/";
+    private static string Art = Game.GetInstance().Configs.GamePath + "/ui/war_peace_menu/";
+    private static string General = Game.GetInstance().Configs.GamePath + "/ui/general/";
     private readonly VisualElement root;
     private readonly Action back;
     private readonly RuntimeUiAssets assets = new();
@@ -20,6 +20,7 @@ namespace Assets.Code.UI.Screens.PathOfPeaceSelection
     {
       this.root = root;
       this.back = back;
+
       SetArtwork(root.Q("peace-selection-background"), Art + "background_lion_side.jpg");
       context = new ScreenContext(root.Q<Label>("peace-selection-description"), preview: root.Q<Image>("peace-selection-preview"));
       BindMode("peace-sim-campaign", "peace_simcampaign.jpg", "Help the King rebuild the county, in this gentler\nSim campaign");
@@ -31,10 +32,17 @@ namespace Assets.Code.UI.Screens.PathOfPeaceSelection
       context.Bind(previous, "Previous menu");
       previous.clicked += back;
       font = Font.CreateDynamicFontFromOSFont(new[] { "Georgia", "Times New Roman" }, 28);
-      if (font != null) root.style.unityFontDefinition = FontDefinition.FromFont(font);
+      if (font != null)
+      {
+        root.style.unityFontDefinition = FontDefinition.FromFont(font);
+      }
     }
 
-    private void BindMode(string name, string preview, string description)
+    private void BindMode(
+      string name,
+      string preview,
+      string description
+      )
     {
       var button = root.Q<Button>(name);
       SetArtwork(button.Q(className: "normal-art"), UIAssets.FancyButtonTexture);
@@ -45,19 +53,38 @@ namespace Assets.Code.UI.Screens.PathOfPeaceSelection
     private void SetArtwork(VisualElement element, string path)
     {
       var texture = assets.Load(path);
-      if (texture != null) element.style.backgroundImage = new StyleBackground(texture);
+      if (texture != null)
+      {
+        element.style.backgroundImage = new StyleBackground(texture);
+      }
     }
 
-    public void Show() { root.style.display = DisplayStyle.Flex; context.Show(); root.Focus(); }
-    public void Hide() { context.Hide(); root.style.display = DisplayStyle.None; }
-    public void Tick() { }
+    public void Show()
+    {
+      root.style.display = DisplayStyle.Flex;
+      context.Show();
+      root.Focus();
+    }
+
+    public void Hide()
+    {
+      context.Hide();
+      root.style.display = DisplayStyle.None;
+    }
+
+    public void Tick()
+    { }
+
     public void Dispose()
     {
       Hide();
       root.Q<Button>("peace-previous-menu").clicked -= back;
       context.Dispose();
       assets.Dispose();
-      if (font != null) UnityEngine.Object.Destroy(font);
+      if (font != null)
+      {
+        UnityEngine.Object.Destroy(font);
+      }
     }
   }
 }

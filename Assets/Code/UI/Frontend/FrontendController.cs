@@ -41,20 +41,26 @@ namespace Assets.Code.UI.Frontend
       panel.themeStyleSheet = Resources.Load<ThemeStyleSheet>("OpenSH2/Frontend/FrontendTheme");
       panel.scaleMode = PanelScaleMode.ConstantPixelSize;
       panel.sortingOrder = 1000;
+
       document = gameObject.AddComponent<UIDocument>();
       document.panelSettings = panel;
       document.visualTreeAsset = Resources.Load<VisualTreeAsset>("OpenSH2/Frontend/Frontend");
       if (document.visualTreeAsset == null)
+      {
         throw new System.InvalidOperationException("OpenSH2 frontend UXML is missing.");
+      }
+
       var root = document.rootVisualElement;
       root.style.flexGrow = 1;
       root.style.unityFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
       loading = root.Q("loading-screen");
       intro = root.Q("intro-screen");
       screenHost = root.Q("screen-host");
+
       intro.RegisterCallback<PointerDownEvent>(OnIntroPointerDown);
       viewport = new FrontendViewport(screenHost);
       screenRouter = new FrontendScreenRouter();
+
       screenRouter.Register(FrontendScreenId.MainMenu, () => mainMenu = new MainMenuScreen(root.Q("menu-screen"),
         () => screenRouter.Navigate(FrontendScreenId.WarPeace)));
       screenRouter.Register(FrontendScreenId.WarPeace, () => new WarPeaceScreen(root.Q("war-peace-screen"),
@@ -68,7 +74,13 @@ namespace Assets.Code.UI.Frontend
         () => screenRouter.Navigate(FrontendScreenId.CampaignSelection)));
       screenRouter.Register(FrontendScreenId.CampaignSelection, () => new CampaignSelectionScreen(root.Q("campaign-selection-screen"),
         () => screenRouter.Navigate(FrontendScreenId.PathOfWarSelection), new UserProfileStore(),
-        chapter => { if (!mapLoading) StartCoroutine(LaunchCampaign(chapter)); }));
+        chapter =>
+        {
+          if (!mapLoading)
+          {
+            StartCoroutine(LaunchCampaign(chapter));
+          }
+        }));
       StartCoroutine(Startup());
     }
 
@@ -83,14 +95,27 @@ namespace Assets.Code.UI.Frontend
       yield return null;
       yield return null;
       System.Threading.Tasks.Task task;
-      try { task = loadCampaign(chapter); }
-      catch (System.Exception error) { CampaignLoadFailed(error); yield break; }
-      while (!task.IsCompleted) yield return null;
+      try
+      {
+        task = loadCampaign(chapter);
+      }
+      catch (System.Exception error)
+      {
+        CampaignLoadFailed(error);
+        yield break;
+      }
+
+      while (!task.IsCompleted)
+      {
+        yield return null;
+      }
+
       if (task.IsFaulted || task.IsCanceled)
       {
         CampaignLoadFailed(task.Exception?.GetBaseException() ?? new System.OperationCanceledException("Map loading was interrupted."));
         yield break;
       }
+
       mapLoading = false;
       // Hide and dispose all frontend video/artwork resources after the world is ready.
       enabled = false;
@@ -128,7 +153,12 @@ namespace Assets.Code.UI.Frontend
       skipRequested = false;
       introVideo = new BinkVideoSurface(intro.Q<Image>("intro-video"), originalPath, false,
         audioParent: transform, withAudio: true);
-      while (!introVideo.IsFinished && !skipRequested) yield return null;
+
+      while (!introVideo.IsFinished && !skipRequested)
+      {
+        yield return null;
+      }
+
       introVideo.Dispose();
       introVideo = null;
       // A click skips only the current video, never the next video or a menu control.
@@ -137,7 +167,11 @@ namespace Assets.Code.UI.Frontend
 
     private void OnIntroPointerDown(PointerDownEvent evt)
     {
-      if (evt.button != 0 || introVideo == null) return;
+      if (evt.button != 0 || introVideo == null)
+      {
+        return;
+      }
+
       skipRequested = true;
       evt.StopPropagation();
     }
@@ -145,7 +179,9 @@ namespace Assets.Code.UI.Frontend
     private void Show(VisualElement screen)
     {
       loading.style.display = loading == screen ? DisplayStyle.Flex : DisplayStyle.None;
+
       intro.style.display = intro == screen ? DisplayStyle.Flex : DisplayStyle.None;
+
       screenHost.style.display = screenHost == screen ? DisplayStyle.Flex : DisplayStyle.None;
     }
 
@@ -163,10 +199,18 @@ namespace Assets.Code.UI.Frontend
       screenRouter?.Dispose();
       screenRouter = null;
       mainMenu = null;
+
       viewport?.Dispose();
       intro?.UnregisterCallback<PointerDownEvent>(OnIntroPointerDown);
-      if (document != null) Destroy(document);
-      if (panel != null) Destroy(panel);
+      if (document != null)
+      {
+        Destroy(document);
+      }
+
+      if (panel != null)
+      {
+        Destroy(panel);
+      }
     }
   }
 }

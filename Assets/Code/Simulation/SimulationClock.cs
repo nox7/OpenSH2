@@ -11,8 +11,17 @@ namespace Assets.Code.Simulation
     public float Speed
     {
       get => speed;
-      set { if(float.IsNaN(value) || float.IsInfinity(value) || value<0)throw new ArgumentOutOfRangeException(nameof(value));speed=value; }
+      set
+      {
+        if (float.IsNaN(value) || float.IsInfinity(value) || value < 0)
+        {
+          throw new ArgumentOutOfRangeException(nameof(value));
+        }
+
+        speed = value;
+      }
     }
+
     public double ElapsedSeconds { get; private set; }
     public float DeltaTime { get; private set; }
 
@@ -26,7 +35,10 @@ namespace Assets.Code.Simulation
     public void Advance(float seconds)
     {
       if (float.IsNaN(seconds) || float.IsInfinity(seconds) || seconds < 0)
+      {
         throw new ArgumentOutOfRangeException(nameof(seconds));
+      }
+
       DeltaTime = IsPaused ? 0 : seconds * speed;
       ElapsedSeconds += DeltaTime;
     }

@@ -7,7 +7,8 @@ namespace Assets.Code.Lighting
 {
   public sealed class AtmosphereRendererFeature : ScriptableRendererFeature
   {
-    [SerializeField] private Shader atmosphereShader;
+    [SerializeField]
+    private Shader atmosphereShader;
     private Material material;
     private AtmospherePass pass;
 
@@ -22,11 +23,32 @@ namespace Assets.Code.Lighting
     {
       var controller = AtmosphereController.Active;
       var camera = renderingData.cameraData;
-      if (material == null || controller == null || controller.Settings == null) return;
-      if (camera.cameraType != CameraType.Game && camera.cameraType != CameraType.SceneView) return;
-      if (camera.renderType == CameraRenderType.Overlay) return;
-      if (camera.isSceneViewCamera && !controller.Settings.ShowInSceneView) return;
-      if (!controller.Settings.FogEnabled && !controller.Settings.SunRaysEnabled) return;
+
+      if (material == null || controller == null || controller.Settings == null)
+      {
+        return;
+      }
+
+      if (camera.cameraType != CameraType.Game && camera.cameraType != CameraType.SceneView)
+      {
+        return;
+      }
+
+      if (camera.renderType == CameraRenderType.Overlay)
+      {
+        return;
+      }
+
+      if (camera.isSceneViewCamera && !controller.Settings.ShowInSceneView)
+      {
+        return;
+      }
+
+      if (!controller.Settings.FogEnabled && !controller.Settings.SunRaysEnabled)
+      {
+        return;
+      }
+
       renderer.EnqueuePass(pass);
     }
 
@@ -35,7 +57,12 @@ namespace Assets.Code.Lighting
     private sealed class AtmospherePass : ScriptableRenderPass
     {
       private readonly Material material;
-      private sealed class PassData { public TextureHandle Source; public Material Material; }
+
+      private sealed class PassData
+      {
+        public TextureHandle Source;
+        public Material Material;
+      }
 
       public AtmospherePass(Material material)
       {
@@ -43,6 +70,7 @@ namespace Assets.Code.Lighting
         // Opaque geometry and sky are fogged before transparent water and UI.
         renderPassEvent = RenderPassEvent.BeforeRenderingTransparents;
         requiresIntermediateTexture = true;
+
         ConfigureInput(ScriptableRenderPassInput.Depth);
       }
 
@@ -50,7 +78,12 @@ namespace Assets.Code.Lighting
       {
         var controller = AtmosphereController.Active;
         var resources = frameData.Get<UniversalResourceData>();
-        if (controller == null || resources.isActiveTargetBackBuffer) return;
+
+        if (controller == null || resources.isActiveTargetBackBuffer)
+        {
+          return;
+        }
+
         AtmosphereSettings s = controller.Settings;
         material.SetColor("_FogColor", controller.CurrentFogColor);
         material.SetColor("_RayColor", controller.CurrentSunColor * (s.SunRaysEnabled ? s.SunRayIntensity : 0f));
@@ -65,6 +98,7 @@ namespace Assets.Code.Lighting
         var desc = graph.GetTextureDesc(source);
         desc.name = "OpenSH2 Atmosphere";
         desc.clearBuffer = false;
+
         TextureHandle destination = graph.CreateTexture(desc);
         using (var builder = graph.AddRasterRenderPass<PassData>("OpenSH2 Fog and Sun Rays", out var data))
         {
@@ -72,7 +106,11 @@ namespace Assets.Code.Lighting
           data.Material = material;
           builder.UseTexture(source);
           builder.UseTexture(resources.cameraDepthTexture);
-          if (resources.mainShadowsTexture.IsValid()) builder.UseTexture(resources.mainShadowsTexture);
+          if (resources.mainShadowsTexture.IsValid())
+          {
+            builder.UseTexture(resources.mainShadowsTexture);
+          }
+
           builder.UseAllGlobalTextures(true);
           builder.SetRenderAttachment(destination, 0);
           builder.SetRenderFunc((PassData d, RasterGraphContext context) =>

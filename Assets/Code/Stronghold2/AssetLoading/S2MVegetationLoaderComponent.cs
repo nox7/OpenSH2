@@ -8,12 +8,18 @@ namespace Assets.Code.Stronghold2.AssetLoading
   /// <summary>Loads map-referenced vegetation assets; it does not create Unity render objects.</summary>
   public sealed class S2MVegetationLoaderComponent : MonoBehaviour
   {
-    [SerializeField] private S2MMapLoader mapLoader;
-    [SerializeField] private string gameInstallPath = "C:/Steam/steamapps/common/Stronghold 2";
-    [SerializeField] private string converterExecutablePath;
-    [SerializeField] private string cacheDirectory;
-    [SerializeField] private bool useLowDetailMeshes;
-    [SerializeField] private bool loadWhenMapLoaded = true;
+    [SerializeField]
+    private S2MMapLoader mapLoader;
+    [SerializeField]
+    private string gameInstallPath = "C:/Steam/steamapps/common/Stronghold 2";
+    [SerializeField]
+    private string converterExecutablePath;
+    [SerializeField]
+    private string cacheDirectory;
+    [SerializeField]
+    private bool useLowDetailMeshes;
+    [SerializeField]
+    private bool loadWhenMapLoaded = true;
 
     private readonly S2MVegetationAssetLoader loader = new();
     public S2MVegetationData LoadedVegetation { get; private set; }
@@ -22,24 +28,36 @@ namespace Assets.Code.Stronghold2.AssetLoading
 
     private void OnEnable()
     {
-      if (mapLoader != null) mapLoader.MapLoaded += OnMapLoaded;
+      if (mapLoader != null)
+      {
+        mapLoader.MapLoaded += OnMapLoaded;
+      }
     }
 
     private void Start()
     {
-      if (loadWhenMapLoaded && mapLoader != null && mapLoader.IsLoaded) Load(mapLoader.LoadedMap);
+      if (loadWhenMapLoaded && mapLoader != null && mapLoader.IsLoaded)
+      {
+        Load(mapLoader.LoadedMap);
+      }
     }
 
     private void OnDisable()
     {
-      if (mapLoader != null) mapLoader.MapLoaded -= OnMapLoaded;
+      if (mapLoader != null)
+      {
+        mapLoader.MapLoaded -= OnMapLoaded;
+      }
     }
 
     [ContextMenu("Load S2M Vegetation Assets")]
     public void Load()
     {
       if (mapLoader == null || !mapLoader.IsLoaded)
+      {
         throw new InvalidOperationException("Assign an S2M map loader and load the map first.");
+      }
+
       Load(mapLoader.LoadedMap);
     }
 
@@ -56,7 +74,10 @@ namespace Assets.Code.Stronghold2.AssetLoading
 
     private void OnMapLoaded(S2MFile map)
     {
-      if (loadWhenMapLoaded) Load(map);
+      if (loadWhenMapLoaded)
+      {
+        Load(map);
+      }
     }
   }
 }

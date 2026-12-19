@@ -6,7 +6,7 @@ public class ProjectFilePostprocessor : AssetPostprocessor
   {
     // Adds a file reference to the solution
     content = content.Replace(
-      "<Solution>", 
+      "<Solution>",
       @"<Solution>\n
         <Folder Name=""/Solution Items/"">
           <File Path=""AGENTS.md"" />

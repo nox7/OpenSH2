@@ -24,50 +24,77 @@ namespace Assets.Code.Stronghold2.TerrainRendering
 
     private void OnEnable()
     {
-      if (mapLoader != null) mapLoader.MapLoaded += OnMapLoaded;
+      if (mapLoader != null)
+      {
+        mapLoader.MapLoaded += OnMapLoaded;
+      }
     }
 
     private void Start()
     {
       if (renderWhenMapLoaded && mapLoader != null && mapLoader.IsLoaded && RenderedMap != mapLoader.LoadedMap)
+      {
         RenderTerrain(mapLoader.LoadedMap);
+      }
     }
 
     private void OnDisable()
     {
-      if (mapLoader != null) mapLoader.MapLoaded -= OnMapLoaded;
+      if (mapLoader != null)
+      {
+        mapLoader.MapLoaded -= OnMapLoaded;
+      }
     }
 
     [ContextMenu("Render Loaded S2M Terrain")]
     public void RenderTerrain()
     {
       if (mapLoader == null)
+      {
         throw new InvalidOperationException("Assign an S2MMapLoader before rendering terrain.");
+      }
+
       if (!mapLoader.IsLoaded)
+      {
         throw new InvalidOperationException("Load the S2M map before rendering terrain.");
+      }
 
       RenderTerrain(mapLoader.LoadedMap);
     }
 
     public void RenderTerrain(S2MFile map)
     {
-      if (map == null) throw new ArgumentNullException(nameof(map));
+      if (map == null)
+      {
+        throw new ArgumentNullException(nameof(map));
+      }
+
       GameObject newTerrain = S2MTerrainRenderer.Render(map, transform, settings);
 
       if (RenderedTerrain != null)
       {
-        if (Application.isPlaying) Destroy(RenderedTerrain.gameObject);
-        else DestroyImmediate(RenderedTerrain.gameObject);
+        if (Application.isPlaying)
+        {
+          Destroy(RenderedTerrain.gameObject);
+        }
+        else
+        {
+          DestroyImmediate(RenderedTerrain.gameObject);
+        }
       }
 
       RenderedTerrain = newTerrain;
       RenderedMap = map;
+
       TerrainRendered?.Invoke(newTerrain);
     }
 
     private void OnMapLoaded(S2MFile map)
     {
-      if (renderWhenMapLoaded) RenderTerrain(map);
+      if (renderWhenMapLoaded)
+      {
+        RenderTerrain(map);
+      }
     }
   }
 }

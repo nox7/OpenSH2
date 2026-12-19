@@ -1,4 +1,5 @@
 using Assets.Code.Stronghold2.S2MReader.Enums;
+
 namespace Assets.Code.Stronghold2.S2MReader.Resources
 {
   public sealed class EstateMarkerFlag

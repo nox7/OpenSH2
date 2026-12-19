@@ -36,6 +36,7 @@ namespace Assets.Code.Stronghold2.S2MReader
     {
       int lengthOfString = reader.ReadInt32();
       byte[] bytes = ReadExactBytes(reader, lengthOfString);
+
       return Encoding.ASCII.GetString(bytes);
     }
 
@@ -66,6 +67,7 @@ namespace Assets.Code.Stronghold2.S2MReader
       List<int> values = new();
       int lengthOfBytesInList = reader.ReadInt32();
       int numInList = reader.ReadInt32();
+
       for (int i = 0; i < numInList; i++)
       {
         values.Add(reader.ReadInt32());

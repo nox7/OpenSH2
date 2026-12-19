@@ -1,4 +1,5 @@
 using Assets.Code.Simulation.Economy;
+
 namespace Assets.Code.Simulation.Labor
 {
   /// <summary>Typed, exclusively reserved local production buffers collected by ox handlers.</summary>

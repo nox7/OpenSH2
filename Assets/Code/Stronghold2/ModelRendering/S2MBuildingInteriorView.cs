@@ -11,31 +11,44 @@ namespace Assets.Code.Stronghold2.ModelRendering
     private GameObject table;
     private Bounds localBounds;
     private bool isOpen;
-    public bool IsOpen=>isOpen;
 
-    public void Initialize(S2MBuildingRenderSettings settings, GameObject closedView,
-      GameObject openView, GameObject table, Bounds localBounds)
+    /// <summary>Whether the building currently shows its interior.</summary>
+    public bool IsOpen => isOpen;
+
+    public void Initialize(
+      S2MBuildingRenderSettings settings,
+      GameObject closedView,
+      GameObject openView,
+      GameObject table,
+      Bounds localBounds
+      )
     {
       this.settings = settings;
       this.closedView = closedView;
       this.openView = openView;
       this.table = table;
       this.localBounds = localBounds;
+
       SetOpen(false);
       UpdateView();
     }
 
     private void LateUpdate()
     {
-      if (settings != null) UpdateView();
+      if (settings != null)
+      {
+        UpdateView();
+      }
     }
 
     private void UpdateView()
     {
       float? distanceSquared = null;
+
       if (settings.ViewMode == BuildingViewMode.Automatic)
       {
         Camera camera = settings.ViewCamera != null ? settings.ViewCamera : Camera.main;
+
         if (camera != null)
         {
           // Transforming the camera into building space makes the threshold follow
@@ -44,16 +57,32 @@ namespace Assets.Code.Stronghold2.ModelRendering
           distanceSquared = localBounds.SqrDistance(cameraPosition);
         }
       }
+
       bool showInterior = ShouldShowInterior(settings, isOpen, distanceSquared);
-      if (showInterior != isOpen) SetOpen(showInterior);
+      if (showInterior != isOpen)
+      {
+        SetOpen(showInterior);
+      }
     }
 
-    internal static bool ShouldShowInterior(S2MBuildingRenderSettings settings, bool currentlyOpen, float? distanceSquared)
+    internal static bool ShouldShowInterior(
+      S2MBuildingRenderSettings settings,
+      bool currentlyOpen,
+      float? distanceSquared
+      )
     {
-      if (settings.ViewMode == BuildingViewMode.Open) return true;
-      if (settings.ViewMode == BuildingViewMode.Closed || !distanceSquared.HasValue) return false;
+      if (settings.ViewMode == BuildingViewMode.Open)
+      {
+        return true;
+      }
+
+      if (settings.ViewMode == BuildingViewMode.Closed || !distanceSquared.HasValue)
+      {
+        return false;
+      }
+
       float distance = System.Math.Max(0f, settings.InteriorOpenDistance)
-        + (currentlyOpen ? System.Math.Max(0f, settings.InteriorCloseHysteresis) : 0f);
+              + (currentlyOpen ? System.Math.Max(0f, settings.InteriorCloseHysteresis) : 0f);
       return distanceSquared.Value <= distance * distance;
     }
 
@@ -62,7 +91,10 @@ namespace Assets.Code.Stronghold2.ModelRendering
       isOpen = value;
       closedView.SetActive(!value);
       openView.SetActive(value);
-      if (table != null) table.SetActive(value);
+      if (table != null)
+      {
+        table.SetActive(value);
+      }
     }
   }
 }

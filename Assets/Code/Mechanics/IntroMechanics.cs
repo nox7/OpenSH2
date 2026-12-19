@@ -12,7 +12,7 @@ namespace Assets.Code.Mechanics
   {
     public void PlayFireflyLogo()
     {
-      
+
     }
   }
 }

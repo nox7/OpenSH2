@@ -1,3 +1,6 @@
+# Created with GPT 6.2 Sol - so, yes, this script is LLM created
+# and probably should be ported to C# human made at some point
+
 param([string]$SdkDirectory)
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
@@ -5,16 +8,17 @@ $work = Join-Path $repo 'Temp/EmbeddedFFmpeg'
 $output = Join-Path $repo 'Assets/Plugins/x86_64/EmbeddedFFmpeg'
 New-Item -ItemType Directory -Force $work,$output | Out-Null
 if (!$SdkDirectory) {
-    $archive = Join-Path $work 'ffmpeg-pinned.zip'
-    $url = 'https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-11-01-12-49/ffmpeg-n8.1.3-29-gad3b795b72-win64-lgpl-shared-8.1.zip'
-    $expected = '786b43f77ea260af71fbb1bcdaabd43df83492122fb5575027f659d490d30b37'
+    $sdkName = 'ffmpeg-n8.1.4-18-g22b33bc196-win64-lgpl-shared-8.1'
+    $archive = Join-Path $work "$sdkName.zip"
+    $url = "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-11-12-45/$sdkName.zip"
+    $expected = 'b1f3e1db6c559c6af2848ff727dbb719cf0a5b91a8b0c62e307ddf89851ef7c5'
     if (!(Test-Path -LiteralPath $archive)) { Invoke-WebRequest $url -OutFile $archive }
     if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected) {
         throw 'FFmpeg SDK checksum mismatch. Remove the archive and retry.'
     }
     $unpacked = Join-Path $work 'pinned-sdk'
     Expand-Archive -LiteralPath $archive -DestinationPath $unpacked -Force
-    $SdkDirectory = (Get-ChildItem -LiteralPath $unpacked -Directory | Select-Object -First 1).FullName
+    $SdkDirectory = Join-Path $unpacked $sdkName
 }
 $SdkDirectory = (Resolve-Path -LiteralPath $SdkDirectory).Path
 $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
