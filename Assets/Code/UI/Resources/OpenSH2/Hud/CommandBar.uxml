@@ -5,6 +5,13 @@
     <!-- The atlas packs spare icons inside the L-shaped radar opening. -->
     <ui:VisualElement name="minimap-slot" picking-mode="Ignore" />
     <ui:VisualElement name="minimap-extension" picking-mode="Ignore" />
-    <ui:Image name="selected-tab" picking-mode="Ignore" />
+    <ui:VisualElement name="categories" picking-mode="Ignore">
+        <ui:Button name="castle"><ui:Image picking-mode="Ignore" /></ui:Button>
+        <ui:Button name="siege"><ui:Image picking-mode="Ignore" /></ui:Button>
+        <ui:Button name="town"><ui:Image picking-mode="Ignore" /></ui:Button>
+        <ui:Button name="food"><ui:Image picking-mode="Ignore" /></ui:Button>
+        <ui:Button name="industry"><ui:Image picking-mode="Ignore" /></ui:Button>
+        <ui:Button name="crime"><ui:Image picking-mode="Ignore" /></ui:Button>
+    </ui:VisualElement>
     <ui:VisualElement name="command-content" picking-mode="Ignore" />
 </ui:UXML>

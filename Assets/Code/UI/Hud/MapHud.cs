@@ -13,6 +13,9 @@ namespace Assets.Code.UI.Hud
     private GameObject host;
     private PanelSettings panel;
 
+    /// <summary>Map-local category state and selection notifications for command panels.</summary>
+    public CommandBar Commands { get; private set; }
+
     /// <summary>Mounts the HUD independently of the frontend document that closes after loading.</summary>
     public void Show(string installation)
     {
@@ -32,7 +35,7 @@ namespace Assets.Code.UI.Hud
       root.pickingMode = PickingMode.Ignore;
       root.style.flexGrow = 1;
 
-      CommandBar.Bind(
+      Commands = new CommandBar(
         root.Q("command-bar"),
         assets,
         installation
@@ -42,6 +45,8 @@ namespace Assets.Code.UI.Hud
     /// <summary>Hides the old map immediately, including during a same-frame reload.</summary>
     public void Dispose()
     {
+      Commands = null;
+
       if (host != null)
       {
         host.SetActive(false);

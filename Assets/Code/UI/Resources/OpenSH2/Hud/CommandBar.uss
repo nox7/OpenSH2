@@ -13,7 +13,39 @@
 
 #frame { left: 0; bottom: 0; width: 278px; height: 193px; }
 #parchment { left: 278px; bottom: 0; width: 594px; height: 137px; }
-#selected-tab { left: 239px; top: 132px; width: 33px; height: 27px; }
+#categories {
+    left: 239px;
+    top: 8px;
+    width: 33px;
+    height: 182px;
+    justify-content: space-between;
+}
+
+#categories > Button {
+    width: 33px;
+    height: 27px;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    border-radius: 0;
+    background-color: transparent;
+    background-image: none;
+}
+
+#categories > Button > Image {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 33px;
+    height: 27px;
+    opacity: 0;
+}
+
+#categories > Button:hover > Image,
+#categories > Button.selected > Image {
+    opacity: 1;
+}
+
 #command-content { left: 278px; bottom: 0; width: 577px; height: 119px; }
 
 #minimap-slot {

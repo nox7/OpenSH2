@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using Assets.Code.UI.Assets;
 using UnityEngine;
@@ -5,14 +6,33 @@ using UnityEngine.UIElements;
 
 namespace Assets.Code.UI.Hud
 {
+  /// <summary>Identifies the command group displayed on the parchment.</summary>
+  internal enum CommandCategory
+  {
+    None,
+    Castle,
+    Siege,
+    Town,
+    Food,
+    Industry,
+    Crime
+  }
+
   /// <summary>Connects the bottom-left command bar to the installed in-game atlas.</summary>
-  internal static class CommandBar
+  internal sealed class CommandBar
   {
     private const float WIDTH = 872;
     private const float HEIGHT = 193;
+    private Button selectedButton;
 
-    /// <summary>Uses atlas regions directly so the frame and tab share a single texture.</summary>
-    public static void Bind(
+    /// <summary>The clicked category for this map. Hover never changes the selection.</summary>
+    public CommandCategory ActiveCategory { get; private set; } = CommandCategory.None;
+
+    /// <summary>Notifies command content providers when the player changes categories.</summary>
+    public event Action<CommandCategory> CategoryChanged;
+
+    /// <summary>Uses atlas regions directly so the frame and tabs share a single texture.</summary>
+    public CommandBar(
       VisualElement bar,
       RuntimeUiAssets assets,
       string installation
@@ -32,10 +52,46 @@ namespace Assets.Code.UI.Hud
       // Pixel regions are measured from the bottom left of the original 1024-square sheet.
       BindRegion(bar.Q<Image>("frame"), atlas, new Rect(0, 0, 278, HEIGHT));
       BindRegion(bar.Q<Image>("parchment"), atlas, new Rect(278, 0, 594, 137));
-      BindRegion(bar.Q<Image>("selected-tab"), atlas, new Rect(115, 37, 33, 27));
+
+      // The frame already contains the gray icons. Only the colored overlays need separate UVs.
+      void BindTab(
+        string name,
+        CommandCategory category,
+        int x,
+        int y
+        )
+      {
+        var button = bar.Q<Button>(name);
+
+        BindRegion(button.Q<Image>(), atlas, new Rect(x, y, 33, 27));
+        button.clicked += () => Select(button, category);
+      }
+
+      BindTab("castle", CommandCategory.Castle, 81, 65);
+      BindTab("siege", CommandCategory.Siege, 81, 37);
+      BindTab("town", CommandCategory.Town, 81, 9);
+      BindTab("food", CommandCategory.Food, 115, 65);
+      BindTab("industry", CommandCategory.Industry, 115, 37);
+      BindTab("crime", CommandCategory.Crime, 115, 9);
 
       bar.parent.RegisterCallback<GeometryChangedEvent>(evt => Fit(bar, evt.newRect.size));
       Fit(bar, bar.parent.contentRect.size);
+    }
+
+    /// <summary>Keeps one persistent highlight while leaving temporary hover styling to USS.</summary>
+    private void Select(Button button, CommandCategory category)
+    {
+      if (ActiveCategory == category)
+      {
+        return;
+      }
+
+      selectedButton?.RemoveFromClassList("selected");
+      selectedButton = button;
+      selectedButton.AddToClassList("selected");
+
+      ActiveCategory = category;
+      CategoryChanged?.Invoke(category);
     }
 
     /// <summary>Maps native pixels to normalized texture coordinates without allocating a cropped texture.</summary>
