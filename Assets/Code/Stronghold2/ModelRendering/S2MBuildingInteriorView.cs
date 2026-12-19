@@ -11,6 +11,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
     private GameObject table;
     private Bounds localBounds;
     private bool isOpen;
+    public bool IsOpen=>isOpen;
 
     public void Initialize(S2MBuildingRenderSettings settings, GameObject closedView,
       GameObject openView, GameObject table, Bounds localBounds)

@@ -77,8 +77,9 @@ namespace Assets.Code.Stronghold2.ModelRendering
             view.transform.localPosition = instance.Position;
             view.transform.localRotation = Quaternion.Euler(instance.EulerAngles);
             view.transform.localScale = instance.Scale;
-            view.AddComponent<S2MBuildingInteriorView>().Initialize(settings,
+            var interior=view.AddComponent<S2MBuildingInteriorView>();interior.Initialize(settings,
               closed.transform.GetChild(i).gameObject, open.transform.GetChild(i).gameObject, null, bounds);
+            if(batch.Placements[i].Type=="Granary")view.AddComponent<S2MGranaryInterior>().Initialize(batch.Placements[i],interior);
           }
         }
         yield return null;

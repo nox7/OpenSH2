@@ -89,6 +89,8 @@ public class Main : MonoBehaviour
   [SerializeField] private Assets.Code.Simulation.Economy.StockpileDeliverySettings stockpileDeliverySettings = new();
   [Tooltip("Shared stockpile item models and packing overrides. Reload the map to apply.")]
   [SerializeField] private S2MStockpileVisualSettings stockpileVisualSettings = new();
+  [Tooltip("Granary interior food display thresholds. These control appearance, not storage capacity. Reload the map to apply.")]
+  [SerializeField] private S2MGranaryVisualSettings granaryVisualSettings = new();
   [Tooltip("Recruitment timing, movement speed, entrance offsets, and campfire ring spacing in map cells. Applied when the map loads.")]
   [SerializeField] private Assets.Code.Simulation.Population.PopulationSettings populationSettings = new();
   [Tooltip("Shared pathfinding CPU budget per rendered frame. Independent of simulation speed. Applied live.")]
@@ -275,6 +277,8 @@ public class Main : MonoBehaviour
       vegetation.AddComponent<S2MAppleOrchardView>().Initialize(laborPlan.AppleOrchards,vegetationData,vegetationRenderSettings,treeModelScale,sceneryScales);
       if(stockpileVisualSettings.Enabled)
         S2MStockpileRenderer.Create(mapFile,inventory,S2MStockpileAssets.Load(gameInstallPath,settings:stockpileVisualSettings),mapWorld.transform,terrainSettings);
+      if(granaryVisualSettings.Enabled)
+        S2MGranaryRenderer.Create(inventory,S2MGranaryAssets.Load(gameInstallPath),mapWorld.transform,terrainSettings,granaryVisualSettings);
       foreach(var job in laborPlan.Jobs)if(job is Assets.Code.Simulation.Labor.WoodcutterJob woodcutter)
         {woodcutter.ConfigureHarvest(harvestResources,woodcuttingSettings);woodcutter.ConfigureStorage(inventory,stockpiles);}
       S2MActorData actorData = await new S2MActorAssetLoader().LoadAsync(mapFile, gameInstallPath,
