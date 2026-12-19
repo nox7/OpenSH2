@@ -39,6 +39,7 @@ namespace Assets.Code.UI.Hud
     private int width;
     private int height;
     private Rect lastOutline;
+    private float lastHeading = float.NaN;
     private float nextUpdate;
     private bool linear;
 
@@ -120,7 +121,7 @@ namespace Assets.Code.UI.Hud
       cameraControls.FocusOn(world.TransformPoint(target));
     }
 
-    /// <summary>Moves the map under the fixed camera box. The slot clips terrain and exposes black margins.</summary>
+    /// <summary>Moves the map under the centered camera box. The slot clips terrain and exposes black margins.</summary>
     private bool FollowCamera()
     {
       var center = MapPosition(world.InverseTransformPoint(cameraControls.Focus)) / size;
@@ -227,11 +228,25 @@ namespace Assets.Code.UI.Hud
     {
       var focus = cameraControls.Focus;
       var camera = cameraControls.ViewCamera;
+      var forward = camera.transform.forward;
+
+      // UI rotation is clockwise from map north. A turn can leave the bounds unchanged.
+      var direction = world.InverseTransformVector(new Vector3(forward.x, 0, forward.z));
+      float heading = Mathf.Atan2(
+        settings.FlipX ? -direction.x : direction.x,
+        settings.FlipZ ? -direction.z : direction.z
+        ) * Mathf.Rad2Deg;
+
+      if (heading != lastHeading)
+      {
+        lastHeading = heading;
+        outline.style.rotate = new Rotate(Angle.Degrees(heading));
+      }
 
       // At the pivot, vertical screen length on level ground grows as the camera tilts.
       float distance = Vector3.Distance(camera.transform.position, focus);
       float vertical = 2 * distance * Mathf.Tan(camera.fieldOfView * Mathf.Deg2Rad * .5f);
-      float pitch = Mathf.Max(.01f, -camera.transform.forward.y);
+      float pitch = Mathf.Max(.01f, -forward.y);
       float side = vertical * Mathf.Sqrt(camera.aspect / pitch);
       float mapWidth = world.TransformVector(Vector3.right * (settings.HorizontalCellSize * size)).magnitude;
       float extent = Mathf.Clamp(side / mapWidth * height / view.width, 3, Mathf.Min(width, height) - 2);
