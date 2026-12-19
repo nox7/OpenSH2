@@ -6,6 +6,7 @@ using Assets.Code.Stronghold2.ModelRendering;
 using Assets.Code.Stronghold2.TerrainRendering;
 using Assets.Code.Stronghold2.Construction;
 using Assets.Code.UI.Frontend;
+using Assets.Code.UI.Hud;
 using Assets.Code.Player;
 using Assets.Code.Lighting;
 using UnityEngine;
@@ -227,6 +228,7 @@ public class Main : MonoBehaviour
   public PlayerCameraController PlayerControls => localPlayer?.Controls;
 
   private GameObject mapWorld;
+  private MapHud mapHud;
   public bool IsLoadingMap { get; private set; }
   public string LoadedMapPath { get; private set; }
 
@@ -349,11 +351,15 @@ public class Main : MonoBehaviour
       {
         GameInstallPath = gameInstallPath
       });
+
       RecordStage("water and diagnostics");
+
       S2MVegetationData vegetationData = new S2MVegetationAssetLoader().Load(
         mapFile,
         gameInstallPath);
+
       RecordStage("vegetation assets");
+
       GameObject vegetation = S2MVegetationRenderer.Render(
         vegetationData,
         mapWorld.transform,
@@ -361,16 +367,21 @@ public class Main : MonoBehaviour
         treeModelScale: treeModelScale,
         modelScales: sceneryScales,
         naturalStoneTextureBrightness: naturalStoneTextureBrightness, dynamicAppleTrees: true);
+      
       RecordStage("vegetation rendering");
       populationSettings.Validate();
       horseCartSettings.Validate();
       var navigation = S2MNavigationBuilder.Build(mapFile, populationSettings, buildingData, dynamicFoliage: true);
+
       woodcuttingSettings.UnitScale = actorRenderSettings.ModelScale * unitModelScale / terrainSettings.HorizontalCellSize;
+
       var harvestResources = vegetation.GetComponent<S2MFoliageHarvestView>().Initialize(navigation, woodcuttingSettings);
+
       navigation.PrepareConnectivity();
       navigation.EnablePathRequests(pathfindingSettings);
       navigation.PreparePathRequests();
       RecordStage("navigation connectivity");
+
       var recruitmentPlans = S2MRecruitmentPlan.Create(mapFile, navigation, populationSettings);
       var laborPlan = S2MLaborPlan.Create(mapFile, navigation, quarrySettings, oxHaulingSettings, ironMineSettings, pitchRigSettings, appleFarmSettings);
       var inventory = S2MStoragePlan.Create(mapFile, storageSettings, stockpileDeliverySettings);
@@ -526,6 +537,10 @@ public class Main : MonoBehaviour
 
       buildingRenderSettings.ViewCamera = localPlayer.Camera;
       RecordStage("local player camera/controls");
+      mapHud = new MapHud();
+      mapHud.Show(gameInstallPath);
+      RecordStage("map HUD");
+
       LoadedMapPath = System.IO.Path.GetFullPath(mapPath);
       game.State = GameState.PLAYING;
     }
@@ -544,6 +559,9 @@ public class Main : MonoBehaviour
 
   private void ClearMap()
   {
+    mapHud?.Dispose();
+    mapHud = null;
+
     if (localPlayer != null)
     {
       buildingRenderSettings.ViewCamera = previousBuildingViewCamera;

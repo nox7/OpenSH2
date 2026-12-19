@@ -1,0 +1,33 @@
+#command-bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 872px;
+    height: 193px;
+    transform-origin: 0% 100%;
+}
+
+#command-bar > * {
+    position: absolute;
+}
+
+#frame { left: 0; bottom: 0; width: 278px; height: 193px; }
+#parchment { left: 278px; bottom: 0; width: 594px; height: 137px; }
+#selected-tab { left: 239px; top: 132px; width: 33px; height: 27px; }
+#command-content { left: 278px; bottom: 0; width: 577px; height: 119px; }
+
+#minimap-slot {
+    left: 49px;
+    top: 19px;
+    width: 167px;
+    height: 165px;
+    background-color: black;
+}
+
+#minimap-extension {
+    left: 37px;
+    top: 120px;
+    width: 12px;
+    height: 64px;
+    background-color: black;
+}

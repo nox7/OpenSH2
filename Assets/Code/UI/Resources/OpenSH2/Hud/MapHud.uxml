@@ -1,0 +1,4 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Template name="CommandBar" src="CommandBar.uxml" />
+    <ui:Instance template="CommandBar" name="command-bar" picking-mode="Ignore" />
+</ui:UXML>
