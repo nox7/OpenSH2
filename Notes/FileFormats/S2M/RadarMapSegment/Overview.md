@@ -14,11 +14,24 @@ Offsets are relative to the inflated segment and are identical in both samples.
 | Relative payload offset | Size | Meaning |
 | ---: | ---: | --- |
 | 0 | 4 | Pixel byte count (`262144`) |
-| 4 | 262,144 | 256×256 pixels at four bytes per pixel; exact channel order is not confirmed |
+| 4 | 262,144 | 256×256 BGRA pixels at four bytes per pixel |
 | 262,148 | 4 | Unknown (`1`) |
 | 262,152 | 4 | Unknown (`4`) |
 | 262,156 | 4 | Object Id of the following `EstateLayer` |
 | 262,160 | 4 | Object trailer `AF 1E FF FF` |
+
+## Preview and live minimap
+
+The 12 installed war chapters store the picture in row-major order. Read a pixel at
+`4 * (z * RadarMap.Width + x)`. Crop both axes to the playable `S2MFile.MapSize`
+while retaining the stored stride. Chapter 2, for example, uses 128 cells per
+side in a 256-wide buffer. The first row corresponds to map Z = 0.
+
+Chapter 8 contains sea blue `#183860`, forest green `#305018`, low ground
+`#787830`, higher terrain bands, and black footprints. Forest colors and
+footprints are already baked in. The live HUD uses those colors as a reference
+and builds its own layers from terrain, water, walls, building occupancy,
+harvestable foliage and live units. It can run without the saved picture.
 
 ## EstateLayer payload
 

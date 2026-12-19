@@ -3,7 +3,11 @@
     <ui:Image name="frame" picking-mode="Ignore" />
     <ui:Image name="parchment" picking-mode="Ignore" />
     <!-- The atlas packs spare icons inside the L-shaped radar opening. -->
-    <ui:VisualElement name="minimap-slot" picking-mode="Ignore" />
+    <ui:VisualElement name="minimap-slot">
+        <ui:Image name="minimap-terrain" picking-mode="Ignore" />
+        <ui:Image name="minimap-units" picking-mode="Ignore" />
+        <ui:VisualElement name="minimap-camera" picking-mode="Ignore" />
+    </ui:VisualElement>
     <ui:VisualElement name="minimap-extension" picking-mode="Ignore" />
     <ui:VisualElement name="categories" picking-mode="Ignore">
         <ui:Button name="castle"><ui:Image picking-mode="Ignore" /></ui:Button>

@@ -4,7 +4,7 @@ namespace Assets.Code.Stronghold2.S2MReader.Resources
   {
     public int Width { get; set; }
     public int Height { get; set; }
-    /// <summary>Four bytes per pixel. The exact channel meaning is not confirmed yet.</summary>
+    /// <summary>Saved BGRA preview, indexed by z * Width + x with the original backing stride.</summary>
     public byte[] PixelBytes { get; set; }
     public int UnknownAfterPixels1 { get; set; }
     public int UnknownAfterPixels2 { get; set; }

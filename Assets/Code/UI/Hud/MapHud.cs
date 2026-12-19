@@ -16,6 +16,9 @@ namespace Assets.Code.UI.Hud
     /// <summary>Map-local category state and selection notifications for command panels.</summary>
     public CommandBar Commands { get; private set; }
 
+    /// <summary>Live layers inside this map's command bar.</summary>
+    public MinimapView Minimap { get; private set; }
+
     /// <summary>Mounts the HUD independently of the frontend document that closes after loading.</summary>
     public void Show(string installation)
     {
@@ -40,12 +43,20 @@ namespace Assets.Code.UI.Hud
         assets,
         installation
         );
+
+      Minimap = host.AddComponent<MinimapView>();
     }
 
     /// <summary>Hides the old map immediately, including during a same-frame reload.</summary>
     public void Dispose()
     {
       Commands = null;
+
+      if (Minimap != null)
+      {
+        Minimap.Release();
+        Minimap = null;
+      }
 
       if (host != null)
       {

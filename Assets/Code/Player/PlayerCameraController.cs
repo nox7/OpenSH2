@@ -23,6 +23,9 @@ namespace Assets.Code.Player
     public Vector3 Focus => focus;
     public float SurfaceDistance => distance;
 
+    /// <summary>Lets the HUD consume wheel notches at a bottom-left screen position before camera zoom.</summary>
+    internal Func<Vector2, float, bool> TryHandleScroll { get; set; }
+
     public void Initialize(
       PlayerCameraSettings settings,
       Transform world,
@@ -92,6 +95,7 @@ namespace Assets.Code.Player
       }
 
       Vector2 movement = Vector2.zero;
+      Vector2 pointer = Vector2.zero;
       float scroll = 0, rotation = 0, drag = 0;
 
       if (Application.isFocused)
@@ -110,7 +114,9 @@ namespace Assets.Code.Player
 
         if (mouse != null)
         {
-          scroll = mouse.scroll.ReadValue().y / 120f;
+          pointer = mouse.position.ReadValue();
+          scroll = mouse.scroll.ReadValue().y;
+
           if (mouse.middleButton.isPressed)
           {
             drag = mouse.delta.ReadValue().x;
@@ -119,6 +125,7 @@ namespace Assets.Code.Player
 #else
         movement = new Vector2((Input.GetKey(KeyCode.D) ? 1 : 0) - (Input.GetKey(KeyCode.A) ? 1 : 0),
           (Input.GetKey(KeyCode.W) ? 1 : 0) - (Input.GetKey(KeyCode.S) ? 1 : 0));
+        pointer = Input.mousePosition;
         scroll = Input.mouseScrollDelta.y;
         rotation = (Input.GetKey(KeyCode.Q) ? 1 : 0) - (Input.GetKey(KeyCode.E) ? 1 : 0);
 
@@ -132,7 +139,43 @@ namespace Assets.Code.Player
       previousMouseX = Input.mousePosition.x;
       mousePositionReady = Application.isFocused;
 #endif
+      if (scroll != 0)
+      {
+        float notches = scroll;
+#if ENABLE_INPUT_SYSTEM
+        // Keep the existing world camera sensitivity independent of HUD notch counting.
+        scroll /= 120f;
+#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
+        if (UnityEngine.InputSystem.InputSystem.settings.scrollDeltaBehavior ==
+            UnityEngine.InputSystem.InputSettings.ScrollDeltaBehavior.KeepPlatformSpecificInputRange)
+        {
+          notches /= 120f;
+        }
+#endif
+#endif
+        if (TryHandleScroll?.Invoke(pointer, notches) == true)
+        {
+          scroll = 0;
+        }
+      }
+
       ApplyInput(movement, scroll, Time.unscaledDeltaTime, rotation, drag);
+    }
+
+    /// <summary>Centers the camera on a terrain point while retaining heading and orbit distance.</summary>
+    public void FocusOn(Vector3 target)
+    {
+      var origin = new Vector3(target.x, bounds.max.y + scale, target.z);
+      var ray = new Ray(origin, Vector3.down);
+
+      target.y = TrySurfaceRay(ray, bounds.size.y + 2 * scale, out var hit, terrainOnly: true)
+        ? hit.point.y
+        : lowestTerrainHeight;
+
+      focus = target;
+      transform.position = focus - transform.forward * orbitDistance;
+      ConstrainSurfaceDistance();
+      RefreshTerrainPivot();
     }
 
     public void ApplyInput(

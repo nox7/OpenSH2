@@ -302,7 +302,7 @@ public class Main : MonoBehaviour
       mapWorld = new GameObject("S2M Map World");
       mapWorld.transform.SetParent(transform, worldPositionStays: false);
       mapWorld.transform.localScale = Vector3.one * gameScale;
-      S2MLiveryContext.Create(mapFile, gameInstallPath, mapWorld.transform, liverySettings);
+      var livery = S2MLiveryContext.Create(mapFile, gameInstallPath, mapWorld.transform, liverySettings);
       var terrainSettings = new S2MTerrainSettings
       {
         UsePerCellCornerHeights = true,
@@ -440,7 +440,15 @@ public class Main : MonoBehaviour
         throw new System.OperationCanceledException("Map loading was interrupted.");
       }
 
-      S2MActorRenderer.Render(actorData, mapWorld.transform, terrainSettings, actorRenderSettings, unitModelScale).Clock = Game.GetInstance().Simulation;
+      var placedActors = S2MActorRenderer.Render(
+        actorData,
+        mapWorld.transform,
+        terrainSettings,
+        actorRenderSettings,
+        unitModelScale
+        );
+
+      placedActors.Clock = game.Simulation;
       var populationData = await S2MCampfirePopulationLoader.LoadRecruitsAsync(mapFile, gameInstallPath,
         recruitmentPlans, actorRenderSettings.AnimationSamplesPerSecond, jobs: laborPlan.Jobs, assembly: horseCartSettings, includeRuntimeWoodcutters: estateSawpitSettings.Enabled);
       if (this == null || mapWorld == null)
@@ -539,6 +547,16 @@ public class Main : MonoBehaviour
       RecordStage("local player camera/controls");
       mapHud = new MapHud();
       mapHud.Show(gameInstallPath);
+      mapHud.Minimap.Initialize(
+        mapFile,
+        mapWorld.transform,
+        terrainSettings,
+        localPlayer.Controls,
+        harvestResources,
+        placedActors,
+        populationController,
+        livery
+        );
       RecordStage("map HUD");
 
       LoadedMapPath = System.IO.Path.GetFullPath(mapPath);

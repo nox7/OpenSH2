@@ -50,6 +50,32 @@ namespace Assets.Code.Stronghold2.ModelRendering
     private int nextRuntimeId = -1000001;
     public int ClonedActorCount => clonedActors.Count;
     public bool HasActor(int id) => actors.ContainsKey(id);
+
+    /// <summary>Reads one live map-local origin and team color, independent of model parts or animation variants.</summary>
+    internal bool TryGetVisibleActor(
+      int id,
+      out Vector3 position,
+      out Color color
+      )
+    {
+      if (actors.TryGetValue(id, out var pieces))
+      {
+        foreach (var (batch, index) in pieces)
+        {
+          if (batch.Visible[index])
+          {
+            position = batch.Local[index].MultiplyPoint3x4(batch.ActorOrigin);
+            color = batch.Livery[index];
+            color.a = 1;
+            return true;
+          }
+        }
+      }
+
+      position = default;
+      color = default;
+      return false;
+    }
     private S2MActorRenderSettings settings;
     private Material templateMaterial;
     private float modelScaleMultiplier;
@@ -263,6 +289,8 @@ namespace Assets.Code.Stronghold2.ModelRendering
             Properties = new MaterialPropertyBlock()
           };
 
+          draw.ActorOrigin = draw.PartTransform.inverse.MultiplyPoint3x4(Vector3.zero);
+
           for (int j = 0; j < count; j++)
           {
             int index = group[start + j];
@@ -361,6 +389,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
             VisibleLivery = new Vector4[size],
             Visible = new bool[size],
             PartTransform = original.PartTransform,
+            ActorOrigin = original.ActorOrigin,
             SpinAxis = original.SpinAxis,
             SpinPivot = original.SpinPivot,
             AssetScale = original.AssetScale,
@@ -658,6 +687,7 @@ namespace Assets.Code.Stronghold2.ModelRendering
       public int RuntimeUsed;
       public Matrix4x4[] Local, World;
       public Matrix4x4 PartTransform;
+      public Vector3 ActorOrigin;
       public Vector3 SpinAxis, SpinPivot;
       public float AssetScale;
       public Vector4[] Playback;
